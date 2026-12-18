@@ -6,3 +6,7 @@ coverage/
 !.env.example
 .DS_Store
 .claude/settings.local.json
+*.tsbuildinfo
+
+.next/
+next-env.d.ts
