@@ -21,15 +21,26 @@ describe('UpstreamService', () => {
     await expect(service.isReachable()).resolves.toBe(true);
     expect(fetchMock).toHaveBeenCalledWith(
       'http://a-api:3001/health',
-      expect.anything(),
+      expect.objectContaining({
+        signal: expect.any(AbortSignal) as AbortSignal,
+      }),
     );
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('http://a-api:3001/health');
   });
 
   it('retorna false quando o status não é 200', async () => {
     global.fetch = jest.fn().mockResolvedValue({ status: 503 });
     await expect(service.isReachable()).resolves.toBe(false);
   });
+
+  it.each([200, 503])(
+    'cancela o corpo da resposta com status %i',
+    async (status) => {
+      const cancel = jest.fn();
+      global.fetch = jest.fn().mockResolvedValue({ status, body: { cancel } });
+      await service.isReachable();
+      expect(cancel).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it('retorna false quando a requisição falha', async () => {
     global.fetch = jest.fn().mockRejectedValue(new Error('down'));

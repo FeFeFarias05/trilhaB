@@ -14,6 +14,7 @@ export class UpstreamService {
         `${this.config.get('A_API_URL', { infer: true })}/health`,
         { signal: AbortSignal.timeout(TIMEOUT_MS) },
       );
+      await response.body?.cancel();
       return response.status === 200;
     } catch {
       return false;
