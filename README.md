@@ -12,7 +12,7 @@ web -> bff -> trilhaA API -> db
 cp .env.example .env
 ```
 
-Preencha `JWT_SECRET` no `.env`: sem ele a stack não sobe.
+Preencha `JWT_SECRET` no `.env`: sem ele a stack não sobe. `GEMINI_API_KEY` só é necessária quando `GEMINI_MODE=real`.
 
 ```bash
 docker compose up --build
