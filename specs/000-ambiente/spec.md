@@ -1,6 +1,6 @@
 # 000 — Ambiente (trilhaB)
 
-Status: rascunho, aguardando aprovação da Fernanda.
+Status: aprovada pela Fernanda.
 
 ## Por quê
 
@@ -15,14 +15,14 @@ Ter um ambiente reproduzível antes de qualquer tela ou rota. O avaliador roda u
 - `apps/web`: esqueleto Next.js (App Router, TypeScript estrito).
 - `apps/bff`: esqueleto NestJS (TypeScript estrito) com `GET /health` que confere a API da trilhaA.
 - `docker-compose.yml` com `web`, `bff`, e a trilhaA construída a partir do GitHub (`build` apontando para o repositório), mais o banco dela.
-- `.env.example` com `A_API_URL`, `JWT_SECRET`, `BFF_URL` e `PORT`. `.env` real nunca é versionado.
+- `.env.example` com `A_BUILD_CONTEXT`, `GEMINI_MODE`, `GEMINI_API_KEY` e as variáveis do PostgreSQL. `.env` real nunca é versionado.
 - Jest no BFF e teste da rota de saúde.
 - Validação global de entrada no BFF.
 - `README.md` com os comandos de execução.
 
 ## Fora do escopo
 
-Autenticação, RBAC por regional, telas do cockpit, streaming e assistente Q&A. Isso vem nas specs seguintes.
+Autenticação, RBAC por regional, telas do cockpit, streaming e assistente Q&A. Isso vem nas specs seguintes. A variável `JWT_SECRET` (mínimo de 32 caracteres) volta na spec de autenticação.
 
 ## Dependência
 
@@ -34,7 +34,7 @@ O repositório da trilhaA precisa estar no GitHub e acessível a quem avalia. En
 |------|----------|--------|
 | Node | 22 LTS | versão estável e suportada |
 | Gerenciador de pacotes | npm, com duas pastas independentes (`apps/web`, `apps/bff`) | sem ferramenta de monorepo para configurar |
-| Portas | web 3000, bff 3002, API da trilhaA 3001 | sem conflito entre serviços |
+| Portas | web 3000, bff 3002, API da trilhaA 3001 (interna, sem porta publicada no host) | sem conflito entre serviços |
 | Estilo do front | CSS Modules | sem dependência extra, suficiente para o cockpit |
 
 ## Critérios de pronto

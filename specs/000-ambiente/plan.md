@@ -11,7 +11,7 @@
 ## Restrições globais
 
 - Node 22 LTS; gerenciador npm.
-- Portas: web 3000, API da trilhaA 3001, BFF 3002.
+- Portas: web 3000, API da trilhaA 3001 (somente rede interna do compose), BFF 3002.
 - TypeScript estrito, sem `any`.
 - Sem comentários no código.
 - Commits `tipo: descrição`, sem co-author nem menção a IA.
