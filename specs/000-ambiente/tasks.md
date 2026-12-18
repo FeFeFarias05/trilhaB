@@ -2,7 +2,7 @@
 
 > Executar tarefa por tarefa, marcando as caixas. Plano em `plan.md`.
 
-## Tarefa 1: BFF NestJS com `/health`
+## Task 1: BFF NestJS com `/health`
 
 **Arquivos:**
 - Criar: `apps/bff` (projeto NestJS com TypeScript estrito), `src/config/env.validation.ts`, `src/health/upstream.service.ts`, `src/health/health.controller.ts`
@@ -23,7 +23,7 @@
 - [ ] **Passo 5: Rodar** `npm test` e confirmar que passa.
 - [ ] **Passo 6: Commit** `feat: add bff skeleton with health route`
 
-## Tarefa 2: Esqueleto Next.js
+## Task 2: Esqueleto Next.js
 
 **Arquivos:**
 - Criar: `apps/web` (App Router, TypeScript, sem Tailwind, CSS Modules), `app/page.tsx`, `app/page.module.css`; modificar `next.config.ts` com `output: 'standalone'`
@@ -33,7 +33,7 @@
 - [ ] **Passo 3: Verificar** `npm run build` em `apps/web`. Esperado: build sem erros.
 - [ ] **Passo 4: Commit** `feat: add nextjs skeleton`
 
-## Tarefa 3: Docker, compose e README
+## Task 3: Docker, compose e README
 
 **Arquivos:**
 - Criar: `apps/bff/Dockerfile`, `apps/web/Dockerfile`, `docker-compose.yml`, `.env.example`, `README.md`, `.dockerignore`
@@ -48,7 +48,7 @@
 - [ ] **Passo 4: README.md** com: copiar `.env.example` para `.env`, `docker compose up --build`, URLs e portas, `git config core.hooksPath .githooks`.
 - [ ] **Passo 5: Commit** `chore: add dockerfiles, compose and readme`
 
-## Tarefa 4: Verificação ponta a ponta
+## Task 4: Verificação ponta a ponta
 
 - [ ] **Passo 1:** com a trilhaA já implementada (spec 000 dela concluída), `cp .env.example .env` e `docker compose up --build -d`.
 - [ ] **Passo 2:** `curl -i localhost:3002/health`. Esperado: `200` com `{"status":"ok"}`.
