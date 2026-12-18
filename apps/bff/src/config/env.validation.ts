@@ -1,22 +1,10 @@
 import 'reflect-metadata';
 import { plainToInstance, Type } from 'class-transformer';
-import {
-  IsInt,
-  IsNotEmpty,
-  IsString,
-  IsUrl,
-  Max,
-  Min,
-  validateSync,
-} from 'class-validator';
+import { IsInt, IsUrl, Max, Min, validateSync } from 'class-validator';
 
 export class EnvVars {
   @IsUrl({ require_tld: false, require_protocol: true })
   A_API_URL!: string;
-
-  @IsString()
-  @IsNotEmpty()
-  JWT_SECRET!: string;
 
   @Type(() => Number)
   @IsInt()

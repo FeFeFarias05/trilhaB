@@ -2,7 +2,6 @@ import { validateEnv } from './env.validation';
 
 const valid = {
   A_API_URL: 'http://a-api:3001',
-  JWT_SECRET: 'secret',
 };
 
 describe('validateEnv', () => {
@@ -21,18 +20,12 @@ describe('validateEnv', () => {
   });
 
   it('rejeita A_API_URL ausente', () => {
-    expect(() => validateEnv({ JWT_SECRET: 'secret' })).toThrow(/A_API_URL/);
+    expect(() => validateEnv({})).toThrow(/A_API_URL/);
   });
 
   it('rejeita A_API_URL que não seja URL', () => {
     expect(() => validateEnv({ ...valid, A_API_URL: 'nao-e-url' })).toThrow(
       /A_API_URL/,
-    );
-  });
-
-  it('rejeita JWT_SECRET ausente', () => {
-    expect(() => validateEnv({ A_API_URL: valid.A_API_URL })).toThrow(
-      /JWT_SECRET/,
     );
   });
 
