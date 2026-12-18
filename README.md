@@ -22,7 +22,12 @@ docker compose up --build
 | --- | --- |
 | web | http://localhost:3000 |
 | bff | http://localhost:3002/health |
-| a-api | http://localhost:3001/health |
+
+A API da trilhaA (a-api) é interna: só o bff a alcança pela rede do compose. Para verificar:
+
+```bash
+docker compose exec a-api wget -qO- http://localhost:3001/health
+```
 
 ## trilhaA
 
