@@ -11,6 +11,10 @@ function requisicao(corpo: unknown, headers: Record<string, string> = {}): Reque
   });
 }
 
+function requisicaoLogout(headers: Record<string, string> = {}): Request {
+  return new Request("http://localhost:3000/api/logout", { method: "POST", headers });
+}
+
 const credenciais = { email: "auditor.sul@trilha.test", senha: "qualquer-senha-12" };
 
 function responderBff(status: number, corpo: unknown) {
@@ -136,9 +140,83 @@ describe("POST /api/login", () => {
   });
 });
 
+describe("protecao contra requisicoes de outra origem", () => {
+  const cenarios: [string, Record<string, string>][] = [
+    ["Sec-Fetch-Site cross-site", { "sec-fetch-site": "cross-site" }],
+    ["Sec-Fetch-Site same-site", { "sec-fetch-site": "same-site" }],
+    ["Sec-Fetch-Site none", { "sec-fetch-site": "none" }],
+    ["Origin de outro host", { origin: "http://evil.example", host: "localhost:3000" }],
+    ["Origin nulo", { origin: "null", host: "localhost:3000" }],
+  ];
+
+  it.each(cenarios)("login recusa com 403 generico: %s", async (_nome, headers) => {
+    const chamada = responderBff(200, { accessToken: TOKEN });
+    const resposta = await login(requisicao(credenciais, headers));
+    expect(resposta.status).toBe(403);
+    expect(resposta.headers.get("set-cookie")).toBeNull();
+    expect(chamada).not.toHaveBeenCalled();
+    expect(await resposta.json()).toEqual({ mensagem: "requisição recusada" });
+  });
+
+  it.each(cenarios)("logout recusa com 403 generico: %s", async (_nome, headers) => {
+    const resposta = await logout(requisicaoLogout(headers));
+    expect(resposta.status).toBe(403);
+    expect(resposta.headers.get("set-cookie")).toBeNull();
+  });
+
+  it("aceita same-origin e Origin com o mesmo host", async () => {
+    responderBff(200, { accessToken: TOKEN });
+    const a = await login(requisicao(credenciais, { "sec-fetch-site": "same-origin" }));
+    expect(a.status).toBe(200);
+    responderBff(200, { accessToken: TOKEN });
+    const b = await login(
+      requisicao(credenciais, { origin: "http://localhost:3000", host: "localhost:3000" }),
+    );
+    expect(b.status).toBe(200);
+  });
+});
+
+describe("validacao do corpo do login", () => {
+  it("recusa Content-Type diferente de application/json com 415", async () => {
+    const chamada = responderBff(200, { accessToken: TOKEN });
+    const resposta = await login(
+      new Request("http://localhost:3000/api/login", {
+        method: "POST",
+        headers: { "content-type": "text/plain" },
+        body: JSON.stringify(credenciais),
+      }),
+    );
+    expect(resposta.status).toBe(415);
+    expect(chamada).not.toHaveBeenCalled();
+  });
+
+  it("recusa e-mail com mais de 254 caracteres", async () => {
+    const chamada = responderBff(200, { accessToken: TOKEN });
+    const email = `${"a".repeat(250)}@x.co`;
+    const resposta = await login(requisicao({ email, senha: "x" }));
+    expect(resposta.status).toBe(400);
+    expect(chamada).not.toHaveBeenCalled();
+  });
+
+  it("recusa senha com mais de 128 caracteres e aceita 128", async () => {
+    const chamada = responderBff(200, { accessToken: TOKEN });
+    const longa = await login(requisicao({ email: credenciais.email, senha: "s".repeat(129) }));
+    expect(longa.status).toBe(400);
+    expect(chamada).not.toHaveBeenCalled();
+    const limite = await login(requisicao({ email: credenciais.email, senha: "s".repeat(128) }));
+    expect(limite.status).toBe(200);
+  });
+});
+
 describe("POST /api/logout", () => {
+  it("marca o cookie apagado como Secure em producao", async () => {
+    Object.assign(process.env, { NODE_ENV: "production" });
+    const resposta = await logout(requisicaoLogout());
+    expect(resposta.headers.get("set-cookie")).toMatch(/Secure/i);
+  });
+
   it("apaga o cookie e responde 204", async () => {
-    const resposta = await logout();
+    const resposta = await logout(requisicaoLogout());
     const cookie = resposta.headers.get("set-cookie") ?? "";
     expect(resposta.status).toBe(204);
     expect(cookie).toContain("trilha_token=;");

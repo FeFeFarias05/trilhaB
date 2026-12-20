@@ -9,7 +9,7 @@ export function Sair() {
 
   async function sair(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    await fetch("/api/logout", { method: "POST" });
+    await fetch("/api/logout", { method: "POST" }).catch(() => undefined);
     router.replace("/login");
     router.refresh();
   }
