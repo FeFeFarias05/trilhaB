@@ -2,6 +2,9 @@ import { validateEnv } from './env.validation';
 
 const valid = {
   A_API_URL: 'http://a-api:3001',
+  JWT_SECRET: 'segredo-de-teste-com-mais-de-32-caracteres!',
+  SEED_PASSWORD: 'senha-do-seed-123',
+  DATABASE_URL: 'postgresql://u:p@db:5432/d?schema=bff',
 };
 
 describe('validateEnv', () => {
@@ -31,5 +34,42 @@ describe('validateEnv', () => {
 
   it('rejeita PORT fora do intervalo', () => {
     expect(() => validateEnv({ ...valid, PORT: '70000' })).toThrow(/PORT/);
+  });
+
+  it('aplica JWT_EXPIRES_IN 2h por padrão', () => {
+    expect(validateEnv(valid).JWT_EXPIRES_IN).toBe('2h');
+  });
+
+  it('rejeita JWT_SECRET ausente', () => {
+    expect(() => validateEnv({ ...valid, JWT_SECRET: undefined })).toThrow(
+      /JWT_SECRET/,
+    );
+  });
+
+  it('rejeita JWT_SECRET curto sem exibir o valor', () => {
+    const curto = 'x'.repeat(31);
+    let mensagem = '';
+    try {
+      validateEnv({ ...valid, JWT_SECRET: curto });
+    } catch (erro) {
+      mensagem = (erro as Error).message;
+    }
+    expect(mensagem).toMatch(/JWT_SECRET/);
+    expect(mensagem).not.toContain(curto);
+  });
+
+  it('rejeita SEED_PASSWORD ausente ou com menos de 12 caracteres', () => {
+    expect(() => validateEnv({ ...valid, SEED_PASSWORD: undefined })).toThrow(
+      /SEED_PASSWORD/,
+    );
+    expect(() =>
+      validateEnv({ ...valid, SEED_PASSWORD: 'curta-11-ab' }),
+    ).toThrow(/SEED_PASSWORD/);
+  });
+
+  it('rejeita DATABASE_URL ausente', () => {
+    expect(() => validateEnv({ ...valid, DATABASE_URL: undefined })).toThrow(
+      /DATABASE_URL/,
+    );
   });
 });

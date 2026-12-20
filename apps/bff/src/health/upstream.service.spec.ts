@@ -1,9 +1,10 @@
 import { ConfigService } from '@nestjs/config';
+import { EnvVars } from '../config/env.validation';
 import { UpstreamService } from './upstream.service';
 
 const config = {
   get: () => 'http://a-api:3001',
-} as unknown as ConfigService;
+} as unknown as ConfigService<EnvVars, true>;
 
 describe('UpstreamService', () => {
   const service = new UpstreamService(config);
@@ -17,7 +18,7 @@ describe('UpstreamService', () => {
     const fetchMock = jest
       .fn<Promise<{ status: number }>, [string]>()
       .mockResolvedValue({ status: 200 });
-    global.fetch = fetchMock;
+    global.fetch = fetchMock as unknown as typeof fetch;
     await expect(service.isReachable()).resolves.toBe(true);
     expect(fetchMock).toHaveBeenCalledWith(
       'http://a-api:3001/health',

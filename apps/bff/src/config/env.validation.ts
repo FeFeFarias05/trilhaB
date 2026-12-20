@@ -1,6 +1,16 @@
 import 'reflect-metadata';
 import { plainToInstance, Type } from 'class-transformer';
-import { IsInt, IsUrl, Max, Min, validateSync } from 'class-validator';
+import {
+  IsInt,
+  IsString,
+  IsUrl,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+  validateSync,
+} from 'class-validator';
 
 export class EnvVars {
   @IsUrl({ require_tld: false, require_protocol: true })
@@ -11,6 +21,21 @@ export class EnvVars {
   @Min(1)
   @Max(65535)
   PORT: number = 3002;
+
+  @IsString()
+  @MinLength(32)
+  JWT_SECRET!: string;
+
+  @Matches(/^\d+[smhd]$/)
+  JWT_EXPIRES_IN: string = '2h';
+
+  @IsString()
+  @MinLength(12)
+  @MaxLength(72)
+  SEED_PASSWORD!: string;
+
+  @Matches(/^postgres(ql)?:\/\//)
+  DATABASE_URL!: string;
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvVars {

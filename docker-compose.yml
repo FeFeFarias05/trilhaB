@@ -18,6 +18,7 @@ services:
       context: ${A_BUILD_CONTEXT:?A_BUILD_CONTEXT is required}
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:?POSTGRES_USER is required}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:?POSTGRES_DB is required}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       GEMINI_MODE: ${GEMINI_MODE:-mock}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       PORT: "3001"
@@ -36,8 +37,14 @@ services:
       context: apps/bff
     environment:
       A_API_URL: http://a-api:3001
+      DATABASE_URL: postgresql://${POSTGRES_USER:?POSTGRES_USER is required}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@db:5432/${POSTGRES_DB:?POSTGRES_DB is required}?schema=bff
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-2h}
+      SEED_PASSWORD: ${SEED_PASSWORD:?SEED_PASSWORD is required}
       PORT: "3002"
     depends_on:
+      db:
+        condition: service_healthy
       a-api:
         condition: service_healthy
     ports:
@@ -47,7 +54,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 10s
+      start_period: 30s
 
   web:
     build:
