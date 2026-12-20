@@ -1,7 +1,7 @@
 # Tarefas — Spec 009
 
-- [ ] `linhaDoTempoDe` com teste.
-- [ ] Controller e módulo `contratos` no BFF.
-- [ ] Testes HTTP da tabela de aceite.
-- [ ] README.
+- [x] `linhaDoTempoDe` com teste.
+- [x] Controller e módulo `contratos` no BFF.
+- [x] Testes HTTP da tabela de aceite.
+- [x] README.
 - [ ] tsc, lint, testes e revisão.
