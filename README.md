@@ -90,6 +90,30 @@ curl -H "Authorization: Bearer $TOKEN" 'http://localhost:3002/pendencias?cdRegio
 
 O último exemplo só vale para o gestor; com token de auditor responde 400.
 
+## Cockpit (web)
+
+Com a stack no ar, abra http://localhost:3000. Quem não tem sessão é levado a `/login`; quem já tem sessão e abre `/login` volta para `/`. Entre com um dos quatro usuários da tabela acima, usando `SEED_PASSWORD` como senha.
+
+- A tela inicial lista as exceções na ordem recebida do bff, com a memória de cálculo em cada linha (expandir com Enter ou espaço). A aba Pendências lista os movimentos sem preço vigente. O botão Sair apaga a sessão.
+- O auditor vê só a própria regional e o gestor vê todas; quem decide isso é o bff (e a trilhaA), nunca o navegador.
+- O navegador só fala com o Next. O Next chama o bff pela rede do compose (`BFF_URL=http://bff:3002`); a porta 3002 existe só para depuração e fica em `127.0.0.1`.
+- O token fica no cookie `trilha_token` (`httpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age=7200`) e nunca é devolvido no corpo de nenhuma resposta. Token vencido (401 do bff) leva a `/login?expirou=1`, que apaga o cookie.
+- O cabeçalho mostra papel e regional lendo o payload do JWT do cookie **sem verificar a assinatura**, só para exibição. A autoridade é sempre o bff: um token adulterado só muda o texto do cabeçalho e é recusado em toda chamada de dados.
+
+| Variável | Descrição |
+| --- | --- |
+| `BFF_URL` | URL interna do bff, só no servidor Next. Obrigatória: sem ela o servidor não sobe e o login responde erro. O compose já define `http://bff:3002`. |
+| `COOKIE_SECURE` | Em produção o cookie é `Secure`, a menos que seja `false`. O compose usa `false` por padrão porque a demonstração roda em `http://localhost`; atrás de HTTPS, defina `true`. |
+| `TRUST_PROXY_HEADERS` | Padrão `false`. Com `true`, o login envia ao bff o último IP de `X-Forwarded-For` (ou `X-Real-IP`) como `X-Forwarded-For`. Só ative atrás de um proxy confiável que sobrescreva o cabeçalho. |
+
+Testes do web:
+
+```bash
+cd apps/web
+npm install
+npm test
+```
+
 ## trilhaA
 
 Por padrão `A_BUILD_CONTEXT=../trilhaA` aponta para um clone local. Com o repositório publicado, use o GitHub:
@@ -116,6 +140,11 @@ git config core.hooksPath .githooks
 ```
 
 ## Riscos conhecidos
+
+- O limite de login do bff é por `IP:e-mail`. Os route handlers do Next 16 não expõem o IP do socket, então por padrão o login não envia `X-Forwarded-For` e o bff enxerga o IP do contêiner web: todos os usuários compartilham o mesmo IP e o limite passa a valer só por e-mail. Com `TRUST_PROXY_HEADERS=true` o web usa o IP que o proxy confiável acrescentou ao `X-Forwarded-For` (o último item); o cabeçalho do cliente nunca é repassado às cegas, e valor que não seja IP é descartado. Sem proxy confiável na frente, não ative.
+- Com `COOKIE_SECURE=false` o cookie de sessão trafega sem `Secure`. Use só em demonstração local.
+- O cockpit não verifica a assinatura do JWT que mostra no cabeçalho (só exibição).
+- A sessão de 2 horas não renova: ao vencer, o usuário é levado ao login.
 
 - O bff conecta no Postgres como superusuário, e o schema `bff` separa mas não isola os dados de `origem` e `auditoria`. Futuro: papel dedicado `bff_app` com `REVOKE` nos demais schemas.
 - `npm audit` aponta 4 vulnerabilidades altas pela CLI do prisma (`deepmerge-ts`, `effect`), só em tempo de migração/configuração. A correção é o prisma 7.

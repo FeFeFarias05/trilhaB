@@ -62,6 +62,10 @@ services:
   web:
     build:
       context: apps/web
+    environment:
+      BFF_URL: http://bff:3002
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-false}
     depends_on:
       bff:
         condition: service_healthy
