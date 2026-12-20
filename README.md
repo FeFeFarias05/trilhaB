@@ -130,7 +130,7 @@ A trilhaA guarda o id de quem decidiu; o BFF troca esse id pelo e-mail do usuár
 |----------|--------|--------|
 | `GEMINI_MODE` | `mock` | `mock`: modelo fixo enviado em pedaços por 5 a 6 s. `real`: chama o Gemini. |
 | `GEMINI_API_KEY` | vazio | Obrigatória com `real`; sem ela o BFF não sobe. Fica só no `.env`. |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Modelo do Gemini. |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Modelo do Gemini. |
 
 | Situação | Resultado |
 |----------|-----------|

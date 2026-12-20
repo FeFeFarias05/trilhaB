@@ -46,7 +46,7 @@ services:
       SEED_PASSWORD: ${SEED_PASSWORD:?SEED_PASSWORD is required}
       GEMINI_MODE: ${GEMINI_MODE:-mock}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       PORT: "3002"
     depends_on:
       db:

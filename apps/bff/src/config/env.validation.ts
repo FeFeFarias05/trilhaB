@@ -60,7 +60,7 @@ export class EnvVars {
   GEMINI_API_KEY?: string;
 
   @Matches(/^[a-z0-9][a-z0-9.-]{0,59}$/)
-  GEMINI_MODEL: string = 'gemini-2.5-flash';
+  GEMINI_MODEL: string = 'gemini-3.5-flash-lite';
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvVars {

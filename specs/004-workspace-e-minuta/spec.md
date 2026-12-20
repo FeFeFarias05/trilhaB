@@ -11,6 +11,7 @@ O PDF pede, no cockpit, a linha do tempo com a versão vigente na competência e
 - O workspace é uma página própria por alerta.
 - A minuta usa o Gemini real; sem chave, usa um mock.
 - Quem chama o Gemini é o BFF.
+- Modelo padrão `gemini-3.5-flash-lite` (decidido depois do teste com a chave real).
 
 ## O quê
 
@@ -20,7 +21,7 @@ O PDF pede, no cockpit, a linha do tempo com a versão vigente na competência e
 - `GET /exceptions/:id/draft` (AUDITOR e GESTOR): devolve a minuta como texto em streaming (`text/plain`, pedaços enviados conforme chegam).
   - O BFF busca o workspace na trilhaA com o token do usuário (não confia em nada vindo da tela) e monta o prompt com: código e nome da exceção, contrato, competência, valores cobrado e devido, diferença, sentido, os passos da memória de cálculo e o texto da cláusula. Nada de e-mail, nome de pessoa ou regional do usuário vai para o Google.
   - Configuração no `.env` da trilhaB, no mesmo padrão da trilhaA: `GEMINI_MODE=mock` (padrão) ou `GEMINI_MODE=real`; com `real`, `GEMINI_API_KEY` é obrigatória e o BFF não sobe sem ela.
-  - Com `GEMINI_MODE=real`: chama a API do Gemini por HTTP (`streamGenerateContent` com SSE), sem biblioteca nova, com o modelo em `GEMINI_MODEL` (padrão `gemini-2.5-flash`) e tempo máximo de 30 s.
+  - Com `GEMINI_MODE=real`: chama a API do Gemini por HTTP (`streamGenerateContent` com SSE), sem biblioteca nova, com o modelo em `GEMINI_MODEL` (padrão `gemini-3.5-flash-lite`; o `gemini-2.5-flash` não aceita mais chaves novas) e tempo máximo de 30 s.
   - Com `GEMINI_MODE=mock`: mock que monta a minuta a partir de um modelo fixo com os mesmos dados e a envia em pedaços espalhados por 5 a 6 s.
   - Se o Gemini falhar antes do primeiro pedaço, cai no mock e registra no log só o status. Se falhar no meio, encerra o texto com a linha "[minuta interrompida]".
   - A minuta é sempre marcada como sugestão: o texto começa com "RASCUNHO GERADO POR IA — revisar antes de enviar."

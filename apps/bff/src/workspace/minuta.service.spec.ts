@@ -37,7 +37,7 @@ const servico = (modo: 'mock' | 'real') =>
       ({
         GEMINI_MODE: modo,
         GEMINI_API_KEY: 'chave-de-teste-com-mais-de-20',
-        GEMINI_MODEL: 'gemini-2.5-flash',
+        GEMINI_MODEL: 'gemini-3.5-flash-lite',
       })[chave],
   } as unknown as ConfigService<EnvVars, true>);
 
@@ -100,7 +100,7 @@ describe('MinutaService', () => {
     expect(partes).toEqual([AVISO_RASCUNHO, 'Assunto: ', 'divergência']);
     const [url, init] = espiao.mock.calls[0] as [string, RequestInit];
     expect(url).toBe(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse',
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:streamGenerateContent?alt=sse',
     );
     expect(new Headers(init.headers).get('x-goog-api-key')).toBe(
       'chave-de-teste-com-mais-de-20',
