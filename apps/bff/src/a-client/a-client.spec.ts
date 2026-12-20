@@ -38,18 +38,22 @@ describe('AClient', () => {
     const timeout = jest
       .spyOn(AbortSignal, 'timeout')
       .mockImplementation(() => real(20));
-    jest.spyOn(globalThis, 'fetch').mockImplementation(
-      (_url, init) =>
-        new Promise<Response>((_resolve, rejeitar) => {
-          expect(init?.signal).toBeInstanceOf(AbortSignal);
-          init?.signal?.addEventListener('abort', () =>
-            rejeitar(new Error('abortado')),
-          );
-        }),
-    );
+    let sinal: AbortSignal | null | undefined;
+    jest.spyOn(globalThis, 'fetch').mockImplementation((_url, init) => {
+      sinal = init?.signal;
+      return new Promise<Response>((_resolve, rejeitar) => {
+        if (!sinal) {
+          rejeitar(new Error('sem signal'));
+          return;
+        }
+        sinal.addEventListener('abort', () => rejeitar(new Error('abortado')));
+      });
+    });
     await expect(cliente.listarExcecoes('abc', {})).rejects.toThrow(
       BadGatewayException,
     );
+    expect(sinal).toBeInstanceOf(AbortSignal);
+    expect(sinal?.aborted).toBe(true);
     expect(timeout).toHaveBeenCalledWith(5000);
   });
 

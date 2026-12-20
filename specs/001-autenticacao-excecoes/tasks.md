@@ -29,7 +29,7 @@
 
 - [ ] **Step 1: Testes de isolamento (o núcleo do desafio).** Com a trilhaA simulada: auditor Sul recebe só exceções da Sul e o BFF chama a trilhaA repassando o token do usuário, sem `cdRegional` (a trilhaA aplica a regional pelo token e responde 400 se o auditor a enviar); auditor Sul enviando `cdRegional=Nordeste` recebe 400; auditor nunca recebe contrato de outra regional mesmo se a trilhaA devolver (defesa em profundidade: o BFF filtra a resposta também quando a trilhaA devolver o `cdRegional` do contrato); gestor recebe todas e pode filtrar; sem token, 401; filtros com formato inválido, 400; falha da trilhaA vira 502 sem vazar detalhe.
 - [ ] **Step 2: Ver falhar.**
-- [ ] **Step 3: Implementar.** Se `GET /excecoes` da trilhaA não devolver `cdRegional` por item, o BFF confia no filtro e na validação da trilhaA e o campo extra fica como melhoria futura.
+- [ ] **Step 3: Implementar.** A trilhaA devolve `cdRegional` em todo item (spec 004) e o BFF o exige: ausente ou diferente da regional do token responde 502 para o auditor; item malformado responde 502 para qualquer papel.
 - [ ] **Step 4: Verificar.** Com o compose no ar, o auditor Sul recebe só as exceções da Sul e o gestor as 12; saída bruta no relatório.
 - [ ] **Step 5: Commit** `feat: list exceptions and pending items scoped by regional`.
 
