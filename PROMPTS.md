@@ -9,23 +9,16 @@ Registro dos principais prompts usados com IA no desenvolvimento e dos ajustes m
 - As regras de trabalho ficam em `CLAUDE.md` (constituição do repositório) e nas skills de `.claude/skills`: `grill-me`, `revisor`, `owasp` e `lgpd`.
 - Antes de cada merge em `develop`, dois revisores automáticos (código e segurança/privacidade) leram o diff. A autora decidiu o que corrigir.
 
-## Prompts principais
+## Prompts principais, por tema
 
-As citações são as palavras da autora, com erros de digitação corrigidos.
+Os prompts abaixo foram reescritos de forma resumida. Mostram a intenção de cada pedido, não a frase original.
 
-| Data | Prompt | Resultado |
-|------|--------|-----------|
-| 18/12 | "Não daria para ser os dois repos separados, mas um consumir o outro?" | O BFF consome a API da trilhaA por HTTP; o `docker compose` da B sobe as duas. |
-| 18/12 | "Nunca commitar com o Claude como coautor. Vamos seguir gitflow, sem comentários no código e os commits com o padrão feat: xxx, fix: xxx." | Regras na constituição e hook `commit-msg`. |
-| 20/12 | "Mas por que não fazemos com Supabase? [...] A ideia não era ter o JWT?" | JWT emitido pelo próprio BFF, com AUDITOR (própria regional) e GESTOR (leitura de todas). |
-| 20/12 | "Essa opção [...] não é a melhor forma para ter verificação dos dois lados?" | BFF e trilhaA validam o mesmo token; o BFF confere de novo a regional de cada item. |
-| 20/12 | "Na 6, será que não podia ter algo em que a pessoa [...] justificando o motivo." | Reabrir alerta com justificativa obrigatória, sem troca direta entre aprovado e rejeitado. |
-| 20/12 | "Eu acho que tem que mostrar o auditor. [...] Se é por conta da LGPD, não tem como camuflar uma parte?" | E-mail completo de quem decidiu, com finalidade registrada. |
-| 20/12 | "Uma dúvida: no teste técnico eles falaram para fazer isso do mock? Porque, na minha cabeça, em um sistema real não pode ter mock." | Em modo real, falha do Gemini vira erro na tela, sem cair no mock. |
-| 20/12 | "Deixa 5 por minuto, mas antes de enviar deixar sem limite." | Limite de minutas por usuário durante o desenvolvimento, retirado antes da entrega. |
-| 20/12 | Escolha de mascarar os fatos antes do envio ao Gemini, e não depois. | CPF, CNPJ, e-mail, CEP e telefone mascarados antes de ir ao Gemini. |
-| 20/12 | "Quero o sistema nessas cores (azul, verde e branco) [...] algo que não fique com cara de AI slop." | Direção visual do cockpit, com fundo claro. |
-| 20/12 | "Então faz o reabrir, que é a melhor forma para o sistema." | Aba "Sugestões da IA" com Aprovar, Rejeitar e Reabrir (spec 005). |
+- **Organização do projeto.** Manter a trilhaB em repositório próprio, consumindo a API da trilhaA por HTTP, com um único `docker compose` subindo tudo, SDD, gitflow e commits sem coautoria de IA.
+- **Autenticação e acesso.** Comparar um provedor externo com JWT emitido pelo próprio BFF. Resultado: JWT do BFF, papéis AUDITOR e GESTOR, token de 2 horas, validação nos dois serviços e conferência da regional de cada item.
+- **Decisão humana.** Aprovar, rejeitar com motivo estruturado e reabrir com justificativa, sem troca direta entre aprovado e rejeitado.
+- **Privacidade.** Identificar quem decidiu sem expor mais dados do que o necessário e mascarar dados pessoais antes de qualquer envio ao Gemini.
+- **IA no cockpit.** Gerar a minuta por streaming sem travar os dados financeiros, mostrar erro em vez de cair no mock em modo real e limitar o uso durante o desenvolvimento.
+- **Identidade visual.** Propor um cockpit com a paleta da empresa (azul, verde e branco), fundo claro e aparência sóbria, sem cara de template genérico.
 
 ## Ajustes manuais (onde a autora corrigiu ou mudou a proposta da IA)
 
