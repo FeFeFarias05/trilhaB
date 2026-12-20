@@ -16,6 +16,7 @@ export interface Excecao {
   valorDevido: string | null;
   diferenca: string | null;
   status: string;
+  obsoleta: boolean;
   memoriaCalculo: unknown;
   cdRegional: string;
 }
@@ -32,3 +33,10 @@ export interface Pendencia {
 }
 
 export type Resultado<T> = { ok: true; dados: T[] } | { ok: false };
+
+export interface Decisao {
+  acao: string;
+  motivo: string | null;
+  comentario: string | null;
+  dtDecisao: string;
+}

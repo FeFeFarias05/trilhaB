@@ -28,7 +28,10 @@ export default async function Home({
       {pendencias ? (
         <ListaPendencias resultado={await buscarBff<Pendencia>("/pendencias")} />
       ) : (
-        <ListaExcecoes resultado={await buscarBff<Excecao>("/exceptions")} />
+        <ListaExcecoes
+          resultado={await buscarBff<Excecao>("/exceptions")}
+          podeDecidir={sessao.papel === "AUDITOR"}
+        />
       )}
     </main>
   );

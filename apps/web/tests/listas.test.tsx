@@ -3,6 +3,10 @@ import { ListaExcecoes } from "../app/componentes/lista-excecoes";
 import { ListaPendencias } from "../app/componentes/lista-pendencias";
 import type { Excecao, Pendencia } from "../lib/tipos";
 
+jest.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: jest.fn(), refresh: jest.fn() }),
+}));
+
 function excecao(parcial: Partial<Excecao>): Excecao {
   return {
     id: 1,
@@ -15,6 +19,7 @@ function excecao(parcial: Partial<Excecao>): Excecao {
     valorDevido: "0.0005",
     diferenca: "9999.9995",
     status: "ABERTA",
+    obsoleta: false,
     cdRegional: "Sul",
     memoriaCalculo: {
       regra: "Regra de teste",
