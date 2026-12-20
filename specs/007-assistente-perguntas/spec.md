@@ -12,6 +12,8 @@ O PDF pede um assistente Q&A em `/contracts/:id/ask` no BFF, com Guards RBAC e i
 - Registro: "Metadata only". Guarda quem perguntou, quando, o contrato, se deu certo e a duração. Não guarda o texto da pergunta nem o da resposta.
 - Exibição: "Stream it". A resposta chega por streaming, igual à minuta.
 - Lugar: "On the alert page". Bloco "Perguntar sobre o contrato" na página do alerta, abaixo do workspace.
+- Limite: "Keep 20 per minute" (revisão).
+- Nomes e endereços: "Mask them too" (revisão). Vale para tudo o que vai ao Gemini (assistente e minuta): logradouros viram `[ENDEREÇO]` e nomes depois de marcadores (Sr., Dra., assinado por, representado por, fiscal, gestor do contrato, responsável, testemunha, procurador) viram `[NOME]`. É heurística; nome sem marcador e empresa em maiúsculas passam, e o risco residual fica no DECISIONS.md.
 
 ## Comportamento
 
@@ -50,6 +52,7 @@ O PDF pede um assistente Q&A em `/contracts/:id/ask` no BFF, com Guards RBAC e i
 | GESTOR pergunta sobre qualquer contrato | 200 |
 | Pergunta com 2 ou 501 caracteres, campo extra ou código inválido | 400, sem chamar a trilhaA |
 | Pergunta com CPF ou e-mail | chegam mascarados ao Gemini |
+| Texto com "Rua das Flores, 123" ou "assinado por João da Silva" | vira `[ENDEREÇO]` e `assinado por [NOME]` |
 | Pergunta com `PERGUNTA>>>` ou `DADOS>>>` | delimitadores removidos antes do envio |
 | Gemini falha antes do primeiro pedaço (modo real) | 502 "assistente indisponível" |
 | Gemini para no meio | texto parcial + "[resposta interrompida]" |

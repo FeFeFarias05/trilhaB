@@ -29,6 +29,7 @@
 - A memória de cálculo não deve conter dado pessoal (CPF/CNPJ de pessoa física, nome de fornecedor); se passar a conter, a trilhaA precisará minimizá-lo.
 - `/exceptions` e `/pendencias` não têm limite de requisições por usuário.
 - A resposta da trilhaA não tem limite de bytes no BFF (a trilhaA limita a 500 itens).
+- Mascaramento antes do Gemini é por regras: CPF, CNPJ, e-mail, CEP, telefone, logradouros e nomes depois de marcadores ("assinado por", "Sr.", "fiscal" etc.). Nome sem marcador passa; o próximo passo seria NER ou Cloud DLP.
 - Sem revogação de token antes do vencimento.
 - O cabeçalho do cockpit lê o JWT sem verificar a assinatura (só exibição); a autoridade é o BFF.
 - Falta CSP completa (`script-src` com nonces); hoje o Next envia só `frame-ancestors`, `base-uri`, `form-action` e `object-src`.
