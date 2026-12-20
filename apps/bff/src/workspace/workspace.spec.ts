@@ -13,7 +13,8 @@ import { AuthModule } from '../auth/auth.module';
 import { validateEnv } from '../config/env.validation';
 import { PrismaService } from '../prisma/prisma.service';
 import { AVISO_RASCUNHO } from './minuta';
-import { MinutaIndisponivel, MinutaService } from './minuta.service';
+import { IaIndisponivel } from '../ia/fluxo-da-ia';
+import { MinutaService } from './minuta.service';
 import { WorkspaceController } from './workspace.controller';
 
 const SEGREDO = 'segredo-de-teste-com-mais-de-32-caracteres!';
@@ -233,7 +234,7 @@ describe('workspace e minuta no BFF', () => {
       .spyOn(MinutaService.prototype, 'gerar')
       .mockImplementationOnce(async function* () {
         yield* [];
-        await Promise.reject(new MinutaIndisponivel());
+        await Promise.reject(new IaIndisponivel());
       });
     const res = await obter('/exceptions/7/draft', await token('GESTOR'));
     expect(res.status).toBe(502);

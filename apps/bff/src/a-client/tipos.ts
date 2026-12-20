@@ -91,3 +91,21 @@ export interface FalhaExtracaoA {
   nmArquivo: string;
   tentativas: number;
 }
+
+export interface ContextoA {
+  contrato: {
+    cdContrato: string;
+    cdCategoria: string;
+    cdRegional: string;
+    dtInicio: string;
+    dtFimOriginal: string;
+    dtFimEfetivo: string;
+    vlTetoInicial: string;
+    saldo: { tetoTotal: string; consumido: string; disponivel: string } | null;
+  };
+  eventos: Record<string, unknown>[];
+  precos: Record<string, unknown>[];
+  clausulas: Record<string, unknown>[];
+  excecoes: Record<string, unknown>[];
+  truncado: string[];
+}
