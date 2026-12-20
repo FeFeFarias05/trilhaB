@@ -86,6 +86,7 @@ describe('MinutaService', () => {
     const texto = partes.join('');
     expect(texto).toContain('C-002');
     expect(texto).toContain('R$ 100,00');
+    expect(texto).toContain('10/04/2026');
     expect(texto).toContain('Cláusula 3ª');
   }, 10000);
 

@@ -60,7 +60,9 @@ export function fatosDe(w: WorkspaceA): FatosMinuta {
     codigo: e.codigo,
     descricao: NOMES[e.codigo] ?? e.codigo,
     contrato: e.cdContrato,
-    competencia: w.competencia ?? 'sem boletim de medição',
+    competencia: w.competencia
+      ? w.competencia.split('-').reverse().join('/')
+      : 'sem boletim de medição',
     cobrado: reais(e.valorCobrado),
     devido: reais(e.valorDevido),
     diferenca: reais(e.diferenca),

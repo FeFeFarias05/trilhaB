@@ -15,11 +15,7 @@ export async function* streamGemini(
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: sistema }] },
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 1024,
-          thinkingConfig: { thinkingBudget: 0 },
-        },
+        generationConfig: { temperature: 0.2, maxOutputTokens: 2048 },
       }),
       redirect: 'error',
       signal: AbortSignal.any([sinal, AbortSignal.timeout(TIMEOUT_MS)]),
