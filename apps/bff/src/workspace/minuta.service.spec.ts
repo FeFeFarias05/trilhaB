@@ -41,11 +41,11 @@ const servico = (modo: 'mock' | 'real') =>
       })[chave],
   } as unknown as ConfigService<EnvVars, true>);
 
-const sse = (textos: string[], erroNoFim = false) => {
+const sse = (textos: string[], erroNoFim = false, fim = 'STOP') => {
   const cod = new TextEncoder();
-  const fila = textos.map((t) =>
+  const fila = textos.map((t, i) =>
     cod.encode(
-      `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] } }] })}\r\n\r\n`,
+      `data: ${JSON.stringify({ candidates: [{ content: { parts: [{ text: t }] }, ...(i === textos.length - 1 && { finishReason: fim }) }] })}\r\n\r\n`,
     ),
   );
   return new Response(
@@ -129,6 +129,48 @@ describe('MinutaService', () => {
     );
     expect(partes).toEqual([AVISO_RASCUNHO, 'Assunto: ', MINUTA_INTERROMPIDA]);
   });
+
+  it('real: resposta truncada encerra com minuta interrompida', async () => {
+    jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(sse(['Assunto: '], false, 'MAX_TOKENS'));
+    const partes = await coletar(
+      servico('real').gerar(workspace, new AbortController().signal),
+    );
+    expect(partes).toEqual([AVISO_RASCUNHO, 'Assunto: ', MINUTA_INTERROMPIDA]);
+  });
+
+  it('real: resposta vazia cai no mock', async () => {
+    jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(sse([''], false, 'SAFETY'));
+    const partes = await coletar(
+      servico('real').gerar(workspace, new AbortController().signal),
+    );
+    expect(partes.join('')).toContain('Equipe de Auditoria Contratual');
+  }, 10000);
+
+  it('real: os fatos vão entre delimitadores e o log não leva conteúdo', async () => {
+    const aviso = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    const espiao = jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(
+        new Response(
+          'data: {"candidates":[{"content":{"parts":[{"text":"segredo da minuta',
+          { status: 200 },
+        ),
+      );
+    await coletar(
+      servico('real').gerar(workspace, new AbortController().signal),
+    );
+    const corpo = (espiao.mock.calls[0] as [string, RequestInit])[1]
+      .body as string;
+    expect(corpo).toContain('<<<FATOS');
+    expect(corpo).toContain('FATOS>>>');
+    expect(aviso).toHaveBeenCalledWith('SyntaxError');
+  }, 10000);
 
   it('cancelar interrompe o mock sem erro', async () => {
     const controle = new AbortController();

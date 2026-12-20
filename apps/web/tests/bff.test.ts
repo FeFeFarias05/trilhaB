@@ -68,6 +68,13 @@ describe("buscarBff", () => {
   });
 });
 
+describe("404 fora do workspace", () => {
+  it("lista com 404 vira falha, não página ausente", async () => {
+    jest.spyOn(global, "fetch").mockResolvedValue(new Response("{}", { status: 404 }));
+    expect(await buscarBff("/exceptions")).toEqual({ ok: false });
+  });
+});
+
 describe("buscarWorkspace", () => {
   it("devolve o workspace, 404 vira notFound e resposta inválida vira null", async () => {
     const workspace = { excecao: { id: 7 }, linhaDoTempo: {} };

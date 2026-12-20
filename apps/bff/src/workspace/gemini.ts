@@ -27,30 +27,45 @@ export async function* streamGemini(
   }
   const decodificador = new TextDecoder();
   let buffer = '';
+  let fim: string | undefined;
   for await (const bytes of resposta.body) {
     buffer += decodificador.decode(bytes, { stream: true });
     const eventos = buffer.split(/\r?\n\r?\n/);
     buffer = eventos.pop() ?? '';
     for (const evento of eventos) {
-      const texto = textoDoEvento(evento);
-      if (texto) yield texto;
+      const lido = lerEvento(evento);
+      fim = lido.fim ?? fim;
+      if (lido.texto) yield lido.texto;
     }
   }
-  const resto = textoDoEvento(buffer);
-  if (resto) yield resto;
+  const resto = lerEvento(buffer);
+  fim = resto.fim ?? fim;
+  if (resto.texto) yield resto.texto;
+  if (fim !== 'STOP')
+    throw new Error(`gemini terminou com ${(fim ?? 'nada').slice(0, 20)}`);
 }
 
-function textoDoEvento(evento: string): string {
+function lerEvento(evento: string): { texto: string; fim?: string } {
   const dados = evento
     .split(/\r?\n/)
     .filter((linha) => linha.startsWith('data:'))
     .map((linha) => linha.slice(5).trim())
     .join('');
-  if (!dados) return '';
+  if (!dados) return { texto: '' };
   const corpo = JSON.parse(dados) as {
-    candidates?: { content?: { parts?: { text?: unknown }[] } }[];
+    candidates?: {
+      content?: { parts?: { text?: unknown }[] };
+      finishReason?: unknown;
+    }[];
   };
-  return (corpo.candidates?.[0]?.content?.parts ?? [])
-    .map((p) => (typeof p.text === 'string' ? p.text : ''))
-    .join('');
+  const candidato = corpo.candidates?.[0];
+  return {
+    texto: (candidato?.content?.parts ?? [])
+      .map((p) => (typeof p.text === 'string' ? p.text : ''))
+      .join(''),
+    fim:
+      typeof candidato?.finishReason === 'string'
+        ? candidato.finishReason
+        : undefined,
+  };
 }

@@ -120,6 +120,25 @@ Só o AUDITOR decide, e só alertas da própria regional; o GESTOR lê o histór
 
 A trilhaA guarda o id de quem decidiu; o BFF troca esse id pelo e-mail do usuário (`decisor`, ou `null` se o usuário não existir mais). Finalidade: identificar o responsável pela decisão; só usuários autenticados veem.
 
+## Workspace do alerta e minuta por IA
+
+- `GET /exceptions/:id/workspace` (AUDITOR da regional e GESTOR): repassa o workspace da trilhaA (exceção, competência, linha do tempo com o que vale na competência e cláusula literal).
+- `GET /exceptions/:id/draft`: minuta de notificação em `text/plain`, enviada aos pedaços. Começa sempre com "RASCUNHO GERADO POR IA — revisar antes de enviar." O BFF busca o workspace na trilhaA e monta o prompt só com código, contrato, data, valores, memória de cálculo e cláusula; nada de e-mail, nome ou regional do usuário.
+- No cockpit, o link **Abrir** da lista leva a `/excecoes/[id]`: cabeçalho com as decisões, linha do tempo e três colunas (memória, cláusula, minuta). Os números chegam renderizados no servidor; a minuta carrega depois, aos poucos, e ganha o botão **Copiar**.
+
+| Variável | Padrão | Efeito |
+|----------|--------|--------|
+| `GEMINI_MODE` | `mock` | `mock`: modelo fixo enviado em pedaços por 5 a 6 s. `real`: chama o Gemini. |
+| `GEMINI_API_KEY` | vazio | Obrigatória com `real`; sem ela o BFF não sobe. Fica só no `.env`. |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Modelo do Gemini. |
+
+| Situação | Resultado |
+|----------|-----------|
+| Gemini falha antes do primeiro pedaço | Cai no mock; o log guarda só o status HTTP |
+| Gemini falha no meio | O texto termina com "[minuta interrompida]" |
+| Usuário fecha a página | A chamada ao Gemini é cancelada |
+| Alerta de outra regional | 404 da trilhaA ou 502 do BFF, sem minuta |
+
 ## Cockpit (web)
 
 Com a stack no ar, abra http://localhost:3000. Quem não tem sessão é levado a `/login`; quem já tem sessão e abre `/login` volta para `/`. Entre com um dos quatro usuários da tabela acima, usando `SEED_PASSWORD` como senha.

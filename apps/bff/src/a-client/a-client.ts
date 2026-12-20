@@ -92,14 +92,39 @@ function workspaceDe(valor: unknown): WorkspaceA | null {
   if (
     !formaValida(excecao, CAMPOS_EXCECAO) ||
     !textoOuNulo(competencia) ||
-    typeof linhaDoTempo !== 'object' ||
-    linhaDoTempo === null ||
+    !linhaValida(linhaDoTempo) ||
     !clausulaValida ||
     !textoOuNulo(semClausula)
   ) {
     return null;
   }
-  return valor as WorkspaceA;
+  const linha = linhaDoTempo as { eventos: Record<string, unknown>[] };
+  return {
+    ...(valor as WorkspaceA),
+    linhaDoTempo: {
+      ...linha,
+      eventos: linha.eventos.map((e) =>
+        Object.fromEntries(
+          Object.entries(e).filter(([campo]) => campo !== 'trechoLiteral'),
+        ),
+      ),
+    },
+  };
+}
+
+function linhaValida(valor: unknown): boolean {
+  if (typeof valor !== 'object' || valor === null) return false;
+  const { dtInicio, dtFimOriginal, eventos, precos } = valor as Record<
+    string,
+    unknown
+  >;
+  return (
+    texto(dtInicio) &&
+    texto(dtFimOriginal) &&
+    Array.isArray(eventos) &&
+    eventos.every((e) => typeof e === 'object' && e !== null) &&
+    Array.isArray(precos)
+  );
 }
 
 const CAMPOS_PENDENCIA: Campos = {

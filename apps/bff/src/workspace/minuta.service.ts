@@ -48,14 +48,20 @@ export class MinutaService {
     } catch (erro) {
       if (sinal.aborted) return;
       this.logger.warn(
-        erro instanceof Error ? erro.message.slice(0, 80) : 'falha no gemini',
+        erro instanceof Error && erro.message.startsWith('gemini ')
+          ? erro.message
+          : erro instanceof Error
+            ? erro.name
+            : 'falha no gemini',
       );
       if (recebeu) {
         yield MINUTA_INTERROMPIDA;
         return;
       }
       yield* this.mock(minutaMock(fatos), sinal);
+      return;
     }
+    if (!recebeu) yield* this.mock(minutaMock(fatos), sinal);
   }
 
   private async *mock(

@@ -10,7 +10,7 @@ export function Minuta({ id }: { id: number }) {
   const router = useRouter();
   const [texto, setTexto] = useState("");
   const [estado, setEstado] = useState<Estado>("carregando");
-  const [copiada, setCopiada] = useState(false);
+  const [copia, setCopia] = useState<"Copiar" | "Copiada" | "Não foi possível copiar">("Copiar");
 
   useEffect(() => {
     const controle = new AbortController();
@@ -27,6 +27,8 @@ export function Minuta({ id }: { id: number }) {
         const pedaco = decodificador.decode(parte.value, { stream: true });
         setTexto((atual) => atual + pedaco);
       }
+      const resto = decodificador.decode();
+      if (resto) setTexto((atual) => atual + resto);
       setEstado("pronta");
     })().catch(() => {
       if (!controle.signal.aborted) setEstado("erro");
@@ -35,8 +37,12 @@ export function Minuta({ id }: { id: number }) {
   }, [id, router]);
 
   async function copiar() {
-    await navigator.clipboard.writeText(texto);
-    setCopiada(true);
+    try {
+      await navigator.clipboard.writeText(texto);
+      setCopia("Copiada");
+    } catch {
+      setCopia("Não foi possível copiar");
+    }
   }
 
   return (
@@ -53,7 +59,7 @@ export function Minuta({ id }: { id: number }) {
       </div>
       {estado === "pronta" && (
         <button type="button" className={estilos.botao} onClick={copiar}>
-          {copiada ? "Copiada" : "Copiar"}
+          {copia}
         </button>
       )}
     </section>

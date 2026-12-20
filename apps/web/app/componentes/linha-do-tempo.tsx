@@ -23,6 +23,7 @@ export function resumoVigente(dados: Dados, competencia: string | null): string 
     .map((e) => descricao(e).toLowerCase());
   if (vigente.precoVigente) partes.push(`preço unitário ${formatarMoeda(vigente.precoVigente.vlUnitario)}`);
   partes.push(`fim efetivo ${formatarData(vigente.fimEfetivo)}`);
+  if (vigente.dataCorte) partes.push(`data de corte ${formatarData(vigente.dataCorte)}`);
   return `vigente em ${formatarData(competencia)}: ${partes.join("; ")}`;
 }
 

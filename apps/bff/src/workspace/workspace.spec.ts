@@ -43,7 +43,12 @@ const workspace = (cdRegional = 'Sul') => ({
     memoriaCalculo: { passos: ['passo'] },
   },
   competencia: '2026-04-10',
-  linhaDoTempo: { dtInicio: '2026-01-01', eventos: [] },
+  linhaDoTempo: {
+    dtInicio: '2026-01-01',
+    dtFimOriginal: '2026-12-31',
+    eventos: [{ id: 1, tipo: 'SUSPENSAO' }],
+    precos: [],
+  },
   clausula: { tipo: 'PRECO', texto: 'Cláusula 3ª', nmArquivo: 'c.pdf' },
   semClausula: null,
 });
@@ -146,11 +151,27 @@ describe('workspace e minuta no BFF', () => {
     ['sem exceção', { ...workspace(), excecao: null }],
     ['cláusula sem texto', { ...workspace(), clausula: { tipo: 'PRECO' } }],
     ['competência numérica', { ...workspace(), competencia: 5 }],
+    [
+      'linha do tempo sem eventos',
+      { ...workspace(), linhaDoTempo: { dtInicio: '2026-01-01' } },
+    ],
   ])('workspace inválido (%s) vira 502', async (_nome, corpo) => {
     resposta = () => Promise.resolve(Response.json(corpo));
     expect(
       (await obter('/exceptions/7/workspace', await token('GESTOR'))).status,
     ).toBe(502);
+  });
+
+  it('não repassa o trecho literal dos eventos ao navegador', async () => {
+    const comTrecho = workspace();
+    comTrecho.linhaDoTempo.eventos = [
+      { id: 1, tipo: 'SUSPENSAO', trechoLiteral: 'texto do GED' } as never,
+    ];
+    resposta = () => Promise.resolve(Response.json(comTrecho));
+    const corpo = (await (
+      await obter('/exceptions/7/workspace', await token('GESTOR'))
+    ).json()) as typeof comTrecho;
+    expect(corpo.linhaDoTempo.eventos).toEqual([{ id: 1, tipo: 'SUSPENSAO' }]);
   });
 
   it('404 da trilhaA é repassado', async () => {

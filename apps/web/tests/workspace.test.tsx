@@ -71,6 +71,14 @@ describe("Minuta", () => {
     expect(screen.getByRole("button", { name: "Copiada" })).toBeInTheDocument();
   });
 
+  it("cópia recusada avisa no botão", async () => {
+    global.fetch = jest.fn().mockResolvedValue({ status: 200, ok: true, body: corpoEmPedacos(["texto"]) });
+    Object.assign(navigator, { clipboard: { writeText: jest.fn().mockRejectedValue(new Error("negado")) } });
+    render(<Minuta id={7} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Copiar" }));
+    expect(screen.getByRole("button", { name: "Não foi possível copiar" })).toBeInTheDocument();
+  });
+
   it("falha mostra erro e 401 manda para o login", async () => {
     global.fetch = jest.fn().mockResolvedValue({ status: 502, ok: false, body: null });
     const { unmount } = render(<Minuta id={7} />);

@@ -63,7 +63,7 @@ export default async function PaginaExcecao({ params }: { params: Promise<{ id: 
                   {workspace.clausula.nmArquivo && <figcaption>Fonte: {workspace.clausula.nmArquivo}</figcaption>}
                 </figure>
               ) : (
-                <p>Sem cláusula: {workspace.semClausula}.</p>
+                <p>Sem cláusula: {workspace.semClausula ?? "não identificada"}.</p>
               )}
             </section>
             <Minuta id={workspace.excecao.id} />
