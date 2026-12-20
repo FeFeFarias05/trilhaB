@@ -1,10 +1,17 @@
 :root {
-  --fundo: #f6f7f9;
+  --azul: #0b3d91;
+  --azul-escuro: #082c6b;
+  --azul-claro: #e8eef9;
+  --verde: #127a4b;
+  --verde-claro: #e3f4ec;
+  --fundo: #f5f7fa;
   --superficie: #ffffff;
   --texto: #1b1f24;
   --texto-suave: #4a5460;
-  --borda: #c3cad3;
-  --destaque: #0b4fa8;
+  --borda: #d5dbe3;
+  --sombra: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --raio: 0.5rem;
+  --destaque: var(--azul);
   --erro-fundo: #fdecee;
   --erro-texto: #8a0f1f;
   --aviso-fundo: #fff4d6;
@@ -33,10 +40,17 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--destaque);
+  outline: 2px solid var(--azul);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--azul-claro);
 }
 
 button {
   font: inherit;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
 }
