@@ -16,6 +16,7 @@ import { HealthController } from '../health/health.controller';
 import { UpstreamService } from '../health/upstream.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthModule } from './auth.module';
+import { AUDIENCIA_A, AUDIENCIA_BFF, EMISSOR_TOKEN } from './constantes-token';
 import { Papeis } from './decorators';
 
 const SEGREDO = 'segredo-de-teste-com-mais-de-32-caracteres!';
@@ -114,6 +115,9 @@ const valido = {
   sub: 'u1',
   papel: 'AUDITOR',
   regional: 'Sul',
+  iss: EMISSOR_TOKEN,
+  aud: [AUDIENCIA_BFF, AUDIENCIA_A],
+  iat: agora(),
   exp: agora() + 3600,
 };
 
@@ -237,6 +241,36 @@ describe('autenticação', () => {
       ).toBe(401);
     });
 
+    it.each([
+      ['iss ausente', { iss: undefined }],
+      ['iss errado', { iss: 'outro' }],
+      ['aud ausente', { aud: undefined }],
+      ['aud sem trilha-bff', { aud: [AUDIENCIA_A] }],
+      ['iat ausente', { iat: undefined }],
+      ['iat no futuro', { iat: agora() + 3600, exp: agora() + 7200 }],
+      [
+        'iat com mais de 2 horas e exp no futuro',
+        { iat: agora() - 7260, exp: agora() + 3600 },
+      ],
+    ])('401 com %s', async (_nome, extra) => {
+      expect(
+        (await protegida(assinar({ ...valido, ...extra }, SEGREDO))).status,
+      ).toBe(401);
+    });
+
+    it('aceita iat de pouco menos de 2 horas e aud só trilha-bff', async () => {
+      expect(
+        (
+          await protegida(
+            assinar(
+              { ...valido, iat: agora() - 7100, aud: AUDIENCIA_BFF },
+              SEGREDO,
+            ),
+          )
+        ).status,
+      ).toBe(200);
+    });
+
     it('rejeita alg none e HS512', async () => {
       expect((await protegida(assinar(valido, SEGREDO, 'none'))).status).toBe(
         401,
@@ -265,7 +299,7 @@ describe('autenticação', () => {
 
     it('200 quando o papel está na lista', async () => {
       const token = assinar(
-        { sub: 'g', papel: 'GESTOR', exp: agora() + 60 },
+        { ...valido, sub: 'g', papel: 'GESTOR', regional: undefined },
         SEGREDO,
       );
       expect((await protegida(token, '/protegida/gestor')).status).toBe(200);
@@ -283,7 +317,10 @@ describe('autenticação', () => {
         sub: 'u-sul',
         papel: 'AUDITOR',
         regional: 'Sul',
+        iss: EMISSOR_TOKEN,
+        aud: [AUDIENCIA_BFF, AUDIENCIA_A],
       });
+      expect(typeof payload.iat).toBe('number');
       expect((payload.exp as number) - (payload.iat as number)).toBe(7200);
     });
 
