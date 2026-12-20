@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AClientModule } from './a-client/a-client.module';
 import { AuthModule } from './auth/auth.module';
+import { ContratosModule } from './contratos/contratos.module';
 import { validateEnv } from './config/env.validation';
 import { DecisoesController } from './decisoes/decisoes.controller';
 import { SugestoesController } from './sugestoes/sugestoes.controller';
@@ -20,6 +21,7 @@ import { PrismaModule } from './prisma/prisma.module';
     PrismaModule,
     AuthModule,
     AClientModule,
+    ContratosModule,
   ],
   controllers: [
     HealthController,

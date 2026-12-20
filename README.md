@@ -172,6 +172,10 @@ A aba **Sugestões da IA** do cockpit mostra, para cada sugestão, o tipo com as
 
 Como nas outras listas, um item de outra regional vindo da trilhaA vira 502 para o AUDITOR. O BFF troca o id de quem decidiu pelo e-mail.
 
+## Linha do tempo do contrato
+
+`GET /contracts/:id/timeline` (AUDITOR da regional e GESTOR), com `:id` igual ao código do contrato. Usa o mesmo contexto da trilhaA e a mesma conferência de regional do assistente (404 repassado para contrato de outra regional; 502 se a trilhaA devolver outra regional). Devolve o contrato (início, fim original e fim efetivo), os eventos aprovados em ordem de data, as versões de preço agrupadas por item e a lista `truncado`. Não traz cláusulas, exceções nem saldo, que têm rotas próprias.
+
 ## Assistente de perguntas sobre o contrato
 
 `POST /contracts/:id/ask` (AUDITOR da regional e GESTOR), com `:id` igual ao código do contrato e corpo `{ "question": "..." }` de 3 a 500 caracteres.
