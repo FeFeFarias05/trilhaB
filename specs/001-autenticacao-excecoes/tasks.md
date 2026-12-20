@@ -17,17 +17,19 @@
 
 ## Task 2: Lista de exceções e pendências com isolamento por regional
 
+**Pré-requisito:** spec 003 da trilhaA concluída (validação do JWT e da regional).
+
 **Files:**
 - Create: `apps/bff/src/a-client/`, `apps/bff/src/excecoes/` (controller, DTO, testes)
 - Modify: `apps/bff/src/app.module.ts`
 
 **Interfaces:**
-- Consumes: `JwtAuthGuard`, `escopoDaRegional`, API da trilhaA (`GET /excecoes`, `GET /pendencias`).
+- Consumes: `JwtAuthGuard`, `escopoDaRegional`, API da trilhaA já protegida por JWT (spec 003 da trilhaA); o `AClient` repassa o token do usuário no cabeçalho `Authorization`.
 - Produces: `GET /exceptions?cdContrato=&cdRegional=` e `GET /pendencias?cdContrato=&cdRegional=`.
 
-- [ ] **Step 1: Testes de isolamento (o núcleo do desafio).** Com a trilhaA simulada: auditor Sul recebe só exceções da Sul e o BFF chama a trilhaA sempre com `cdRegional=Sul`; auditor Sul enviando `cdRegional=Nordeste` recebe 400; auditor nunca recebe contrato de outra regional mesmo se a trilhaA devolver (defesa em profundidade: o BFF filtra a resposta também quando a trilhaA devolver o `cdRegional` do contrato; ajustar a trilhaA se o campo não existir, ver Step 3); gestor recebe todas e pode filtrar; sem token, 401; filtros com formato inválido, 400; falha da trilhaA vira 502 sem vazar detalhe.
+- [ ] **Step 1: Testes de isolamento (o núcleo do desafio).** Com a trilhaA simulada: auditor Sul recebe só exceções da Sul e o BFF chama a trilhaA repassando o token do usuário e `cdRegional=Sul`; auditor Sul enviando `cdRegional=Nordeste` recebe 400; auditor nunca recebe contrato de outra regional mesmo se a trilhaA devolver (defesa em profundidade: o BFF filtra a resposta também quando a trilhaA devolver o `cdRegional` do contrato); gestor recebe todas e pode filtrar; sem token, 401; filtros com formato inválido, 400; falha da trilhaA vira 502 sem vazar detalhe.
 - [ ] **Step 2: Ver falhar.**
-- [ ] **Step 3: Implementar.** Se `GET /excecoes` da trilhaA não devolver `cdRegional` por item, acrescentar esse campo na trilhaA numa mudança pequena e revisada à parte (branch própria na trilhaA, mesmos testes) antes de seguir.
+- [ ] **Step 3: Implementar.** Se `GET /excecoes` da trilhaA não devolver `cdRegional` por item, o BFF confia no filtro e na validação da trilhaA e o campo extra fica como melhoria futura.
 - [ ] **Step 4: Verificar.** Com o compose no ar, o auditor Sul recebe só as exceções da Sul e o gestor as 12; saída bruta no relatório.
 - [ ] **Step 5: Commit** `feat: list exceptions and pending items scoped by regional`.
 

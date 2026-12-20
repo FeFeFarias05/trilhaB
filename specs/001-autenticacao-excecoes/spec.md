@@ -11,7 +11,7 @@ O desafio pede um BFF seguro e multi-tenant, com Guards RBAC garantindo isolamen
 - Usuários vêm de um seed do BFF e ficam no mesmo PostgreSQL, num esquema próprio `bff`.
 - O JWT é emitido pelo próprio BFF. Supabase fica como evolução possível, só citado no `DECISIONS.md`.
 - Dois papéis: `AUDITOR` (só a própria regional, pode decidir nas próximas specs) e `GESTOR` (todas as regionais, só leitura).
-- Só o BFF barra o acesso entre regionais. A trilhaA continua sem login, acessível apenas dentro da rede do Docker, e esse risco entra no `DECISIONS.md`.
+- O BFF e a trilhaA validam: o BFF emite o JWT e o repassa em cada chamada, e a trilhaA valida a assinatura com o mesmo `JWT_SECRET` e aplica a regional do token por conta própria (spec 003 da trilhaA, que precisa estar pronta antes da Task 2 daqui).
 - O cockpit guarda o JWT num cookie `httpOnly` gravado pelo servidor do Next; o navegador nunca lê o token e o Next chama o BFF por trás.
 - O token vale 2 horas, sem renovação. Não há revogação antes do vencimento; o encerramento da sessão apaga o cookie.
 - Fatia desta spec: login, Guards de papel e regional, lista de exceções e de pendências filtrada pelo token, tela de login e lista no cockpit, testes de isolamento.
@@ -53,5 +53,6 @@ Decisão humana, linha do tempo, workspace lado a lado, streaming, Q&A, renovaç
 
 ## Riscos conhecidos
 
-- A trilhaA é acessível por quem alcançar a rede do Docker. No compose da trilhaB a porta dela não é publicada.
+- O BFF e a trilhaA compartilham o `JWT_SECRET`; se vazar, quem o tem emite tokens para as duas.
+- A porta da trilhaA não é publicada no compose da trilhaB, como camada extra.
 - Token de 2 horas sem revogação: um token roubado vale até vencer.

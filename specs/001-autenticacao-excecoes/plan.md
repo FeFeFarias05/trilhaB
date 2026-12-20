@@ -8,7 +8,7 @@ Status: rascunho, aguardando aprovação.
 - Migração e seed rodam na subida do container, como na trilhaA (CMD `prisma migrate deploy && node dist/seed/main && node dist/main`).
 - `AuthModule`: `POST /auth/login` (DTO com validação, bcrypt, JWT via `@nestjs/jwt`), `@nestjs/throttler` só nessa rota.
 - `JwtAuthGuard` (valida o token e preenche `req.user` com `sub`, `papel`, `regional`), `PapelGuard` com decorator `@Papeis(...)`, e a regra de regional centralizada num único ponto (`escopoDaRegional(user, filtro)`), que devolve a regional efetiva: a do token para `AUDITOR`, o filtro opcional para `GESTOR`.
-- `AClient`: cliente HTTP da trilhaA (`A_API_URL`) com timeout; o BFF é o único que o chama.
+- `AClient`: cliente HTTP da trilhaA (`A_API_URL`) com timeout; repassa o `Authorization` do usuário. A trilhaA valida o mesmo JWT (spec 003 da trilhaA) e `JWT_SECRET` é a mesma variável nos dois serviços do compose.
 - `ExcecoesController`: `GET /exceptions` e `GET /pendencias`, ambos sob `JwtAuthGuard`, com DTO de filtros e `ValidationPipe` global já existente.
 - Variáveis novas validadas em `env.validation.ts`: `JWT_SECRET` (mín. 32), `JWT_EXPIRES_IN` (padrão `2h`), `SEED_PASSWORD`.
 
