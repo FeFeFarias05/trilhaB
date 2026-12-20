@@ -214,3 +214,16 @@
   font-size: 0.75rem;
   color: var(--texto-suave);
 }
+
+.cabecalhoAlerta { margin-block: 1rem; }
+.linhaDoTempo { margin-block: 1rem; }
+.vigente { padding: 0.5rem 0.75rem; border-left: 4px solid #1d4ed8; background: #eff6ff; }
+.faixas { display: grid; gap: 0.25rem; padding-left: 1.25rem; }
+.competencia { font-weight: 700; color: #1d4ed8; }
+.aplicado { font-weight: 600; }
+.sugerido { opacity: 0.6; font-style: italic; }
+.colunas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.coluna { border: 1px solid #d1d5db; border-radius: 6px; padding: 0.75rem; min-width: 0; }
+.clausula { margin: 0; padding-left: 0.75rem; border-left: 3px solid #6b7280; white-space: pre-wrap; }
+.minuta { white-space: pre-wrap; font-family: inherit; margin: 0 0 0.75rem; }
+@media (max-width: 900px) { .colunas { grid-template-columns: 1fr; } }

@@ -1,0 +1,61 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import estilos from "../cockpit.module.css";
+
+type Estado = "carregando" | "pronta" | "erro";
+
+export function Minuta({ id }: { id: number }) {
+  const router = useRouter();
+  const [texto, setTexto] = useState("");
+  const [estado, setEstado] = useState<Estado>("carregando");
+  const [copiada, setCopiada] = useState(false);
+
+  useEffect(() => {
+    const controle = new AbortController();
+    (async () => {
+      const resposta = await fetch(`/api/excecoes/${id}/minuta`, { signal: controle.signal });
+      if (resposta.status === 401) {
+        router.push("/login?expirou=1");
+        return;
+      }
+      if (!resposta.ok || !resposta.body) throw new Error();
+      const leitor = resposta.body.getReader();
+      const decodificador = new TextDecoder();
+      for (let parte = await leitor.read(); !parte.done; parte = await leitor.read()) {
+        const pedaco = decodificador.decode(parte.value, { stream: true });
+        setTexto((atual) => atual + pedaco);
+      }
+      setEstado("pronta");
+    })().catch(() => {
+      if (!controle.signal.aborted) setEstado("erro");
+    });
+    return () => controle.abort();
+  }, [id, router]);
+
+  async function copiar() {
+    await navigator.clipboard.writeText(texto);
+    setCopiada(true);
+  }
+
+  return (
+    <section className={estilos.coluna} aria-labelledby="titulo-minuta">
+      <h2 id="titulo-minuta">Minuta de notificação</h2>
+      <div aria-live="polite" aria-busy={estado === "carregando"}>
+        {estado === "carregando" && texto === "" && <p>Gerando minuta…</p>}
+        {texto && <pre className={estilos.minuta}>{texto}</pre>}
+        {estado === "erro" && (
+          <p role="alert" className={estilos.erro}>
+            Não foi possível gerar a minuta agora.
+          </p>
+        )}
+      </div>
+      {estado === "pronta" && (
+        <button type="button" className={estilos.botao} onClick={copiar}>
+          {copiada ? "Copiada" : "Copiar"}
+        </button>
+      )}
+    </section>
+  );
+}

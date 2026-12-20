@@ -1,4 +1,4 @@
-import { buscarBff } from "../lib/bff";
+import { buscarBff, buscarWorkspace } from "../lib/bff";
 
 const cookiesMock = jest.fn();
 const redirectMock = jest.fn((destino: string): never => {
@@ -8,6 +8,9 @@ const redirectMock = jest.fn((destino: string): never => {
 jest.mock("next/headers", () => ({ cookies: () => cookiesMock() }));
 jest.mock("next/navigation", () => ({
   redirect: (destino: string) => redirectMock(destino),
+  notFound: () => {
+    throw new Error("NOT_FOUND");
+  },
 }));
 
 const ambienteOriginal = { ...process.env };
@@ -62,5 +65,18 @@ describe("buscarBff", () => {
   it("devolve erro generico quando o corpo nao e uma lista", async () => {
     jest.spyOn(global, "fetch").mockResolvedValue(new Response('{"a":1}', { status: 200 }));
     expect(await buscarBff("/exceptions")).toEqual({ ok: false });
+  });
+});
+
+describe("buscarWorkspace", () => {
+  it("devolve o workspace, 404 vira notFound e resposta inválida vira null", async () => {
+    const workspace = { excecao: { id: 7 }, linhaDoTempo: {} };
+    const espiao = jest.spyOn(global, "fetch").mockResolvedValue(new Response(JSON.stringify(workspace)));
+    expect(await buscarWorkspace("7")).toEqual(workspace);
+    expect((espiao.mock.calls[0] as [string])[0]).toBe("http://bff.test:3002/exceptions/7/workspace");
+    espiao.mockResolvedValue(new Response("{}", { status: 404 }));
+    await expect(buscarWorkspace("7")).rejects.toThrow("NOT_FOUND");
+    espiao.mockResolvedValue(new Response(JSON.stringify({ excecao: {} })));
+    expect(await buscarWorkspace("7")).toBeNull();
   });
 });
