@@ -19,6 +19,7 @@ Antes de subir, troque no `.env` os valores de exemplo:
 | Variável | Descrição |
 | --- | --- |
 | `JWT_SECRET` | Segredo de assinatura do JWT (HS256), mínimo de 32 caracteres. O mesmo valor vale para o bff e para a API da trilhaA. Gere um com `openssl rand -hex 32`. |
+| `APP_DB_PASSWORD` | Senha do papel `trilha_app`, usado pela API da trilhaA em execução (somente leitura em `origem`). Mínimo de 16 caracteres; o valor do `.env.example` é inválido de propósito. Use hexadecimal (`openssl rand -hex 16`). A API usa `POSTGRES_USER`/`POSTGRES_PASSWORD` só para migrar e semear. |
 | `JWT_EXPIRES_IN` | Validade do token, no máximo `2h` (formas `s`, `m` ou `h`). |
 | `SEED_ENABLED` | Cria os usuários de teste ao subir. Só para dev/demo. No compose o padrão é `true`; no código o padrão é `false`. |
 | `SEED_PASSWORD` | Senha dos usuários de teste, com no mínimo 12 caracteres e no máximo 72 bytes. Exigida só com `SEED_ENABLED=true`. |
