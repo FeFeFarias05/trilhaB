@@ -9,6 +9,7 @@ import { Cabecalho } from "../../componentes/cabecalho";
 import { LinhaDoTempo } from "../../componentes/linha-do-tempo";
 import { MemoriaDeCalculo } from "../../componentes/memoria-calculo";
 import { Minuta } from "../../componentes/minuta";
+import { PerguntarContrato } from "../../componentes/perguntar-contrato";
 import estilos from "../../cockpit.module.css";
 
 const ID = /^[1-9]\d{0,9}$/;
@@ -100,6 +101,7 @@ export default async function PaginaExcecao({
             </section>
             <Minuta id={workspace.excecao.id} />
           </div>
+          <PerguntarContrato cdContrato={workspace.excecao.cdContrato} />
         </>
       )}
     </main>
