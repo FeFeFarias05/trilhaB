@@ -54,7 +54,7 @@ export class WorkspaceController {
 
   @Get('draft')
   @UseGuards(LimitePorUsuarioGuard)
-  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   async draft(
     @Param('id', ParseIntPipe) id: number,
     @Usuario() usuario: UsuarioAutenticado,

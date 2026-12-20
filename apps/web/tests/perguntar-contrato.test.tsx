@@ -57,7 +57,7 @@ describe("PerguntarContrato", () => {
   });
 
   it.each([
-    [429, "Limite de 5 perguntas por minuto"],
+    [429, "Limite de 20 perguntas por minuto"],
     [502, "não está disponível agora"],
   ])("erro %i aparece como alerta", async (status, texto) => {
     global.fetch = jest

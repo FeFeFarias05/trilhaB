@@ -10,7 +10,7 @@ const MAXIMO = 500;
 const ERROS: Record<number, string> = {
   400: "A pergunta precisa ter de 3 a 500 caracteres.",
   404: "Contrato não encontrado.",
-  429: "Limite de 5 perguntas por minuto atingido. Aguarde um minuto.",
+  429: "Limite de 20 perguntas por minuto atingido. Aguarde um minuto.",
 };
 
 export function PerguntarContrato({ cdContrato }: { cdContrato: string }) {

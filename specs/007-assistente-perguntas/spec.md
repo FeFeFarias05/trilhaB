@@ -24,7 +24,7 @@ O PDF pede um assistente Q&A em `/contracts/:id/ask` no BFF, com Guards RBAC e i
 - Instrução ao Gemini: responder em português, em até 150 palavras, usando só os dados; citar entre parênteses a origem (ex.: "(evento de 01/03/2026)", "(cláusula do aditivo 2)", "(preço vigente desde 01/02/2026)"); não fazer contas, só ler os números prontos; se a informação não estiver nos dados, dizer "Não encontrei essa informação nos dados do contrato."; não dar parecer jurídico nem recomendar decisão.
 - Resposta em `text/plain` por streaming. Começa com o aviso "Resposta gerada por IA a partir dos dados do contrato. Confira nas fontes citadas.". Uma resposta cortada por limite de tokens termina com "[resposta interrompida]".
 - `GEMINI_MODE=mock`: resposta fixa montada com os próprios dados (vigência, último evento aprovado e saldo), com 5 a 6 s de latência simulada, marcada como demonstração. `GEMINI_MODE=real`: falha antes do primeiro pedaço vira 502 "assistente indisponível", sem cair no mock.
-- Limite por usuário igual ao da minuta (5 por minuto durante o desenvolvimento, retirado antes da entrega, como decidido para a minuta).
+- Limite de 20 perguntas por minuto por usuário, mantido na entrega (revisão de 2026-12-20, "Keep 20 per minute"), para proteger custo e abuso da rota de IA; vale também para a minuta.
 - Log por pergunta: usuário (id), contrato, papel, resultado (ok, erro, cancelada) e duração em ms. Nada do texto.
 
 ### Cockpit

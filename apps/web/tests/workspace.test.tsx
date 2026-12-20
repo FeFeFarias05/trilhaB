@@ -135,7 +135,7 @@ describe("Minuta", () => {
       .mockResolvedValue({ status: 429, ok: false, body: null });
     render(<Minuta id={7} />);
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Limite de 5 minutas por minuto",
+      "Limite de 20 minutas por minuto",
     );
   });
 

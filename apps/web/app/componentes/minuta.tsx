@@ -65,7 +65,7 @@ export function Minuta({ id }: { id: number }) {
         {texto && <pre className={estilos.minuta}>{texto}</pre>}
         {estado === "limite" && (
           <p role="alert" className={estilos.erro}>
-            Limite de 5 minutas por minuto atingido. Aguarde um minuto e
+            Limite de 20 minutas por minuto atingido. Aguarde um minuto e
             recarregue a página.
           </p>
         )}

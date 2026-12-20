@@ -40,7 +40,7 @@ export class AssistenteController {
   @HttpCode(200)
   @Papeis('AUDITOR', 'GESTOR')
   @UseGuards(LimitePorUsuarioGuard)
-  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
   async ask(
     @Param() { id }: ContratoParamDto,
     @Body() { question }: PerguntaDto,

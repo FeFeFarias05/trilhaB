@@ -300,14 +300,14 @@ describe('assistente /contracts/:id/ask', () => {
     expect(JSON.parse(linha ?? '{}')).toMatchObject({ resultado: 'cancelada' });
   });
 
-  it('a sexta pergunta do mesmo usuário em um minuto recebe 429', async () => {
+  it('a 21ª pergunta do mesmo usuário em um minuto recebe 429', async () => {
     const t = await jwt.signAsync({ sub: 'limite', papel: 'GESTOR' });
     const status: number[] = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 21; i++) {
       const res = await perguntar({ question: 'Qual o saldo?' }, t);
       status.push(res.status);
       await res.body?.cancel();
     }
-    expect(status).toEqual([200, 200, 200, 200, 200, 429]);
+    expect(status).toEqual([...Array<number>(20).fill(200), 429]);
   });
 });
