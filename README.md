@@ -24,7 +24,15 @@ Antes de subir, troque no `.env` os valores de exemplo:
 | `SEED_ENABLED` | Cria os usuários de teste ao subir. Só para dev/demo. No compose o padrão é `true`; no código o padrão é `false`. |
 | `SEED_PASSWORD` | Senha dos usuários de teste, com no mínimo 12 caracteres e no máximo 72 bytes. Exigida só com `SEED_ENABLED=true`. |
 
-O bff não sobe sem `JWT_SECRET` válido, e o compose recusa subir sem `JWT_SECRET` e `SEED_PASSWORD`.
+O `.env.example` traz valores de exemplo inválidos de propósito (`JWT_SECRET`, `SEED_PASSWORD`, `APP_DB_PASSWORD`): se você subir sem trocá-los, o compose inicia, mas a a-api e o bff falham na validação e o erro aparece nos logs (`docker compose logs a-api bff`). Para preencher sem exibir os valores:
+
+```bash
+sed -i.bak "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/" .env
+sed -i.bak "s/^SEED_PASSWORD=.*/SEED_PASSWORD=$(openssl rand -hex 8)/" .env
+sed -i.bak "s/^APP_DB_PASSWORD=.*/APP_DB_PASSWORD=$(openssl rand -hex 16)/" .env && rm .env.bak
+```
+
+O bff não sobe sem `JWT_SECRET` válido (32+ caracteres). `SEED_PASSWORD` tem 16 caracteres e `APP_DB_PASSWORD` 32 hexadecimais.
 
 ```bash
 docker compose up --build
@@ -60,7 +68,7 @@ curl -X POST http://localhost:3002/auth/login \
   -d '{"email":"auditor.sul@trilha.test","senha":"<SEED_PASSWORD>"}'
 ```
 
-A resposta é `{ "accessToken": "..." }`. Envie o token em `Authorization: Bearer <token>`. O token expira em 2 horas e é aceito pela API da trilhaA, que também o valida. O login aceita 10 tentativas por minuto por IP; acima disso responde 429. Só `GET /health` é público.
+A resposta é `{ "accessToken": "..." }`. Envie o token em `Authorization: Bearer <token>`. O token expira em 2 horas e é aceito pela API da trilhaA, que também o valida. O login aceita 10 tentativas por minuto por IP e e-mail; acima disso responde 429 (veja o limite na prática pelo cockpit em Riscos conhecidos). Só `GET /health` é público.
 
 O bff confia no cabeçalho `X-Forwarded-For` enviado pelo servidor Next para limitar o login por IP e e-mail, por isso a porta 3002 é publicada só em `127.0.0.1`.
 
@@ -116,13 +124,13 @@ npm test
 
 ## trilhaA
 
-Por padrão `A_BUILD_CONTEXT=../trilhaA` aponta para um clone local. Com o repositório publicado, use o GitHub:
+O repositório da trilhaA é privado de propósito. Por padrão `A_BUILD_CONTEXT=../trilhaA` aponta para uma pasta irmã deste repositório, então clone-a antes de subir o compose:
 
-```
-A_BUILD_CONTEXT=https://github.com/OWNER/trilhaA.git#develop
+```bash
+git clone --branch develop https://github.com/FeFeFarias05/trilhaA.git ../trilhaA
 ```
 
-Substitua `OWNER` pelo dono do repositório.
+Quem avalia precisa de acesso a esse repositório privado ou de um checkout da trilhaA nessa pasta irmã.
 
 ## Desenvolvimento
 
@@ -141,13 +149,15 @@ git config core.hooksPath .githooks
 
 ## Riscos conhecidos
 
-- O limite de login do bff é por `IP:e-mail`. Os route handlers do Next 16 não expõem o IP do socket, então por padrão o login não envia `X-Forwarded-For` e o bff enxerga o IP do contêiner web: todos os usuários compartilham o mesmo IP e o limite passa a valer só por e-mail. Com `TRUST_PROXY_HEADERS=true` o web usa o IP que o proxy confiável acrescentou ao `X-Forwarded-For` (o último item); o cabeçalho do cliente nunca é repassado às cegas, e valor que não seja IP é descartado. Sem proxy confiável na frente, não ative.
+- O limite de login do bff é de 10 por minuto por IP e e-mail. Os route handlers do Next 16 não expõem o IP do socket, então por padrão o login não envia `X-Forwarded-For` e o bff enxerga o IP do contêiner web: todos os usuários compartilham o mesmo IP e o limite passa a valer só por e-mail: dá para bloquear um e-mail conhecido por 1 minuto e não há limite para varredura de muitos e-mails. Com `TRUST_PROXY_HEADERS=true` o web usa o IP que o proxy confiável acrescentou ao `X-Forwarded-For` (o último item); o cabeçalho do cliente nunca é repassado às cegas, e valor que não seja IP é descartado. Sem proxy confiável na frente, esse cabeçalho é forjável: não ative.
+- Qualquer implantação fora de `localhost` precisa de HTTPS e `COOKIE_SECURE=true`. O compose publica o web só em `127.0.0.1:3000`; para expor, ponha um proxy TLS na frente.
+- O `Max-Age` do cookie é fixo em 7200 e não acompanha `JWT_EXPIRES_IN`; token vencido dentro do cookie recebe 401 do bff e leva a `/login?expirou=1`.
+- O login e o logout recusam requisições de outra origem (403) e o Next envia `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` e uma CSP só com `frame-ancestors`, `base-uri`, `form-action` e `object-src`. Uma CSP completa com `script-src` e nonces está planejada, não feita.
 - Com `COOKIE_SECURE=false` o cookie de sessão trafega sem `Secure`. Use só em demonstração local.
 - O cockpit não verifica a assinatura do JWT que mostra no cabeçalho (só exibição).
 - A sessão de 2 horas não renova: ao vencer, o usuário é levado ao login.
-
 - O bff conecta no Postgres como superusuário, e o schema `bff` separa mas não isola os dados de `origem` e `auditoria`. Futuro: papel dedicado `bff_app` com `REVOKE` nos demais schemas.
-- `npm audit` aponta 4 vulnerabilidades altas pela CLI do prisma (`deepmerge-ts`, `effect`), só em tempo de migração/configuração. A correção é o prisma 7.
+- `npm audit` aponta 4 vulnerabilidades altas pela CLI do prisma (`deepmerge-ts`, `effect`), só em tempo de migração/configuração. A correção é o prisma 7. Resultado de `npm audit --omit=dev` em 2026-12-20: `apps/web` 0 vulnerabilidades; `apps/bff` as mesmas 4 altas (a CLI do prisma está nas dependências de produção, então `--omit=dev` não as retira).
 - O segredo do JWT é compartilhado com a API e os tokens não têm `iss`/`aud` (planejado).
 - Tokens de 2 horas não têm revogação.
 - `/exceptions` e `/pendencias` não têm limite de requisições por usuário.
