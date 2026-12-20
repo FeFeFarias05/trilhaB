@@ -126,6 +126,16 @@ A trilhaA guarda o id de quem decidiu; o BFF troca esse id pelo e-mail do usuár
 - `GET /exceptions/:id/draft`: minuta de notificação em `text/plain`, enviada aos pedaços. Começa sempre com "RASCUNHO GERADO POR IA — revisar antes de enviar." O BFF busca o workspace na trilhaA e monta o prompt só com código, contrato, data, valores, memória de cálculo e cláusula; nada de e-mail, nome ou regional do usuário. CPF, CNPJ, e-mail e telefone que aparecerem na cláusula ou na memória são trocados por `[CPF]`, `[CNPJ]`, `[E-MAIL]` e `[TELEFONE]` antes do envio.
 - No cockpit, o link **Abrir** da lista leva a `/excecoes/[id]`: cabeçalho com as decisões, linha do tempo e três colunas (memória, cláusula, minuta). Os números chegam renderizados no servidor; a minuta carrega depois, aos poucos, e ganha o botão **Copiar**.
 
+### Ver a minuta com IA real
+
+Sem mudar nada, a stack sobe com `GEMINI_MODE=mock`: a minuta chega aos poucos em 5 a 6 s, sem chave e sem chamar o Google. Para ver a minuta gerada pelo Gemini:
+
+1. Crie uma chave em https://aistudio.google.com/apikey.
+2. No `.env`, preencha `GEMINI_API_KEY` e troque para `GEMINI_MODE=real`.
+3. Reinicie só o BFF: `docker compose up -d bff`.
+
+No modo `real`, se o Gemini falhar, a tela mostra um erro; o texto fixo do mock nunca entra no lugar da IA.
+
 | Variável | Padrão | Efeito |
 |----------|--------|--------|
 | `GEMINI_MODE` | `mock` | `mock`: modelo fixo enviado em pedaços por 5 a 6 s. `real`: chama o Gemini. |
