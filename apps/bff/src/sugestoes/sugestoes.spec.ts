@@ -177,6 +177,17 @@ describe('sugestões da IA no BFF', () => {
       (await chamar('/suggestions/3/decision', auditor, { acao: 'APAGAR' }))
         .status,
     ).toBe(400);
+    chamadas.length = 0;
+    for (const invalido of [
+      { acao: 'REJEITAR' },
+      { acao: 'APROVAR', motivo: 'OUTRO' },
+      { acao: 'REABRIR', comentario: 'curta' },
+    ]) {
+      expect(
+        (await chamar('/suggestions/3/decision', auditor, invalido)).status,
+      ).toBe(400);
+    }
+    expect(chamadas).toHaveLength(0);
     resposta = () =>
       Response.json({ message: 'a sugestão já foi decidida' }, { status: 409 });
     const conflito = await chamar('/suggestions/3/decision', auditor, {

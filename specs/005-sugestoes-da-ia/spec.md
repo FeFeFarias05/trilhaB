@@ -14,6 +14,7 @@ A trilhaA passou a extrair eventos dos documentos do GED (spec 009 da trilhaA). 
 - Reabrir (spec 009 da trilhaA, emenda de 2026-12-20): "faz o reabrir, que é a melhor forma para o sistema". Igual às exceções: justificativa de 10 a 500 caracteres; a sugestão volta para a lista de pendentes; reabrir uma aprovada refaz a auditoria.
 - E-mail de quem decidiu: segue a decisão "E-mail completo" das exceções (spec 003). Finalidade: responsabilização e rastreabilidade da decisão humana sobre a IA; aparece só para AUDITOR da regional e GESTOR, autenticados. Decisores automáticos aparecem como "sistema" e "seed".
 - Trecho na tela (revisão, "Keep it unmasked"): mostra o trecho como foi gravado, que já vem mascarado (CPF, CNPJ, e-mail, CEP, telefone) desde a extração; a tela não mascara de novo.
+- Regras da decisão no BFF (revisão, "Yes, check in BFF"): como nas exceções, o BFF recusa com 400, sem chamar a trilhaA, rejeitar sem motivo, motivo fora do rejeitar e reabrir sem justificativa de 10 a 500 caracteres.
 - Documento que falhou 3 vezes fica parado; a aba mostra quantos falharam e um botão "Tentar de novo" para o AUDITOR da regional.
 
 ## O quê

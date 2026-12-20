@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -16,6 +17,7 @@ import { Papeis, Usuario } from '../auth/decorators';
 import type { UsuarioAutenticado } from '../auth/usuario-autenticado';
 import {
   DecidirSugestaoDto,
+  erroDaDecisao,
   IdAnexoDto,
   ListarSugestoesDto,
 } from './decidir-sugestao.dto';
@@ -95,6 +97,8 @@ export class SugestoesController {
     @Usuario() usuario: UsuarioAutenticado,
     @Headers('authorization') authorization: string,
   ): Promise<SugestaoA> {
+    const erro = erroDaDecisao(pedido);
+    if (erro) throw new BadRequestException(erro);
     const [decidida] = await this.comEmails(
       garantirRegional(usuario, [
         await this.a.decidirSugestao(tokenDe(authorization), id, pedido),

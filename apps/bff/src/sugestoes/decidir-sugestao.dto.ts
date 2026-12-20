@@ -38,3 +38,21 @@ export class ListarSugestoesDto {
   @IsIn(['PENDENTE', 'DECIDIDA'])
   situacao?: 'PENDENTE' | 'DECIDIDA';
 }
+
+export function erroDaDecisao({
+  acao,
+  motivo,
+  comentario,
+}: DecidirSugestaoDto): string | null {
+  const tamanho = comentario?.trim().length ?? 0;
+  if (acao === 'REJEITAR' && motivo === undefined) {
+    return 'rejeitar exige motivo';
+  }
+  if (acao !== 'REJEITAR' && motivo !== undefined) {
+    return 'motivo só é aceito ao rejeitar';
+  }
+  if (acao === 'REABRIR' && (tamanho < 10 || tamanho > 500)) {
+    return 'reabrir exige justificativa de 10 a 500 caracteres';
+  }
+  return null;
+}
