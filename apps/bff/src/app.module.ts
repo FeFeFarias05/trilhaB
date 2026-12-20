@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AClientModule } from './a-client/a-client.module';
 import { AuthModule } from './auth/auth.module';
 import { validateEnv } from './config/env.validation';
+import { ExcecoesController } from './excecoes/excecoes.controller';
 import { HealthController } from './health/health.controller';
 import { UpstreamService } from './health/upstream.service';
 import { PrismaModule } from './prisma/prisma.module';
@@ -11,8 +13,9 @@ import { PrismaModule } from './prisma/prisma.module';
     ConfigModule.forRoot({ validate: validateEnv, isGlobal: true }),
     PrismaModule,
     AuthModule,
+    AClientModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, ExcecoesController],
   providers: [UpstreamService],
 })
 export class AppModule {}

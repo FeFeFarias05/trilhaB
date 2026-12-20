@@ -63,6 +63,32 @@ A resposta é `{ "accessToken": "..." }`. Envie o token em `Authorization: Beare
 
 O bff confia no cabeçalho `X-Forwarded-For` enviado pelo servidor Next para limitar o login por IP e e-mail, por isso a porta 3002 é publicada só em `127.0.0.1`.
 
+## Exceções e pendências
+
+Duas rotas, ambas exigem `Authorization: Bearer <token>` de qualquer papel (sem token ou com token inválido: 401). O bff repassa o token do usuário para a API da trilhaA, que também o valida e aplica a regional por conta própria.
+
+| Rota | Filtros opcionais |
+| --- | --- |
+| `GET /exceptions` | `cdContrato`, `cdRegional` |
+| `GET /pendencias` | `cdContrato`, `cdRegional` |
+
+Os filtros aceitam só `^[A-Za-z0-9_-]{1,30}$`; formato inválido responde 400.
+
+- **Auditor:** enxerga só a regional do próprio token. Enviar `cdRegional` responde 400 (nunca é aceito) e a API não é chamada. O bff pede à API só com `cdContrato`. Como defesa em profundidade, se algum item da resposta trouxer `cdRegional` diferente da regional do token, o bff responde 502 e não devolve dados.
+- **Gestor:** enxerga todas as regionais e pode filtrar por `cdRegional` e `cdContrato`.
+- **Resposta:** os itens da API, como recebidos e na mesma ordem.
+- **502:** falha de rede, timeout (5 s), resposta não 2xx da API (incluindo 401, 403 e 400), ou corpo inesperado respondem 502 com a mensagem fixa `serviço de auditoria indisponível`, sem detalhe, URL ou token da API.
+
+```bash
+TOKEN=<accessToken do login>
+curl -H "Authorization: Bearer $TOKEN" http://localhost:3002/exceptions
+curl -H "Authorization: Bearer $TOKEN" 'http://localhost:3002/exceptions?cdContrato=C-002'
+curl -H "Authorization: Bearer $TOKEN" http://localhost:3002/pendencias
+curl -H "Authorization: Bearer $TOKEN" 'http://localhost:3002/pendencias?cdRegional=Sudeste'
+```
+
+O último exemplo só vale para o gestor; com token de auditor responde 400.
+
 ## trilhaA
 
 Por padrão `A_BUILD_CONTEXT=../trilhaA` aponta para um clone local. Com o repositório publicado, use o GitHub:
