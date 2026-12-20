@@ -12,9 +12,15 @@ type Contexto = { params: Promise<{ id: string }> };
 
 const resposta = (mensagem: string, status: number) => NextResponse.json({ mensagem }, { status });
 
-async function chamarBff(id: string, init: { method: "GET" | "POST"; body?: string }): Promise<NextResponse> {
-  const token = (await cookies()).get(COOKIE_TOKEN)?.value;
-  if (!token) return resposta("sessão expirada", 401);
+async function lerToken(): Promise<string | undefined> {
+  return (await cookies()).get(COOKIE_TOKEN)?.value;
+}
+
+async function chamarBff(
+  id: string,
+  token: string,
+  init: { method: "GET" | "POST"; body?: string },
+): Promise<NextResponse> {
   let bff: Response;
   try {
     bff = await fetch(`${bffUrl()}/exceptions/${id}/decisions`, {
@@ -39,7 +45,9 @@ async function chamarBff(id: string, init: { method: "GET" | "POST"; body?: stri
 export async function GET(_request: Request, { params }: Contexto): Promise<NextResponse> {
   const { id } = await params;
   if (!ID.test(id)) return resposta("requisição inválida", 400);
-  return chamarBff(id, { method: "GET" });
+  const token = await lerToken();
+  if (!token) return resposta("sessão expirada", 401);
+  return chamarBff(id, token, { method: "GET" });
 }
 
 export async function POST(request: Request, { params }: Contexto): Promise<NextResponse> {
@@ -49,12 +57,17 @@ export async function POST(request: Request, { params }: Contexto): Promise<Next
   if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
     return resposta("requisição inválida", 415);
   }
+  const token = await lerToken();
+  if (!token) return resposta("sessão expirada", 401);
+  if (Number(request.headers.get("content-length") ?? 0) > TAMANHO_MAXIMO) {
+    return resposta("requisição inválida", 413);
+  }
   const texto = await request.text();
-  if (texto.length > TAMANHO_MAXIMO) return resposta("requisição inválida", 413);
+  if (new TextEncoder().encode(texto).length > TAMANHO_MAXIMO) return resposta("requisição inválida", 413);
   try {
     JSON.parse(texto);
   } catch {
     return resposta("requisição inválida", 400);
   }
-  return chamarBff(id, { method: "POST", body: texto });
+  return chamarBff(id, token, { method: "POST", body: texto });
 }

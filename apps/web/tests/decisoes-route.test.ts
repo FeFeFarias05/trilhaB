@@ -67,6 +67,26 @@ describe("rota de decisões", () => {
     expect(espiao).not.toHaveBeenCalled();
   });
 
+  it("POST sem cookie responde 401 sem ler o corpo", async () => {
+    cookie.value = undefined;
+    const requisicao = post();
+    const espiao = jest.spyOn(requisicao, "text");
+    expect((await POST(requisicao, ctx("7"))).status).toBe(401);
+    expect(espiao).not.toHaveBeenCalled();
+  });
+
+  it("content-length acima do limite responde 413 sem ler o corpo", async () => {
+    const requisicao = post({ "content-length": "100000" });
+    const espiao = jest.spyOn(requisicao, "text");
+    expect((await POST(requisicao, ctx("7"))).status).toBe(413);
+    expect(espiao).not.toHaveBeenCalled();
+  });
+
+  it("corpo com muitos bytes multibyte responde 413", async () => {
+    const corpoGrande = JSON.stringify({ c: "é".repeat(2100) });
+    expect((await POST(post({}, corpoGrande), ctx("7"))).status).toBe(413);
+  });
+
   it("sem cookie responde 401 sem chamar o BFF", async () => {
     cookie.value = undefined;
     const espiao = jest.spyOn(global, "fetch");

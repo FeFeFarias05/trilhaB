@@ -34,7 +34,6 @@ export interface DecisaoA {
   acao: string;
   motivo: string | null;
   comentario: string | null;
-  decisor: string;
   dtDecisao: string;
 }
 

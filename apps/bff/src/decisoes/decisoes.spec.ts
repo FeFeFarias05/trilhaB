@@ -25,13 +25,13 @@ const JUSTIFICATIVA = 'justificativa com tamanho suficiente';
 })
 class PrismaFalsoModule {}
 
-const decisao = {
+const decisaoPublica = {
   acao: 'REJEITAR',
   motivo: 'OUTRO',
   comentario: JUSTIFICATIVA,
-  decisor: 'u1',
   dtDecisao: '2026-12-20T10:00:00.000Z',
 };
+const decisao = { ...decisaoPublica, decisor: 'u1' };
 const resultado = (cdRegional = 'Sul') => ({
   id: 7,
   cdRegional,
@@ -154,7 +154,10 @@ describe('decisões no BFF', () => {
     const t = await token('AUDITOR', 'Sul');
     const res = await postar('/exceptions/7/decisions', valido, t);
     expect(res.status).toBe(201);
-    expect(await res.json()).toEqual(resultado());
+    expect(await res.json()).toEqual({
+      ...resultado(),
+      decisao: decisaoPublica,
+    });
     expect(chamadas).toHaveLength(1);
     expect(chamadas[0]).toMatchObject({
       method: 'POST',
@@ -272,6 +275,40 @@ describe('decisões no BFF', () => {
     expect(JSON.stringify(await res.json())).not.toContain('Nordeste');
   });
 
+  it.each([
+    ['decisoes não é lista', { ...historico(), decisoes: {} }],
+    [
+      'item sem ação',
+      {
+        ...historico(),
+        decisoes: [{ dtDecisao: 'x', motivo: null, comentario: null }],
+      },
+    ],
+  ])('histórico inválido (%s) vira 502', async (_nome, corpo) => {
+    resposta = () => Promise.resolve(Response.json(corpo));
+    expect(
+      (await obter('/exceptions/7/decisions', await token('GESTOR'))).status,
+    ).toBe(502);
+  });
+
+  it('histórico repassa 404 da API', async () => {
+    resposta = () =>
+      Promise.resolve(
+        Response.json(
+          { statusCode: 404, message: 'exceção não encontrada' },
+          { status: 404 },
+        ),
+      );
+    const res = await obter(
+      '/exceptions/7/decisions',
+      await token('AUDITOR', 'Sul'),
+    );
+    expect(res.status).toBe(404);
+    expect(await res.json()).toMatchObject({
+      message: 'exceção não encontrada',
+    });
+  });
+
   it('histórico: auditor e gestor leem; regional diferente vira 502 para auditor', async () => {
     resposta = () => Promise.resolve(Response.json(historico()));
     const auditor = await obter(
@@ -279,7 +316,10 @@ describe('decisões no BFF', () => {
       await token('AUDITOR', 'Sul'),
     );
     expect(auditor.status).toBe(200);
-    expect(await auditor.json()).toEqual(historico());
+    expect(await auditor.json()).toEqual({
+      ...historico(),
+      decisoes: [decisaoPublica],
+    });
     resposta = () => Promise.resolve(Response.json(historico('Nordeste')));
     expect(
       (await obter('/exceptions/7/decisions', await token('GESTOR'))).status,

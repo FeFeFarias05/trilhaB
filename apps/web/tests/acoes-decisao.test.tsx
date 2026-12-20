@@ -32,6 +32,46 @@ describe("AcoesDecisao", () => {
     expect(screen.queryByRole("button", { name: "Aprovar" })).toBeNull();
   });
 
+  it("status desconhecido não mostra ação de decisão", () => {
+    render(<AcoesDecisao id={7} status="OUTRO" podeDecidir />);
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Histórico"]);
+  });
+
+  it("comentário acima de 500 é recusado antes de enviar", async () => {
+    render(<AcoesDecisao id={7} status="APROVADA" podeDecidir />);
+    await userEvent.click(screen.getByRole("button", { name: "Reabrir" }));
+    const campo = screen.getByLabelText(/Comentário/);
+    expect(campo).toHaveAttribute("maxLength", "500");
+    await userEvent.click(campo);
+    await userEvent.paste("x".repeat(500));
+    expect(screen.getByText(/500\/500/)).toBeInTheDocument();
+  });
+
+  it("depois de decidir, o foco vai para o histórico e o aviso é anunciado", async () => {
+    responder(201);
+    render(<AcoesDecisao id={7} status="ABERTA" podeDecidir />);
+    await userEvent.click(screen.getByRole("button", { name: "Aprovar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Histórico" })).toHaveFocus());
+    expect(screen.getByRole("status")).toHaveTextContent("Decisão registrada.");
+  });
+
+  it("404 avisa que o alerta não existe mais e atualiza a lista", async () => {
+    responder(404, { message: "exceção não encontrada" });
+    render(<AcoesDecisao id={7} status="ABERTA" podeDecidir />);
+    await userEvent.click(screen.getByRole("button", { name: "Aprovar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Confirmar" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("não existe mais"));
+    expect(refresh).toHaveBeenCalled();
+  });
+
+  it("histórico com sessão expirada leva ao login", async () => {
+    responder(401);
+    render(<AcoesDecisao id={7} status="ABERTA" podeDecidir={false} />);
+    await userEvent.click(screen.getByRole("button", { name: "Histórico" }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/login?expirou=1"));
+  });
+
   it("gestor vê só o histórico", () => {
     render(<AcoesDecisao id={7} status="ABERTA" podeDecidir={false} />);
     expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Histórico"]);
@@ -85,7 +125,7 @@ describe("AcoesDecisao", () => {
     await userEvent.click(screen.getByRole("button", { name: "Reabrir" }));
     await userEvent.type(screen.getByLabelText(/Comentário/), "medição foi recontada");
     await userEvent.click(screen.getByRole("button", { name: "Confirmar" }));
-    expect(await screen.findByRole("status")).toHaveTextContent("Este alerta mudou desde que você abriu");
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Este alerta mudou desde que você abriu"));
     expect(refresh).toHaveBeenCalled();
   });
 

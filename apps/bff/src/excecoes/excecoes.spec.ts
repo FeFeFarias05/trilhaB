@@ -340,4 +340,13 @@ describe('GET /exceptions e GET /pendencias', () => {
       expect(logs.join('\n')).not.toContain(t);
     });
   });
+
+  it('exceção sem obsoleta booleano vira 502', async () => {
+    resposta = () =>
+      Promise.resolve(
+        Response.json([exc(1, 'C-002', { obsoleta: undefined })]),
+      );
+    const res = await chamar('/exceptions', await token('GESTOR'));
+    expect(res.status).toBe(502);
+  });
 });

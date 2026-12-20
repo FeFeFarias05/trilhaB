@@ -38,6 +38,12 @@ const ordenadas: Excecao[] = [
 ];
 
 describe("ListaExcecoes", () => {
+  it("mostra o status e o selo de obsoleta", () => {
+    render(<ListaExcecoes resultado={{ ok: true, dados: [excecao({ status: "ABERTA", obsoleta: true })] }} />);
+    expect(screen.getByText("(não detectada na última auditoria)", { exact: false })).toBeInTheDocument();
+    expect(screen.getByText("Aberta")).toBeInTheDocument();
+  });
+
   it("renderiza as linhas na ordem recebida", () => {
     render(<ListaExcecoes resultado={{ ok: true, dados: ordenadas }} />);
     const corpo = screen.getAllByRole("rowgroup")[1];

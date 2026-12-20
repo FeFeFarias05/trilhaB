@@ -54,14 +54,31 @@ export function AcoesDecisao({
   const [enviando, setEnviando] = useState(false);
   const [historico, setHistorico] = useState<Decisao[] | null>(null);
   const [erroHistorico, setErroHistorico] = useState(false);
-  const primeiroCampo = useRef<HTMLSelectElement & HTMLTextAreaElement>(null);
+  const campoMotivo = useRef<HTMLSelectElement>(null);
+  const campoComentario = useRef<HTMLTextAreaElement>(null);
   const origem = useRef<HTMLButtonElement | null>(null);
+  const botaoHistorico = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (acao) primeiroCampo.current?.focus();
+    if (acao === "REJEITAR") campoMotivo.current?.focus();
+    else if (acao) campoComentario.current?.focus();
   }, [acao]);
 
-  const acoes: Acao[] = !podeDecidir ? [] : status === "ABERTA" ? ["APROVAR", "REJEITAR"] : ["REABRIR"];
+  const acoes: Acao[] = !podeDecidir
+    ? []
+    : status === "ABERTA"
+      ? ["APROVAR", "REJEITAR"]
+      : status === "APROVADA" || status === "REJEITADA"
+        ? ["REABRIR"]
+        : [];
+
+  function concluir(mensagem: string | null) {
+    setAcao(null);
+    setHistorico(null);
+    setAviso(mensagem);
+    botaoHistorico.current?.focus();
+    router.refresh();
+  }
 
   function abrir(nova: Acao, botao: HTMLButtonElement) {
     origem.current = botao;
@@ -100,13 +117,11 @@ export function AcoesDecisao({
         body: JSON.stringify(corpo),
       });
       if (resposta.status === 201) {
-        setAcao(null);
-        setHistorico(null);
-        router.refresh();
+        concluir("Decisão registrada.");
       } else if (resposta.status === 409) {
-        setAcao(null);
-        setAviso("Este alerta mudou desde que você abriu. A lista foi atualizada.");
-        router.refresh();
+        concluir("Este alerta mudou desde que você abriu. A lista foi atualizada.");
+      } else if (resposta.status === 404) {
+        concluir("Este alerta não existe mais. A lista foi atualizada.");
       } else if (resposta.status === 401) {
         router.replace("/login?expirou=1");
       } else {
@@ -127,6 +142,10 @@ export function AcoesDecisao({
     setErroHistorico(false);
     try {
       const resposta = await fetch(`/api/excecoes/${id}/decisoes`);
+      if (resposta.status === 401) {
+        router.replace("/login?expirou=1");
+        return;
+      }
       const corpo = (await resposta.json()) as { decisoes?: Decisao[] };
       if (!resposta.ok || !Array.isArray(corpo.decisoes)) throw new Error();
       setHistorico(corpo.decisoes);
@@ -149,15 +168,19 @@ export function AcoesDecisao({
             {ACOES[a]}
           </button>
         ))}
-        <button type="button" className={estilos.botao} aria-expanded={historico !== null} onClick={alternarHistorico}>
+        <button
+          ref={botaoHistorico}
+          type="button"
+          className={estilos.botao}
+          aria-expanded={historico !== null}
+          onClick={alternarHistorico}
+        >
           Histórico
         </button>
       </div>
-      {aviso && (
-        <p role="status" className={estilos.aviso}>
-          {aviso}
-        </p>
-      )}
+      <p role="status" className={estilos.aviso}>
+        {aviso}
+      </p>
       {acao && (
         <form className={estilos.formDecisao} onSubmit={enviar} aria-label={`${ACOES[acao]} alerta ${id}`} noValidate>
           {acao === "REJEITAR" && (
@@ -165,7 +188,7 @@ export function AcoesDecisao({
               <label htmlFor={`${base}-motivo`}>Motivo</label>
               <select
                 id={`${base}-motivo`}
-                ref={primeiroCampo}
+                ref={campoMotivo}
                 value={motivo}
                 onChange={(e) => setMotivo(e.target.value)}
                 required
@@ -184,7 +207,7 @@ export function AcoesDecisao({
           </label>
           <textarea
             id={`${base}-comentario`}
-            ref={acao === "REJEITAR" ? undefined : primeiroCampo}
+            ref={campoComentario}
             value={comentario}
             maxLength={MAXIMO}
             rows={3}

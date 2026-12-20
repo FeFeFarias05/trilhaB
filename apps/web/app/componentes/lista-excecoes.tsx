@@ -78,7 +78,7 @@ export function ListaExcecoes({
                 </td>
                 <td>
                   {STATUS[excecao.status] ?? excecao.status}
-                  {excecao.obsoleta && <span className={estilos.obsoleta}>Não detectada na última auditoria</span>}
+                  {excecao.obsoleta && <span className={estilos.obsoleta}> (não detectada na última auditoria)</span>}
                 </td>
                 <td>
                   <AcoesDecisao id={excecao.id} status={excecao.status} podeDecidir={podeDecidir} />

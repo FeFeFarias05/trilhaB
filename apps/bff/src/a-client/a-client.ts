@@ -8,6 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { EnvVars } from '../config/env.validation';
 import { DecidirDto } from '../decisoes/decidir.dto';
 import {
+  DecisaoA,
   ExcecaoA,
   FiltrosA,
   HistoricoA,
@@ -17,7 +18,7 @@ import {
 
 const TIMEOUT_MS = 5000;
 
-type Campos = Record<string, 'string' | 'number' | 'boolean' | 'object'>;
+type Campos = Record<string, 'string' | 'number' | 'boolean'>;
 
 const STATUS_REPASSADOS = [400, 404, 409];
 
@@ -30,19 +31,51 @@ const CAMPOS_EXCECAO: Campos = {
   obsoleta: 'boolean',
 };
 
-const CAMPOS_DECISAO: Campos = {
-  id: 'number',
-  cdRegional: 'string',
-  status: 'string',
-  decisao: 'object',
-};
+const texto = (v: unknown): v is string => typeof v === 'string';
+const textoOuNulo = (v: unknown): v is string | null => v === null || texto(v);
 
-const CAMPOS_HISTORICO: Campos = {
-  id: 'number',
-  cdRegional: 'string',
-  status: 'string',
-  decisoes: 'object',
-};
+function decisaoDe(valor: unknown): DecisaoA | null {
+  if (typeof valor !== 'object' || valor === null) return null;
+  const { acao, motivo, comentario, dtDecisao } = valor as Record<
+    string,
+    unknown
+  >;
+  if (
+    !texto(acao) ||
+    !textoOuNulo(motivo) ||
+    !textoOuNulo(comentario) ||
+    !texto(dtDecisao)
+  ) {
+    return null;
+  }
+  return { acao, motivo, comentario, dtDecisao };
+}
+
+function cabecalhoDe(
+  valor: unknown,
+): { id: number; cdRegional: string; status: string } | null {
+  if (typeof valor !== 'object' || valor === null) return null;
+  const { id, cdRegional, status } = valor as Record<string, unknown>;
+  if (typeof id !== 'number' || !texto(cdRegional) || !texto(status))
+    return null;
+  return { id, cdRegional, status };
+}
+
+function resultadoDecisaoDe(valor: unknown): ResultadoDecisaoA | null {
+  const cabecalho = cabecalhoDe(valor);
+  const decisao = decisaoDe((valor as { decisao?: unknown } | null)?.decisao);
+  return cabecalho && decisao ? { ...cabecalho, decisao } : null;
+}
+
+function historicoDe(valor: unknown): HistoricoA | null {
+  const cabecalho = cabecalhoDe(valor);
+  const lista = (valor as { decisoes?: unknown } | null)?.decisoes;
+  if (!cabecalho || !Array.isArray(lista)) return null;
+  const decisoes = lista.map(decisaoDe);
+  return decisoes.every((d): d is DecisaoA => d !== null)
+    ? { ...cabecalho, decisoes }
+    : null;
+}
 
 const CAMPOS_PENDENCIA: Campos = {
   id: 'number',
@@ -103,7 +136,7 @@ export class AClient {
       `excecoes/${id}/decisoes`,
       token,
       { method: 'POST', body: JSON.stringify(pedido) },
-      CAMPOS_DECISAO,
+      resultadoDecisaoDe,
     );
   }
 
@@ -112,7 +145,7 @@ export class AClient {
       `excecoes/${id}/decisoes`,
       token,
       { method: 'GET' },
-      CAMPOS_HISTORICO,
+      historicoDe,
     );
   }
 
@@ -120,7 +153,7 @@ export class AClient {
     caminho: string,
     token: string,
     init: { method: 'GET' | 'POST'; body?: string },
-    campos: Campos,
+    converter: (corpo: unknown) => T | null,
   ): Promise<T> {
     const url = `${this.config.get('A_API_URL', { infer: true }).replace(/\/+$/, '')}/${caminho}`;
     let resposta: Response;
@@ -158,11 +191,11 @@ export class AClient {
         await resposta.body?.cancel();
         throw new Error();
       }
-      const corpo = (await resposta.json()) as unknown;
-      if (!formaValida(corpo, campos)) {
+      const convertido = converter(await resposta.json());
+      if (convertido === null) {
         throw new Error();
       }
-      return corpo as T;
+      return convertido;
     } catch {
       throw new BadGatewayException(MENSAGEM_INDISPONIVEL);
     }

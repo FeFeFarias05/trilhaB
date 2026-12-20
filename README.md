@@ -98,6 +98,28 @@ curl -H "Authorization: Bearer $TOKEN" 'http://localhost:3002/pendencias?cdRegio
 
 O último exemplo só vale para o gestor; com token de auditor responde 400.
 
+## Decisão humana
+
+Só o AUDITOR decide, e só alertas da própria regional; o GESTOR lê o histórico. Rejeitar exige um motivo da lista e um comentário de 10 a 500 caracteres. Para mudar uma decisão, o auditor reabre o alerta com justificativa e alguém decide de novo. Regras completas na spec 007 da trilhaA.
+
+| Rota do BFF | Papel | O que faz |
+|-------------|-------|-----------|
+| `POST /exceptions/:id/decisions` | AUDITOR | `{ acao, statusEsperado, motivo?, comentario? }`, com `acao` `APROVAR`, `REJEITAR` ou `REABRIR` |
+| `GET /exceptions/:id/decisions` | AUDITOR, GESTOR | Histórico: ação, motivo, comentário e data de cada decisão |
+
+| Código | Quando | O que o cockpit mostra |
+|--------|--------|------------------------|
+| 201 | Decisão gravada | "Decisão registrada." e a lista é atualizada |
+| 400 | Corpo inválido: ação, status ou motivo fora da lista, motivo faltando ao rejeitar, comentário fora do tamanho | A mensagem, dentro do formulário |
+| 401 | Sem token ou token vencido | Volta para o login |
+| 403 | GESTOR tentando decidir (o BFF nem chama a trilhaA) ou POST de outra origem no cockpit | Os botões não aparecem para o GESTOR |
+| 404 | Alerta inexistente ou de outra regional (mesma resposta, para não revelar que existe) | "Este alerta não existe mais." e a lista é atualizada |
+| 409 | Alguém decidiu antes (`statusEsperado` desatualizado) | "Este alerta mudou desde que você abriu." e a lista é atualizada |
+| 413 / 415 | Corpo acima de 4 KB ou sem JSON (rota interna do cockpit) | Mensagem de erro no formulário |
+| 502 | trilhaA fora do ar, resposta fora do formato ou alerta de outra regional na resposta | Mensagem de erro no formulário |
+
+O histórico devolvido pelo BFF não traz quem decidiu (`decisor`); a trilhaA guarda essa informação para auditoria.
+
 ## Cockpit (web)
 
 Com a stack no ar, abra http://localhost:3000. Quem não tem sessão é levado a `/login`; quem já tem sessão e abre `/login` volta para `/`. Entre com um dos quatro usuários da tabela acima, usando `SEED_PASSWORD` como senha.
