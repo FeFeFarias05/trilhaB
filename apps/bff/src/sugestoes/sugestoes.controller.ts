@@ -1,5 +1,4 @@
 import {
-  BadGatewayException,
   Body,
   Controller,
   Get,
@@ -10,7 +9,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { AClient, MENSAGEM_INDISPONIVEL } from '../a-client/a-client';
+import { AClient } from '../a-client/a-client';
 import { DecisaoA, FalhaExtracaoA, SugestaoA } from '../a-client/tipos';
 import { PrismaService } from '../prisma/prisma.service';
 import { Papeis, Usuario } from '../auth/decorators';
@@ -20,21 +19,7 @@ import {
   IdAnexoDto,
   ListarSugestoesDto,
 } from './decidir-sugestao.dto';
-
-const tokenDe = (authorization: string): string => authorization.split(' ')[1];
-
-function daRegional<T extends { cdRegional: string }>(
-  usuario: UsuarioAutenticado,
-  itens: T[],
-): T[] {
-  if (
-    usuario.papel === 'AUDITOR' &&
-    itens.some((i) => i.cdRegional !== usuario.regional)
-  ) {
-    throw new BadGatewayException(MENSAGEM_INDISPONIVEL);
-  }
-  return itens;
-}
+import { tokenDe, garantirRegional } from '../auth/escopo';
 
 @Controller()
 export class SugestoesController {
@@ -67,7 +52,7 @@ export class SugestoesController {
     @Headers('authorization') authorization: string,
   ): Promise<SugestaoA[]> {
     return this.comEmails(
-      daRegional(
+      garantirRegional(
         usuario,
         await this.a.listarSugestoes(tokenDe(authorization), situacao),
       ),
@@ -97,7 +82,7 @@ export class SugestoesController {
     @Headers('authorization') authorization: string,
   ): Promise<SugestaoA> {
     const [decidida] = await this.comEmails(
-      daRegional(usuario, [
+      garantirRegional(usuario, [
         await this.a.decidirSugestao(tokenDe(authorization), id, pedido),
       ]),
     );
@@ -110,7 +95,7 @@ export class SugestoesController {
     @Usuario() usuario: UsuarioAutenticado,
     @Headers('authorization') authorization: string,
   ): Promise<FalhaExtracaoA[]> {
-    return daRegional(
+    return garantirRegional(
       usuario,
       await this.a.listarFalhasExtracao(tokenDe(authorization)),
     );

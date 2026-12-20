@@ -3,7 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { formatarData, formatarMoeda } from "../../lib/formato";
+import {
+  formatarData,
+  formatarDataHora,
+  formatarMoeda,
+} from "../../lib/formato";
 import type { FalhaExtracao, Resultado, Sugestao } from "../../lib/tipos";
 import estilos from "../cockpit.module.css";
 
@@ -116,10 +120,15 @@ function FormularioDecisao({
   const [comentario, setComentario] = useState("");
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-  const primeiro = useRef<HTMLSelectElement & HTMLTextAreaElement>(null);
+  const campoMotivo = useRef<HTMLSelectElement>(null);
+  const campoComentario = useRef<HTMLTextAreaElement>(null);
   const aviso = consequencia(acao, sugestao);
 
-  useEffect(() => primeiro.current?.focus(), []);
+  useEffect(
+    () =>
+      (acao === "REJEITAR" ? campoMotivo : campoComentario).current?.focus(),
+    [acao],
+  );
 
   async function confirmar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -160,7 +169,7 @@ function FormularioDecisao({
           <label htmlFor={`${base}-motivo`}>Motivo</label>
           <select
             id={`${base}-motivo`}
-            ref={primeiro}
+            ref={campoMotivo}
             value={motivo}
             onChange={(e) => setMotivo(e.target.value)}
           >
@@ -180,7 +189,7 @@ function FormularioDecisao({
       </label>
       <textarea
         id={`${base}-comentario`}
-        ref={acao === "REJEITAR" ? undefined : primeiro}
+        ref={campoComentario}
         value={comentario}
         maxLength={MAXIMO}
         rows={3}
@@ -228,7 +237,9 @@ function CartaoSugestao({
 
   return (
     <li className={estilos.cartaoSugestao}>
-      <h3 className={estilos.tituloSugestao}>{descrever(sugestao)}</h3>
+      <h3 id={`sugestao-${sugestao.id}`} className={estilos.tituloSugestao}>
+        {descrever(sugestao)}
+      </h3>
       <p className={estilos.ajuda}>
         Contrato {sugestao.cdContrato} · Regional {sugestao.cdRegional} ·{" "}
         {origemLegivel(sugestao.origemExtracao)}
@@ -243,8 +254,7 @@ function CartaoSugestao({
         <p>
           <strong>{STATUS[sugestao.status] ?? sugestao.status}</strong> por{" "}
           {sugestao.decididoPor ?? "usuário removido"}
-          {sugestao.dtDecisao &&
-            ` em ${new Date(sugestao.dtDecisao).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}`}
+          {sugestao.dtDecisao && ` em ${formatarDataHora(sugestao.dtDecisao)}`}
           {sugestao.motivoRejeicao &&
             ` · ${MOTIVOS_SUGESTAO[sugestao.motivoRejeicao] ?? sugestao.motivoRejeicao}`}
           {sugestao.comentarioDecisao && ` · “${sugestao.comentarioDecisao}”`}
@@ -258,6 +268,7 @@ function CartaoSugestao({
               type="button"
               className={estilos.botao}
               aria-expanded={acao === a}
+              aria-describedby={`sugestao-${sugestao.id}`}
               onClick={(e) => {
                 origem.current = e.currentTarget;
                 setAcao(a);
@@ -301,6 +312,7 @@ export function Sugestoes({
   const router = useRouter();
   const [mensagem, setMensagem] = useState<string | null>(null);
   const [erroFalha, setErroFalha] = useState<string | null>(null);
+  const [pedindo, setPedindo] = useState<string | null>(null);
   const regiaoMensagem = useRef<HTMLParagraphElement>(null);
 
   function concluir(texto: string) {
@@ -311,13 +323,23 @@ export function Sugestoes({
 
   async function tentarDeNovo(falha: FalhaExtracao) {
     setErroFalha(null);
+    setPedindo(falha.idAnexo);
     const resposta = await enviar(
       `/api/extracao/${falha.idAnexo}/tentar-de-novo`,
       {},
     );
+    setPedindo(null);
     if (resposta?.status === 401) router.replace("/login?expirou=1");
-    else if (resposta?.ok || resposta?.status === 409) {
+    else if (resposta?.ok) {
       concluir(`O documento ${falha.nmArquivo} voltou para a fila de leitura.`);
+    } else if (resposta?.status === 409) {
+      concluir(
+        `Outra pessoa já pediu nova leitura de ${falha.nmArquivo}. A lista foi atualizada.`,
+      );
+    } else if (resposta?.status === 404) {
+      concluir(
+        `O documento ${falha.nmArquivo} não existe mais. A lista foi atualizada.`,
+      );
     } else
       setErroFalha("Não foi possível pedir uma nova leitura. Tente novamente.");
   }
@@ -351,6 +373,8 @@ export function Sugestoes({
                   <button
                     type="button"
                     className={estilos.botao}
+                    aria-label={`Tentar de novo: ${f.nmArquivo}`}
+                    disabled={pedindo === f.idAnexo}
                     onClick={() => tentarDeNovo(f)}
                   >
                     Tentar de novo

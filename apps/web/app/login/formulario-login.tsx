@@ -9,7 +9,8 @@ const MENSAGENS: Record<number, string> = {
   429: "Muitas tentativas. Aguarde um minuto e tente de novo.",
 };
 
-const MENSAGEM_INDISPONIVEL = "Serviço indisponível no momento. Tente novamente em instantes.";
+const MENSAGEM_INDISPONIVEL =
+  "Serviço indisponível no momento. Tente novamente em instantes.";
 
 export function FormularioLogin({ expirou = false }: { expirou?: boolean }) {
   const router = useRouter();
@@ -25,7 +26,10 @@ export function FormularioLogin({ expirou = false }: { expirou?: boolean }) {
       const resposta = await fetch("/api/login", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: dados.get("email"), senha: dados.get("senha") }),
+        body: JSON.stringify({
+          email: dados.get("email"),
+          senha: dados.get("senha"),
+        }),
       });
       if (resposta.ok) {
         router.replace("/");
@@ -53,11 +57,23 @@ export function FormularioLogin({ expirou = false }: { expirou?: boolean }) {
       )}
       <div className={estilos.campo}>
         <label htmlFor="email">E-mail</label>
-        <input id="email" name="email" type="email" autoComplete="username" required />
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+        />
       </div>
       <div className={estilos.campo}>
         <label htmlFor="senha">Senha</label>
-        <input id="senha" name="senha" type="password" autoComplete="current-password" required />
+        <input
+          id="senha"
+          name="senha"
+          type="password"
+          autoComplete="current-password"
+          required
+        />
       </div>
       <button type="submit" className={estilos.botao} disabled={enviando}>
         {enviando ? "Entrando..." : "Entrar"}

@@ -13,7 +13,11 @@ import estilos from "../../cockpit.module.css";
 
 const ID = /^[1-9]\d{0,9}$/;
 
-export default async function PaginaExcecao({ params }: { params: Promise<{ id: string }> }) {
+export default async function PaginaExcecao({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
   if (!ID.test(id)) notFound();
   const token = (await cookies()).get(COOKIE_TOKEN)?.value;
@@ -29,19 +33,27 @@ export default async function PaginaExcecao({ params }: { params: Promise<{ id: 
       </p>
       {!workspace ? (
         <p role="alert" className={estilos.erro}>
-          Não foi possível carregar o alerta agora. Tente novamente em instantes.
+          Não foi possível carregar o alerta agora. Tente novamente em
+          instantes.
         </p>
       ) : (
         <>
-          <section aria-labelledby="titulo-alerta" className={estilos.cabecalhoAlerta}>
+          <section
+            aria-labelledby="titulo-alerta"
+            className={estilos.cabecalhoAlerta}
+          >
             <h1 id="titulo-alerta">
-              {workspace.excecao.codigo} · contrato {workspace.excecao.cdContrato}
+              {workspace.excecao.codigo} · contrato{" "}
+              {workspace.excecao.cdContrato}
             </h1>
             <p>
-              Gravidade {workspace.excecao.gravidade} · status {workspace.excecao.status}
-              {workspace.excecao.obsoleta && " (não detectada na última auditoria)"} · cobrado{" "}
-              {formatarMoeda(workspace.excecao.valorCobrado)} · devido {formatarMoeda(workspace.excecao.valorDevido)} ·
-              diferença {formatarMoeda(workspace.excecao.diferenca)}
+              Gravidade {workspace.excecao.gravidade} · status{" "}
+              {workspace.excecao.status}
+              {workspace.excecao.obsoleta &&
+                " (não detectada na última auditoria)"}{" "}
+              · cobrado {formatarMoeda(workspace.excecao.valorCobrado)} · devido{" "}
+              {formatarMoeda(workspace.excecao.valorDevido)} · diferença{" "}
+              {formatarMoeda(workspace.excecao.diferenca)}
             </p>
             <AcoesDecisao
               id={workspace.excecao.id}
@@ -49,21 +61,41 @@ export default async function PaginaExcecao({ params }: { params: Promise<{ id: 
               podeDecidir={sessao.papel === "AUDITOR"}
             />
           </section>
-          <LinhaDoTempo dados={workspace.linhaDoTempo} competencia={workspace.competencia} />
+          <LinhaDoTempo
+            dados={workspace.linhaDoTempo}
+            competencia={workspace.competencia}
+          />
           <div className={estilos.colunas}>
-            <section className={estilos.coluna} aria-labelledby="titulo-memoria">
+            <section
+              className={estilos.coluna}
+              aria-labelledby="titulo-memoria"
+            >
               <h2 id="titulo-memoria">Memória de cálculo</h2>
-              <MemoriaDeCalculo memoria={workspace.excecao.memoriaCalculo} aberta />
+              <MemoriaDeCalculo
+                memoria={workspace.excecao.memoriaCalculo}
+                aberta
+              />
             </section>
-            <section className={estilos.coluna} aria-labelledby="titulo-clausula">
+            <section
+              className={estilos.coluna}
+              aria-labelledby="titulo-clausula"
+            >
               <h2 id="titulo-clausula">Cláusula</h2>
               {workspace.clausula ? (
                 <figure>
-                  <blockquote className={estilos.clausula}>{workspace.clausula.texto}</blockquote>
-                  {workspace.clausula.nmArquivo && <figcaption>Fonte: {workspace.clausula.nmArquivo}</figcaption>}
+                  <blockquote className={estilos.clausula}>
+                    {workspace.clausula.texto}
+                  </blockquote>
+                  {workspace.clausula.nmArquivo && (
+                    <figcaption>
+                      Fonte: {workspace.clausula.nmArquivo}
+                    </figcaption>
+                  )}
                 </figure>
               ) : (
-                <p>Sem cláusula: {workspace.semClausula ?? "não identificada"}.</p>
+                <p>
+                  Sem cláusula: {workspace.semClausula ?? "não identificada"}.
+                </p>
               )}
             </section>
             <Minuta id={workspace.excecao.id} />

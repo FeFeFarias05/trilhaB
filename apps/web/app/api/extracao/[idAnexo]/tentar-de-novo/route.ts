@@ -6,6 +6,7 @@ export async function POST(
   { params }: { params: Promise<{ idAnexo: string }> },
 ): Promise<NextResponse> {
   const { idAnexo } = await params;
-  if (!/^[A-Za-z0-9-]{1,60}$/.test(idAnexo)) return resposta("requisição inválida", 400);
+  if (!/^[A-Za-z0-9-]{1,60}$/.test(idAnexo))
+    return resposta("requisição inválida", 400);
   return repassarPost(request, `/extraction/documents/${idAnexo}/retry`);
 }

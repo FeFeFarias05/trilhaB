@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { formatarDataHora } from "../../lib/formato";
 import type { Decisao } from "../../lib/tipos";
 import estilos from "../cockpit.module.css";
 
@@ -15,24 +16,45 @@ export const MOTIVOS: Record<string, string> = {
   OUTRO: "Outro",
 };
 
-const ACOES: Record<Acao, string> = { APROVAR: "Aprovar", REJEITAR: "Rejeitar", REABRIR: "Reabrir" };
-const NOMES_HISTORICO: Record<string, string> = { APROVAR: "Aprovada", REJEITAR: "Rejeitada", REABRIR: "Reaberta" };
+const ACOES: Record<Acao, string> = {
+  APROVAR: "Aprovar",
+  REJEITAR: "Rejeitar",
+  REABRIR: "Reabrir",
+};
+const NOMES_HISTORICO: Record<string, string> = {
+  APROVAR: "Aprovada",
+  REJEITAR: "Rejeitada",
+  REABRIR: "Reaberta",
+};
 const MINIMO = 10;
 const MAXIMO = 500;
 
-function erroLocal(acao: Acao, motivo: string, comentario: string): string | null {
+function erroLocal(
+  acao: Acao,
+  motivo: string,
+  comentario: string,
+): string | null {
   const tamanho = comentario.trim().length;
   if (acao === "REJEITAR" && !motivo) return "Escolha o motivo da rejeição.";
-  if (acao !== "APROVAR" && tamanho < MINIMO) return `O comentário precisa ter pelo menos ${MINIMO} caracteres.`;
-  if (comentario.length > MAXIMO) return `O comentário pode ter até ${MAXIMO} caracteres.`;
+  if (acao !== "APROVAR" && tamanho < MINIMO)
+    return `O comentário precisa ter pelo menos ${MINIMO} caracteres.`;
+  if (comentario.length > MAXIMO)
+    return `O comentário pode ter até ${MAXIMO} caracteres.`;
   return null;
 }
 
 async function mensagemDe(resposta: Response): Promise<string> {
   const corpo: unknown = await resposta.json().catch(() => null);
-  const { message, mensagem } = (corpo ?? {}) as { message?: unknown; mensagem?: unknown };
-  const texto = Array.isArray(message) ? message.join("; ") : (message ?? mensagem);
-  return typeof texto === "string" && texto ? texto : "Não foi possível registrar a decisão.";
+  const { message, mensagem } = (corpo ?? {}) as {
+    message?: unknown;
+    mensagem?: unknown;
+  };
+  const texto = Array.isArray(message)
+    ? message.join("; ")
+    : (message ?? mensagem);
+  return typeof texto === "string" && texto
+    ? texto
+    : "Não foi possível registrar a decisão.";
 }
 
 export function AcoesDecisao({
@@ -119,7 +141,9 @@ export function AcoesDecisao({
       if (resposta.status === 201) {
         concluir("Decisão registrada.");
       } else if (resposta.status === 409) {
-        concluir("Este alerta mudou desde que você abriu. A lista foi atualizada.");
+        concluir(
+          "Este alerta mudou desde que você abriu. A lista foi atualizada.",
+        );
       } else if (resposta.status === 404) {
         concluir("Este alerta não existe mais. A lista foi atualizada.");
       } else if (resposta.status === 401) {
@@ -182,7 +206,12 @@ export function AcoesDecisao({
         {aviso}
       </p>
       {acao && (
-        <form className={estilos.formDecisao} onSubmit={enviar} aria-label={`${ACOES[acao]} alerta ${id}`} noValidate>
+        <form
+          className={estilos.formDecisao}
+          onSubmit={enviar}
+          aria-label={`${ACOES[acao]} alerta ${id}`}
+          noValidate
+        >
           {acao === "REJEITAR" && (
             <>
               <label htmlFor={`${base}-motivo`}>Motivo</label>
@@ -203,7 +232,10 @@ export function AcoesDecisao({
             </>
           )}
           <label htmlFor={`${base}-comentario`}>
-            Comentário {acao === "APROVAR" ? "(opcional)" : `(${MINIMO} a ${MAXIMO} caracteres)`}
+            Comentário{" "}
+            {acao === "APROVAR"
+              ? "(opcional)"
+              : `(${MINIMO} a ${MAXIMO} caracteres)`}
           </label>
           <textarea
             id={`${base}-comentario`}
@@ -215,7 +247,8 @@ export function AcoesDecisao({
             onChange={(e) => setComentario(e.target.value)}
           />
           <p id={`${base}-ajuda`} className={estilos.ajuda}>
-            {comentario.length}/{MAXIMO}. Não escreva dados pessoais (CPF, nome, telefone, e-mail).
+            {comentario.length}/{MAXIMO}. Não escreva dados pessoais (CPF, nome,
+            telefone, e-mail).
           </p>
           {erro && (
             <p role="alert" className={estilos.erro}>
@@ -238,12 +271,16 @@ export function AcoesDecisao({
         </p>
       )}
       {historico && (
-        <ol className={estilos.historico} aria-label={`Histórico do alerta ${id}`}>
+        <ol
+          className={estilos.historico}
+          aria-label={`Histórico do alerta ${id}`}
+        >
           {historico.length === 0 && <li>Nenhuma decisão registrada.</li>}
           {historico.map((d, i) => (
             <li key={i}>
-              <strong>{NOMES_HISTORICO[d.acao] ?? d.acao}</strong> por {d.decisor ?? "usuário removido"} em{" "}
-              {new Date(d.dtDecisao).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}
+              <strong>{NOMES_HISTORICO[d.acao] ?? d.acao}</strong> por{" "}
+              {d.decisor ?? "usuário removido"} em{" "}
+              {formatarDataHora(d.dtDecisao)}
               {d.motivo && <> · {MOTIVOS[d.motivo] ?? d.motivo}</>}
               {d.comentario && <> · “{d.comentario}”</>}
             </li>

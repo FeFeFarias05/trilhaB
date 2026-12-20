@@ -22,8 +22,16 @@ describe("Cabecalho", () => {
 describe("Abas", () => {
   it("marca a aba ativa com aria-current", () => {
     render(<Abas ativa="pendencias" />);
-    expect(screen.getByRole("link", { name: "Pendências" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Exceções" })).not.toHaveAttribute("aria-current");
-    expect(screen.getByRole("link", { name: "Pendências" })).toHaveAttribute("href", "/?aba=pendencias");
+    expect(screen.getByRole("link", { name: "Pendências" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "Exceções" })).not.toHaveAttribute(
+      "aria-current",
+    );
+    expect(screen.getByRole("link", { name: "Pendências" })).toHaveAttribute(
+      "href",
+      "/?aba=pendencias",
+    );
   });
 });

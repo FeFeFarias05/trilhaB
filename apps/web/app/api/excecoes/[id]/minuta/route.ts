@@ -7,9 +7,13 @@ const ID = /^[1-9]\d{0,9}$/;
 
 type Contexto = { params: Promise<{ id: string }> };
 
-const resposta = (mensagem: string, status: number) => NextResponse.json({ mensagem }, { status });
+const resposta = (mensagem: string, status: number) =>
+  NextResponse.json({ mensagem }, { status });
 
-export async function GET(request: Request, { params }: Contexto): Promise<Response> {
+export async function GET(
+  request: Request,
+  { params }: Contexto,
+): Promise<Response> {
   const { id } = await params;
   if (!ID.test(id)) return resposta("requisição inválida", 400);
   const token = (await cookies()).get(COOKIE_TOKEN)?.value;
@@ -33,6 +37,9 @@ export async function GET(request: Request, { params }: Contexto): Promise<Respo
   }
   return new Response(bff.body, {
     status: 200,
-    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "no-store",
+    },
   });
 }

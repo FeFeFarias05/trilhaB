@@ -11,12 +11,16 @@ describe("proxy", () => {
   it("manda para /login quem nao tem cookie", () => {
     const resposta = proxy(pedir("/"));
     expect(resposta.status).toBe(307);
-    expect(new URL(resposta.headers.get("location") ?? "").pathname).toBe("/login");
+    expect(new URL(resposta.headers.get("location") ?? "").pathname).toBe(
+      "/login",
+    );
   });
 
   it("manda para /login nas abas internas sem cookie", () => {
     const resposta = proxy(pedir("/?aba=pendencias"));
-    expect(new URL(resposta.headers.get("location") ?? "").pathname).toBe("/login");
+    expect(new URL(resposta.headers.get("location") ?? "").pathname).toBe(
+      "/login",
+    );
   });
 
   it("deixa passar a pagina de login sem cookie", () => {

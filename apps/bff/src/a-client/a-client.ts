@@ -177,15 +177,13 @@ function falhaDe(valor: unknown): FalhaExtracaoA | null {
     texto(f.cdContrato) &&
     texto(f.cdRegional) &&
     texto(f.nmArquivo) &&
-    typeof f.tentativas === 'number' &&
-    textoOuNulo(f.erro)
+    typeof f.tentativas === 'number'
     ? {
         idAnexo: f.idAnexo,
         cdContrato: f.cdContrato,
         cdRegional: f.cdRegional,
         nmArquivo: f.nmArquivo,
         tentativas: f.tentativas,
-        erro: f.erro,
       }
     : null;
 }

@@ -107,5 +107,4 @@ export interface FalhaExtracao {
   cdRegional: string;
   nmArquivo: string;
   tentativas: number;
-  erro: string | null;
 }

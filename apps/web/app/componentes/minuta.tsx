@@ -10,12 +10,16 @@ export function Minuta({ id }: { id: number }) {
   const router = useRouter();
   const [texto, setTexto] = useState("");
   const [estado, setEstado] = useState<Estado>("carregando");
-  const [copia, setCopia] = useState<"Copiar" | "Copiada" | "Não foi possível copiar">("Copiar");
+  const [copia, setCopia] = useState<
+    "Copiar" | "Copiada" | "Não foi possível copiar"
+  >("Copiar");
 
   useEffect(() => {
     const controle = new AbortController();
     (async () => {
-      const resposta = await fetch(`/api/excecoes/${id}/minuta`, { signal: controle.signal });
+      const resposta = await fetch(`/api/excecoes/${id}/minuta`, {
+        signal: controle.signal,
+      });
       if (resposta.status === 401) {
         router.push("/login?expirou=1");
         return;
@@ -27,7 +31,11 @@ export function Minuta({ id }: { id: number }) {
       if (!resposta.ok || !resposta.body) throw new Error();
       const leitor = resposta.body.getReader();
       const decodificador = new TextDecoder();
-      for (let parte = await leitor.read(); !parte.done; parte = await leitor.read()) {
+      for (
+        let parte = await leitor.read();
+        !parte.done;
+        parte = await leitor.read()
+      ) {
         const pedaco = decodificador.decode(parte.value, { stream: true });
         setTexto((atual) => atual + pedaco);
       }
@@ -57,12 +65,14 @@ export function Minuta({ id }: { id: number }) {
         {texto && <pre className={estilos.minuta}>{texto}</pre>}
         {estado === "limite" && (
           <p role="alert" className={estilos.erro}>
-            Limite de 5 minutas por minuto atingido. Aguarde um minuto e recarregue a página.
+            Limite de 5 minutas por minuto atingido. Aguarde um minuto e
+            recarregue a página.
           </p>
         )}
         {estado === "erro" && (
           <p role="alert" className={estilos.erro}>
-            Não foi possível gerar a minuta agora. Recarregue a página para tentar de novo.
+            Não foi possível gerar a minuta agora. Recarregue a página para
+            tentar de novo.
           </p>
         )}
       </div>

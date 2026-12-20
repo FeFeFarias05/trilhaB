@@ -22,18 +22,28 @@ export default async function Home({
 
   const ativa = aba === "pendencias" || aba === "sugestoes" ? aba : "excecoes";
   const decididas = situacao === "DECIDIDA" ? "DECIDIDA" : "PENDENTE";
+  const paraSugestoes =
+    ativa === "sugestoes"
+      ? await Promise.all([
+          buscarBff<Sugestao>(`/suggestions?situacao=${decididas}`),
+          buscarBff<FalhaExtracao>("/extraction/failures"),
+        ])
+      : null;
 
   return (
     <main className={estilos.pagina}>
       <Cabecalho sessao={sessao} />
       <Abas ativa={ativa} />
       {ativa === "pendencias" ? (
-        <ListaPendencias resultado={await buscarBff<Pendencia>("/pendencias")} />
-      ) : ativa === "sugestoes" ? (
+        <ListaPendencias
+          resultado={await buscarBff<Pendencia>("/pendencias")}
+        />
+      ) : paraSugestoes ? (
         <Sugestoes
+          key={decididas}
           situacao={decididas}
-          sugestoes={await buscarBff<Sugestao>(`/suggestions?situacao=${decididas}`)}
-          falhas={await buscarBff<FalhaExtracao>("/extraction/failures")}
+          sugestoes={paraSugestoes[0]}
+          falhas={paraSugestoes[1]}
           podeDecidir={sessao.papel === "AUDITOR"}
         />
       ) : (

@@ -8,9 +8,14 @@ export interface Sessao {
 
 export function lerSessao(token: string): Sessao | null {
   try {
-    const payload: unknown = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8"));
+    const payload: unknown = JSON.parse(
+      Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8"),
+    );
     if (typeof payload !== "object" || payload === null) return null;
-    const { papel, regional } = payload as { papel?: unknown; regional?: unknown };
+    const { papel, regional } = payload as {
+      papel?: unknown;
+      regional?: unknown;
+    };
     if (papel !== "AUDITOR" && papel !== "GESTOR") return null;
     return { papel, regional: typeof regional === "string" ? regional : null };
   } catch {

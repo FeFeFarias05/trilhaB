@@ -3,7 +3,10 @@ import { POST as logout } from "../app/api/logout/route";
 
 const TOKEN = "header.payload.assinatura-secreta";
 
-function requisicao(corpo: unknown, headers: Record<string, string> = {}): Request {
+function requisicao(
+  corpo: unknown,
+  headers: Record<string, string> = {},
+): Request {
   return new Request("http://localhost:3000/api/login", {
     method: "POST",
     headers: { "content-type": "application/json", ...headers },
@@ -12,10 +15,16 @@ function requisicao(corpo: unknown, headers: Record<string, string> = {}): Reque
 }
 
 function requisicaoLogout(headers: Record<string, string> = {}): Request {
-  return new Request("http://localhost:3000/api/logout", { method: "POST", headers });
+  return new Request("http://localhost:3000/api/logout", {
+    method: "POST",
+    headers,
+  });
 }
 
-const credenciais = { email: "auditor.sul@trilha.test", senha: "qualquer-senha-12" };
+const credenciais = {
+  email: "auditor.sul@trilha.test",
+  senha: "qualquer-senha-12",
+};
 
 function responderBff(status: number, corpo: unknown) {
   return jest
@@ -67,7 +76,9 @@ describe("POST /api/login", () => {
     const resposta = await login(requisicao(credenciais));
     expect(resposta.status).toBe(401);
     expect(resposta.headers.get("set-cookie")).toBeNull();
-    expect(await resposta.json()).toEqual({ mensagem: "credenciais inválidas" });
+    expect(await resposta.json()).toEqual({
+      mensagem: "credenciais inválidas",
+    });
   });
 
   it("repassa 429 com mensagem generica", async () => {
@@ -79,7 +90,9 @@ describe("POST /api/login", () => {
   });
 
   it("responde 502 generico quando o BFF esta fora", async () => {
-    jest.spyOn(global, "fetch").mockRejectedValue(new Error("ECONNREFUSED bff:3002"));
+    jest
+      .spyOn(global, "fetch")
+      .mockRejectedValue(new Error("ECONNREFUSED bff:3002"));
     const resposta = await login(requisicao(credenciais));
     expect(resposta.status).toBe(502);
     expect(resposta.headers.get("set-cookie")).toBeNull();
@@ -121,7 +134,9 @@ describe("POST /api/login", () => {
   it("usa o ultimo IP de X-Forwarded-For quando TRUST_PROXY_HEADERS=true", async () => {
     process.env.TRUST_PROXY_HEADERS = "true";
     const chamada = responderBff(200, { accessToken: TOKEN });
-    await login(requisicao(credenciais, { "x-forwarded-for": "6.6.6.6, 203.0.113.9" }));
+    await login(
+      requisicao(credenciais, { "x-forwarded-for": "6.6.6.6, 203.0.113.9" }),
+    );
     const headers = new Headers(chamada.mock.calls[0][1]?.headers);
     expect(headers.get("x-forwarded-for")).toBe("203.0.113.9");
   });
@@ -145,32 +160,48 @@ describe("protecao contra requisicoes de outra origem", () => {
     ["Sec-Fetch-Site cross-site", { "sec-fetch-site": "cross-site" }],
     ["Sec-Fetch-Site same-site", { "sec-fetch-site": "same-site" }],
     ["Sec-Fetch-Site none", { "sec-fetch-site": "none" }],
-    ["Origin de outro host", { origin: "http://evil.example", host: "localhost:3000" }],
+    [
+      "Origin de outro host",
+      { origin: "http://evil.example", host: "localhost:3000" },
+    ],
     ["Origin nulo", { origin: "null", host: "localhost:3000" }],
   ];
 
-  it.each(cenarios)("login recusa com 403 generico: %s", async (_nome, headers) => {
-    const chamada = responderBff(200, { accessToken: TOKEN });
-    const resposta = await login(requisicao(credenciais, headers));
-    expect(resposta.status).toBe(403);
-    expect(resposta.headers.get("set-cookie")).toBeNull();
-    expect(chamada).not.toHaveBeenCalled();
-    expect(await resposta.json()).toEqual({ mensagem: "requisição recusada" });
-  });
+  it.each(cenarios)(
+    "login recusa com 403 generico: %s",
+    async (_nome, headers) => {
+      const chamada = responderBff(200, { accessToken: TOKEN });
+      const resposta = await login(requisicao(credenciais, headers));
+      expect(resposta.status).toBe(403);
+      expect(resposta.headers.get("set-cookie")).toBeNull();
+      expect(chamada).not.toHaveBeenCalled();
+      expect(await resposta.json()).toEqual({
+        mensagem: "requisição recusada",
+      });
+    },
+  );
 
-  it.each(cenarios)("logout recusa com 403 generico: %s", async (_nome, headers) => {
-    const resposta = await logout(requisicaoLogout(headers));
-    expect(resposta.status).toBe(403);
-    expect(resposta.headers.get("set-cookie")).toBeNull();
-  });
+  it.each(cenarios)(
+    "logout recusa com 403 generico: %s",
+    async (_nome, headers) => {
+      const resposta = await logout(requisicaoLogout(headers));
+      expect(resposta.status).toBe(403);
+      expect(resposta.headers.get("set-cookie")).toBeNull();
+    },
+  );
 
   it("aceita same-origin e Origin com o mesmo host", async () => {
     responderBff(200, { accessToken: TOKEN });
-    const a = await login(requisicao(credenciais, { "sec-fetch-site": "same-origin" }));
+    const a = await login(
+      requisicao(credenciais, { "sec-fetch-site": "same-origin" }),
+    );
     expect(a.status).toBe(200);
     responderBff(200, { accessToken: TOKEN });
     const b = await login(
-      requisicao(credenciais, { origin: "http://localhost:3000", host: "localhost:3000" }),
+      requisicao(credenciais, {
+        origin: "http://localhost:3000",
+        host: "localhost:3000",
+      }),
     );
     expect(b.status).toBe(200);
   });
@@ -200,10 +231,14 @@ describe("validacao do corpo do login", () => {
 
   it("recusa senha com mais de 128 caracteres e aceita 128", async () => {
     const chamada = responderBff(200, { accessToken: TOKEN });
-    const longa = await login(requisicao({ email: credenciais.email, senha: "s".repeat(129) }));
+    const longa = await login(
+      requisicao({ email: credenciais.email, senha: "s".repeat(129) }),
+    );
     expect(longa.status).toBe(400);
     expect(chamada).not.toHaveBeenCalled();
-    const limite = await login(requisicao({ email: credenciais.email, senha: "s".repeat(128) }));
+    const limite = await login(
+      requisicao({ email: credenciais.email, senha: "s".repeat(128) }),
+    );
     expect(limite.status).toBe(200);
   });
 });

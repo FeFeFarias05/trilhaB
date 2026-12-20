@@ -12,15 +12,16 @@ jest.mock("next/navigation", () => ({
 }));
 
 describe("Home", () => {
-  it.each(["lixo", "a.%%%.c", `e30.${Buffer.from('{"papel":"ROOT"}').toString("base64url")}.x`])(
-    "manda para /login?expirou=1 com token ilegivel (%s)",
-    async (token) => {
-      cookiesMock.mockResolvedValue({ get: () => ({ value: token }) });
-      await expect(Home({ searchParams: Promise.resolve({}) })).rejects.toThrow(
-        "REDIRECT:/login?expirou=1",
-      );
-    },
-  );
+  it.each([
+    "lixo",
+    "a.%%%.c",
+    `e30.${Buffer.from('{"papel":"ROOT"}').toString("base64url")}.x`,
+  ])("manda para /login?expirou=1 com token ilegivel (%s)", async (token) => {
+    cookiesMock.mockResolvedValue({ get: () => ({ value: token }) });
+    await expect(Home({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+      "REDIRECT:/login?expirou=1",
+    );
+  });
 
   it("manda para /login?expirou=1 sem cookie", async () => {
     cookiesMock.mockResolvedValue({ get: () => undefined });

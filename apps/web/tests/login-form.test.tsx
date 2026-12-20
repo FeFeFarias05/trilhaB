@@ -21,7 +21,10 @@ function resposta(status: number) {
 
 async function preencherEEnviar() {
   const usuario = userEvent.setup();
-  await usuario.type(screen.getByLabelText("E-mail"), "auditor.sul@trilha.test");
+  await usuario.type(
+    screen.getByLabelText("E-mail"),
+    "auditor.sul@trilha.test",
+  );
   await usuario.type(screen.getByLabelText("Senha"), "senha-qualquer-12");
   await usuario.click(screen.getByRole("button", { name: "Entrar" }));
 }
@@ -29,8 +32,14 @@ async function preencherEEnviar() {
 describe("FormularioLogin", () => {
   it("tem campos rotulados com autocomplete", () => {
     render(<FormularioLogin />);
-    expect(screen.getByLabelText("E-mail")).toHaveAttribute("autocomplete", "username");
-    expect(screen.getByLabelText("Senha")).toHaveAttribute("autocomplete", "current-password");
+    expect(screen.getByLabelText("E-mail")).toHaveAttribute(
+      "autocomplete",
+      "username",
+    );
+    expect(screen.getByLabelText("Senha")).toHaveAttribute(
+      "autocomplete",
+      "current-password",
+    );
     expect(screen.getByLabelText("Senha")).toHaveAttribute("type", "password");
   });
 
@@ -61,7 +70,9 @@ describe("FormularioLogin", () => {
     fetchMock.mockResolvedValue(resposta(429));
     render(<FormularioLogin />);
     await preencherEEnviar();
-    expect(await screen.findByRole("alert")).toHaveTextContent("Muitas tentativas");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Muitas tentativas",
+    );
   });
 
   it("mostra alerta de indisponibilidade quando a rede falha", async () => {
@@ -72,7 +83,8 @@ describe("FormularioLogin", () => {
   });
 
   it("desabilita o botao enquanto envia", async () => {
-    let concluir: (valor: ReturnType<typeof resposta>) => void = () => undefined;
+    let concluir: (valor: ReturnType<typeof resposta>) => void = () =>
+      undefined;
     fetchMock.mockReturnValue(
       new Promise((resolver) => {
         concluir = resolver;

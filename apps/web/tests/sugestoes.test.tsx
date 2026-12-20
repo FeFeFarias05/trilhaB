@@ -57,7 +57,6 @@ const falha: FalhaExtracao = {
   cdRegional: "Sul",
   nmArquivo: "termo-c013.pdf",
   tentativas: 3,
-  erro: "HTTP_503",
 };
 
 const montar = (
@@ -219,7 +218,7 @@ describe("Sugestões da IA", () => {
     ).toBeInTheDocument();
     responder(200);
     await userEvent.click(
-      screen.getAllByRole("button", { name: "Tentar de novo" })[0],
+      screen.getByRole("button", { name: "Tentar de novo: termo-c013.pdf" }),
     );
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent(
@@ -229,5 +228,23 @@ describe("Sugestões da IA", () => {
     expect(fetchFalso.mock.calls[0][0]).toBe(
       "/api/extracao/GED-C-013-T1/tentar-de-novo",
     );
+  });
+
+  it("tentar de novo com 409 avisa que outra pessoa já pediu e desabilita durante o envio", async () => {
+    montar([], { falhas: [falha] });
+    let liberar: (r: unknown) => void = () => undefined;
+    fetchFalso.mockReturnValue(new Promise((r) => (liberar = r)));
+    const botao = screen.getByRole("button", {
+      name: "Tentar de novo: termo-c013.pdf",
+    });
+    await userEvent.click(botao);
+    expect(botao).toBeDisabled();
+    liberar({ status: 409, ok: false, json: async () => ({}) });
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Outra pessoa já pediu nova leitura de termo-c013.pdf.",
+      ),
+    );
+    expect(refresh).toHaveBeenCalled();
   });
 });

@@ -32,15 +32,25 @@ export function ListaExcecoes({
   if (!resultado.ok) {
     return (
       <p role="alert" className={estilos.erro}>
-        Não foi possível carregar as exceções agora. Tente novamente em instantes.
+        Não foi possível carregar as exceções agora. Tente novamente em
+        instantes.
       </p>
     );
   }
   if (resultado.dados.length === 0) {
-    return <p className={estilos.vazio}>Nenhuma exceção encontrada para a sua regional.</p>;
+    return (
+      <p className={estilos.vazio}>
+        Nenhuma exceção encontrada para a sua regional.
+      </p>
+    );
   }
   return (
-    <div className={estilos.rolagem} role="region" aria-label="Lista de exceções" tabIndex={0}>
+    <div
+      className={estilos.rolagem}
+      role="region"
+      aria-label="Lista de exceções"
+      tabIndex={0}
+    >
       <table className={estilos.tabela}>
         <thead>
           <tr>
@@ -63,29 +73,53 @@ export function ListaExcecoes({
             return (
               <tr key={excecao.id}>
                 <td>
-                  <span className={`${estilos.selo} ${gravidade?.classe ?? ""}`}>
+                  <span
+                    className={`${estilos.selo} ${gravidade?.classe ?? ""}`}
+                  >
                     {gravidade?.texto ?? excecao.gravidade}
                   </span>
                 </td>
                 <td>{excecao.codigo}</td>
                 <td>{excecao.cdContrato}</td>
                 <td>{excecao.cdRegional}</td>
-                <td className={estilos.numero}>{formatarMoeda(excecao.valorCobrado)}</td>
-                <td className={estilos.numero}>{formatarMoeda(excecao.valorDevido)}</td>
-                <td className={estilos.numero}>{formatarMoeda(excecao.diferenca)}</td>
-                <td>{excecao.sentido ? (SENTIDOS[excecao.sentido] ?? excecao.sentido) : "—"}</td>
+                <td className={estilos.numero}>
+                  {formatarMoeda(excecao.valorCobrado)}
+                </td>
+                <td className={estilos.numero}>
+                  {formatarMoeda(excecao.valorDevido)}
+                </td>
+                <td className={estilos.numero}>
+                  {formatarMoeda(excecao.diferenca)}
+                </td>
                 <td>
-                  <Link href={`/excecoes/${excecao.id}`} aria-label={`Abrir alerta ${excecao.codigo} do contrato ${excecao.cdContrato}`}>
+                  {excecao.sentido
+                    ? (SENTIDOS[excecao.sentido] ?? excecao.sentido)
+                    : "—"}
+                </td>
+                <td>
+                  <Link
+                    href={`/excecoes/${excecao.id}`}
+                    aria-label={`Abrir alerta ${excecao.codigo} do contrato ${excecao.cdContrato}`}
+                  >
                     Abrir
                   </Link>
                   <MemoriaDeCalculo memoria={excecao.memoriaCalculo} />
                 </td>
                 <td>
                   {STATUS[excecao.status] ?? excecao.status}
-                  {excecao.obsoleta && <span className={estilos.obsoleta}> (não detectada na última auditoria)</span>}
+                  {excecao.obsoleta && (
+                    <span className={estilos.obsoleta}>
+                      {" "}
+                      (não detectada na última auditoria)
+                    </span>
+                  )}
                 </td>
                 <td>
-                  <AcoesDecisao id={excecao.id} status={excecao.status} podeDecidir={podeDecidir} />
+                  <AcoesDecisao
+                    id={excecao.id}
+                    status={excecao.status}
+                    podeDecidir={podeDecidir}
+                  />
                 </td>
               </tr>
             );

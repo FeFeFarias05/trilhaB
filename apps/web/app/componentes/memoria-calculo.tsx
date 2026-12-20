@@ -3,7 +3,10 @@ import estilos from "../cockpit.module.css";
 
 function ehMemoria(valor: unknown): valor is MemoriaCalculo {
   if (typeof valor !== "object" || valor === null) return false;
-  const { regra, entradas, passos, resultado } = valor as Record<string, unknown>;
+  const { regra, entradas, passos, resultado } = valor as Record<
+    string,
+    unknown
+  >;
   return (
     typeof regra === "string" &&
     typeof resultado === "string" &&
@@ -13,7 +16,13 @@ function ehMemoria(valor: unknown): valor is MemoriaCalculo {
   );
 }
 
-export function MemoriaDeCalculo({ memoria, aberta = false }: { memoria: unknown; aberta?: boolean }) {
+export function MemoriaDeCalculo({
+  memoria,
+  aberta = false,
+}: {
+  memoria: unknown;
+  aberta?: boolean;
+}) {
   return (
     <details className={estilos.memoria} open={aberta}>
       <summary>Memória de cálculo</summary>
