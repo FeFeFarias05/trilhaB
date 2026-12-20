@@ -14,6 +14,7 @@ export interface ExcecaoA {
   valorDevido: string | null;
   diferenca: string | null;
   status: string;
+  obsoleta: boolean;
   memoriaCalculo: unknown;
   cdRegional: string;
 }
@@ -27,4 +28,26 @@ export interface PendenciaA {
   idBoletimRef: string | null;
   motivo: string;
   cdRegional: string;
+}
+
+export interface DecisaoA {
+  acao: string;
+  motivo: string | null;
+  comentario: string | null;
+  decisor: string;
+  dtDecisao: string;
+}
+
+export interface ResultadoDecisaoA {
+  id: number;
+  cdRegional: string;
+  status: string;
+  decisao: DecisaoA;
+}
+
+export interface HistoricoA {
+  id: number;
+  cdRegional: string;
+  status: string;
+  decisoes: DecisaoA[];
 }

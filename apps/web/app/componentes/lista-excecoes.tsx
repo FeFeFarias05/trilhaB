@@ -1,6 +1,7 @@
 import { formatarMoeda } from "../../lib/formato";
 import type { Excecao, Resultado } from "../../lib/tipos";
 import estilos from "../cockpit.module.css";
+import { AcoesDecisao } from "./acoes-decisao";
 import { MemoriaDeCalculo } from "./memoria-calculo";
 
 const GRAVIDADES: Record<string, { texto: string; classe: string }> = {
@@ -9,12 +10,24 @@ const GRAVIDADES: Record<string, { texto: string; classe: string }> = {
   BAIXA: { texto: "BAIXA", classe: estilos.baixa },
 };
 
+const STATUS: Record<string, string> = {
+  ABERTA: "Aberta",
+  APROVADA: "Aprovada",
+  REJEITADA: "Rejeitada",
+};
+
 const SENTIDOS: Record<string, string> = {
   A_MAIOR: "Cobrado a maior",
   A_MENOR: "Cobrado a menor",
 };
 
-export function ListaExcecoes({ resultado }: { resultado: Resultado<Excecao> }) {
+export function ListaExcecoes({
+  resultado,
+  podeDecidir = false,
+}: {
+  resultado: Resultado<Excecao>;
+  podeDecidir?: boolean;
+}) {
   if (!resultado.ok) {
     return (
       <p role="alert" className={estilos.erro}>
@@ -39,6 +52,8 @@ export function ListaExcecoes({ resultado }: { resultado: Resultado<Excecao> }) 
             <th scope="col">Diferença</th>
             <th scope="col">Sentido</th>
             <th scope="col">Detalhe</th>
+            <th scope="col">Status</th>
+            <th scope="col">Decisão</th>
           </tr>
         </thead>
         <tbody>
@@ -60,6 +75,13 @@ export function ListaExcecoes({ resultado }: { resultado: Resultado<Excecao> }) 
                 <td>{excecao.sentido ? (SENTIDOS[excecao.sentido] ?? excecao.sentido) : "—"}</td>
                 <td>
                   <MemoriaDeCalculo memoria={excecao.memoriaCalculo} />
+                </td>
+                <td>
+                  {STATUS[excecao.status] ?? excecao.status}
+                  {excecao.obsoleta && <span className={estilos.obsoleta}> (não detectada na última auditoria)</span>}
+                </td>
+                <td>
+                  <AcoesDecisao id={excecao.id} status={excecao.status} podeDecidir={podeDecidir} />
                 </td>
               </tr>
             );

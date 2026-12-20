@@ -37,6 +37,7 @@ const exc = (id: number, cdContrato: string, extra: object = {}) => ({
   valorDevido: null,
   diferenca: null,
   status: 'ABERTA',
+  obsoleta: false,
   memoriaCalculo: { regra: 'x' },
   ...extra,
 });
@@ -338,5 +339,14 @@ describe('GET /exceptions e GET /pendencias', () => {
       await chamar(`${rota}?cdRegional=Sul`, t);
       expect(logs.join('\n')).not.toContain(t);
     });
+  });
+
+  it('exceção sem obsoleta booleano vira 502', async () => {
+    resposta = () =>
+      Promise.resolve(
+        Response.json([exc(1, 'C-002', { obsoleta: undefined })]),
+      );
+    const res = await chamar('/exceptions', await token('GESTOR'));
+    expect(res.status).toBe(502);
   });
 });

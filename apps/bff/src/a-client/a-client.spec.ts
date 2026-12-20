@@ -9,6 +9,7 @@ const excecao = {
   idMovimento: 10,
   codigo: 'E1',
   cdRegional: 'Sul',
+  obsoleta: false,
 };
 
 describe('AClient', () => {
