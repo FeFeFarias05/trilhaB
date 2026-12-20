@@ -18,8 +18,7 @@ import type { UsuarioAutenticado } from '../auth/usuario-autenticado';
 import { MINUTA_INTERROMPIDA } from './minuta';
 import { MinutaThrottlerGuard } from './minuta-throttler.guard';
 import { MinutaService } from './minuta.service';
-
-const tokenDe = (authorization: string): string => authorization.split(' ')[1];
+import { tokenDe } from '../auth/escopo';
 
 @Controller('exceptions/:id')
 @Papeis('AUDITOR', 'GESTOR')

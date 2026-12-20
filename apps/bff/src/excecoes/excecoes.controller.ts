@@ -1,16 +1,16 @@
 import {
-  BadGatewayException,
   BadRequestException,
   Controller,
   Get,
   Headers,
   Query,
 } from '@nestjs/common';
-import { AClient, MENSAGEM_INDISPONIVEL } from '../a-client/a-client';
+import { AClient } from '../a-client/a-client';
 import { ExcecaoA, FiltrosA, PendenciaA } from '../a-client/tipos';
 import { Usuario } from '../auth/decorators';
 import type { UsuarioAutenticado } from '../auth/usuario-autenticado';
 import { FiltrosDto } from './filtros.dto';
+import { tokenDe, garantirRegional } from '../auth/escopo';
 
 function filtrosParaA(
   usuario: UsuarioAutenticado,
@@ -23,21 +23,6 @@ function filtrosParaA(
     return { cdContrato };
   }
   return { cdContrato, cdRegional };
-}
-
-const tokenDe = (authorization: string): string => authorization.split(' ')[1];
-
-function garantirRegional<T extends { cdRegional: string }>(
-  usuario: UsuarioAutenticado,
-  itens: T[],
-): T[] {
-  if (
-    usuario.papel === 'AUDITOR' &&
-    itens.some((item) => item.cdRegional !== usuario.regional)
-  ) {
-    throw new BadGatewayException(MENSAGEM_INDISPONIVEL);
-  }
-  return itens;
 }
 
 @Controller()

@@ -65,3 +65,29 @@ export interface WorkspaceA {
   clausula: ClausulaA | null;
   semClausula: string | null;
 }
+
+export interface SugestaoA {
+  id: number;
+  cdContrato: string;
+  cdRegional: string;
+  tipo: string;
+  dtInicio: string | null;
+  dtFim: string | null;
+  valor: string | null;
+  trechoLiteral: string | null;
+  nmArquivo: string | null;
+  origemExtracao: string | null;
+  status: string;
+  decididoPor: string | null;
+  dtDecisao: string | null;
+  motivoRejeicao: string | null;
+  comentarioDecisao: string | null;
+}
+
+export interface FalhaExtracaoA {
+  idAnexo: string;
+  cdContrato: string;
+  cdRegional: string;
+  nmArquivo: string;
+  tentativas: number;
+}

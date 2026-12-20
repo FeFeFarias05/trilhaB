@@ -5,19 +5,33 @@ const MOTIVOS: Record<string, string> = {
   SEM_PRECO_VIGENTE: "Sem preço vigente na data de execução do serviço",
 };
 
-export function ListaPendencias({ resultado }: { resultado: Resultado<Pendencia> }) {
+export function ListaPendencias({
+  resultado,
+}: {
+  resultado: Resultado<Pendencia>;
+}) {
   if (!resultado.ok) {
     return (
       <p role="alert" className={estilos.erro}>
-        Não foi possível carregar as pendências agora. Tente novamente em instantes.
+        Não foi possível carregar as pendências agora. Tente novamente em
+        instantes.
       </p>
     );
   }
   if (resultado.dados.length === 0) {
-    return <p className={estilos.vazio}>Nenhuma pendência encontrada para a sua regional.</p>;
+    return (
+      <p className={estilos.vazio}>
+        Nenhuma pendência encontrada para a sua regional.
+      </p>
+    );
   }
   return (
-    <div className={estilos.rolagem} role="region" aria-label="Lista de pendências" tabIndex={0}>
+    <div
+      className={estilos.rolagem}
+      role="region"
+      aria-label="Lista de pendências"
+      tabIndex={0}
+    >
       <table className={estilos.tabela}>
         <thead>
           <tr>

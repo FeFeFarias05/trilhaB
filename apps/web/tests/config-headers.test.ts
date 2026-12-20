@@ -5,7 +5,9 @@ describe("cabecalhos de seguranca", () => {
     const regras = (await nextConfig.headers?.()) ?? [];
     expect(regras).toHaveLength(1);
     expect(regras[0].source).toBe("/:path*");
-    const headers = Object.fromEntries(regras[0].headers.map((h) => [h.key, h.value]));
+    const headers = Object.fromEntries(
+      regras[0].headers.map((h) => [h.key, h.value]),
+    );
     expect(headers).toEqual({
       "X-Frame-Options": "DENY",
       "Content-Security-Policy":

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import estilos from "../cockpit.module.css";
 
-export type Aba = "excecoes" | "pendencias";
+export type Aba = "excecoes" | "pendencias" | "sugestoes";
 
 export function Abas({ ativa }: { ativa: Aba }) {
   return (
@@ -19,6 +19,13 @@ export function Abas({ ativa }: { ativa: Aba }) {
         aria-current={ativa === "pendencias" ? "page" : undefined}
       >
         Pendências
+      </Link>
+      <Link
+        href="/?aba=sugestoes"
+        className={estilos.aba}
+        aria-current={ativa === "sugestoes" ? "page" : undefined}
+      >
+        Sugestões da IA
       </Link>
     </nav>
   );

@@ -4,6 +4,7 @@ import { AClientModule } from './a-client/a-client.module';
 import { AuthModule } from './auth/auth.module';
 import { validateEnv } from './config/env.validation';
 import { DecisoesController } from './decisoes/decisoes.controller';
+import { SugestoesController } from './sugestoes/sugestoes.controller';
 import { MinutaService } from './workspace/minuta.service';
 import { WorkspaceController } from './workspace/workspace.controller';
 import { ExcecoesController } from './excecoes/excecoes.controller';
@@ -23,6 +24,7 @@ import { PrismaModule } from './prisma/prisma.module';
     ExcecoesController,
     DecisoesController,
     WorkspaceController,
+    SugestoesController,
   ],
   providers: [UpstreamService, MinutaService],
 })

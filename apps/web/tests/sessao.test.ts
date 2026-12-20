@@ -14,7 +14,10 @@ describe("lerSessao", () => {
   });
 
   it("gestor nao tem regional", () => {
-    expect(lerSessao(token({ papel: "GESTOR" }))).toEqual({ papel: "GESTOR", regional: null });
+    expect(lerSessao(token({ papel: "GESTOR" }))).toEqual({
+      papel: "GESTOR",
+      regional: null,
+    });
   });
 
   it("devolve nulo para token malformado ou papel desconhecido", () => {

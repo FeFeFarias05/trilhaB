@@ -10,12 +10,15 @@ import { DecidirDto } from '../decisoes/decidir.dto';
 import {
   DecisaoA,
   ExcecaoA,
+  FalhaExtracaoA,
   FiltrosA,
   HistoricoA,
   PendenciaA,
   ResultadoDecisaoA,
+  SugestaoA,
   WorkspaceA,
 } from './tipos';
+import { DecidirSugestaoDto } from '../sugestoes/decidir-sugestao.dto';
 
 const TIMEOUT_MS = 5000;
 
@@ -127,6 +130,72 @@ function linhaValida(valor: unknown): boolean {
   );
 }
 
+function sugestaoDe(valor: unknown): SugestaoA | null {
+  if (typeof valor !== 'object' || valor === null) return null;
+  const s = valor as Record<string, unknown>;
+  const valido =
+    typeof s.id === 'number' &&
+    texto(s.cdContrato) &&
+    texto(s.cdRegional) &&
+    texto(s.tipo) &&
+    texto(s.status) &&
+    textoOuNulo(s.dtInicio) &&
+    textoOuNulo(s.dtFim) &&
+    textoOuNulo(s.valor) &&
+    textoOuNulo(s.trechoLiteral) &&
+    textoOuNulo(s.nmArquivo) &&
+    textoOuNulo(s.origemExtracao) &&
+    textoOuNulo(s.decididoPor) &&
+    textoOuNulo(s.dtDecisao) &&
+    textoOuNulo(s.motivoRejeicao) &&
+    textoOuNulo(s.comentarioDecisao);
+  return valido
+    ? {
+        id: s.id as number,
+        cdContrato: s.cdContrato as string,
+        cdRegional: s.cdRegional as string,
+        tipo: s.tipo as string,
+        dtInicio: s.dtInicio as string | null,
+        dtFim: s.dtFim as string | null,
+        valor: s.valor as string | null,
+        trechoLiteral: s.trechoLiteral as string | null,
+        nmArquivo: s.nmArquivo as string | null,
+        origemExtracao: s.origemExtracao as string | null,
+        status: s.status as string,
+        decididoPor: s.decididoPor as string | null,
+        dtDecisao: s.dtDecisao as string | null,
+        motivoRejeicao: s.motivoRejeicao as string | null,
+        comentarioDecisao: s.comentarioDecisao as string | null,
+      }
+    : null;
+}
+
+function falhaDe(valor: unknown): FalhaExtracaoA | null {
+  if (typeof valor !== 'object' || valor === null) return null;
+  const f = valor as Record<string, unknown>;
+  return texto(f.idAnexo) &&
+    texto(f.cdContrato) &&
+    texto(f.cdRegional) &&
+    texto(f.nmArquivo) &&
+    typeof f.tentativas === 'number'
+    ? {
+        idAnexo: f.idAnexo,
+        cdContrato: f.cdContrato,
+        cdRegional: f.cdRegional,
+        nmArquivo: f.nmArquivo,
+        tentativas: f.tentativas,
+      }
+    : null;
+}
+
+const listaDe =
+  <T>(converter: (v: unknown) => T | null) =>
+  (valor: unknown): T[] | null => {
+    if (!Array.isArray(valor)) return null;
+    const itens = valor.map(converter);
+    return itens.every((i): i is T => i !== null) ? itens : null;
+  };
+
 const CAMPOS_PENDENCIA: Campos = {
   id: 'number',
   cdContrato: 'string',
@@ -196,6 +265,66 @@ export class AClient {
       token,
       { method: 'GET' },
       workspaceDe,
+    );
+  }
+
+  listarSugestoes(
+    token: string,
+    situacao: 'PENDENTE' | 'DECIDIDA' = 'PENDENTE',
+  ): Promise<SugestaoA[]> {
+    return this.enviar(
+      `sugestoes?situacao=${situacao}`,
+      token,
+      { method: 'GET' },
+      listaDe(sugestaoDe),
+    );
+  }
+
+  decidirSugestao(
+    token: string,
+    id: number,
+    pedido: DecidirSugestaoDto,
+  ): Promise<SugestaoA> {
+    return this.enviar(
+      `sugestoes/${id}/decisao`,
+      token,
+      { method: 'POST', body: JSON.stringify(pedido) },
+      sugestaoDe,
+    );
+  }
+
+  historicoSugestao(token: string, id: number): Promise<HistoricoA> {
+    return this.enviar(
+      `sugestoes/${id}/decisoes`,
+      token,
+      { method: 'GET' },
+      historicoDe,
+    );
+  }
+
+  listarFalhasExtracao(token: string): Promise<FalhaExtracaoA[]> {
+    return this.enviar(
+      'extracao/falhas',
+      token,
+      { method: 'GET' },
+      listaDe(falhaDe),
+    );
+  }
+
+  tentarExtracaoDeNovo(
+    token: string,
+    idAnexo: string,
+  ): Promise<{ idAnexo: string; status: string }> {
+    return this.enviar(
+      `extracao/documentos/${encodeURIComponent(idAnexo)}/tentar-de-novo`,
+      token,
+      { method: 'POST', body: '{}' },
+      (v) => {
+        const r = v as { idAnexo?: unknown; status?: unknown } | null;
+        return texto(r?.idAnexo) && texto(r?.status)
+          ? { idAnexo: r.idAnexo, status: r.status }
+          : null;
+      },
     );
   }
 

@@ -4,7 +4,10 @@ import { bffUrl } from "./config";
 import { COOKIE_TOKEN } from "./sessao";
 import type { Resultado, Workspace } from "./tipos";
 
-async function lerJson(caminho: string, ausenteViraNotFound = false): Promise<unknown> {
+async function lerJson(
+  caminho: string,
+  ausenteViraNotFound = false,
+): Promise<unknown> {
   const token = (await cookies()).get(COOKIE_TOKEN)?.value;
   if (!token) redirect("/login");
   let resposta: Response;
@@ -23,14 +26,25 @@ async function lerJson(caminho: string, ausenteViraNotFound = false): Promise<un
   return resposta.json().catch(() => null);
 }
 
-export async function buscarBff<T>(caminho: "/exceptions" | "/pendencias"): Promise<Resultado<T>> {
+export async function buscarBff<T>(
+  caminho:
+    | "/exceptions"
+    | "/pendencias"
+    | `/suggestions?situacao=${"PENDENTE" | "DECIDIDA"}`
+    | "/extraction/failures",
+): Promise<Resultado<T>> {
   const dados = await lerJson(caminho);
-  return Array.isArray(dados) ? { ok: true, dados: dados as T[] } : { ok: false };
+  return Array.isArray(dados)
+    ? { ok: true, dados: dados as T[] }
+    : { ok: false };
 }
 
 export async function buscarWorkspace(id: string): Promise<Workspace | null> {
   const dados = await lerJson(`/exceptions/${id}/workspace`, true);
-  return typeof dados === "object" && dados !== null && "excecao" in dados && "linhaDoTempo" in dados
+  return typeof dados === "object" &&
+    dados !== null &&
+    "excecao" in dados &&
+    "linhaDoTempo" in dados
     ? (dados as Workspace)
     : null;
 }

@@ -13,7 +13,9 @@ describe("ipDoCliente", () => {
 
   it("usa x-real-ip quando nao ha x-forwarded-for", () => {
     process.env.TRUST_PROXY_HEADERS = "true";
-    expect(ipDoCliente(new Headers({ "x-real-ip": "203.0.113.5" }))).toBe("203.0.113.5");
+    expect(ipDoCliente(new Headers({ "x-real-ip": "203.0.113.5" }))).toBe(
+      "203.0.113.5",
+    );
   });
 
   it("ignora x-real-ip invalido", () => {

@@ -150,6 +150,28 @@ No modo `real`, se o Gemini falhar, a tela mostra um erro; o texto fixo do mock 
 | Alerta de outra regional | 404 da trilhaA ou 502 do BFF, sem minuta |
 | Mais de 5 minutas por minuto do mesmo usuário | 429, e a tela pede para aguardar um minuto |
 
+## Sugestões da IA
+
+A trilhaA lê os documentos do GED (com o Gemini ou, em `GEMINI_MODE=mock`, com um leitor de padrões) e transforma o que encontra em sugestões de eventos: suspensão, prorrogação, encerramento antecipado e aditivo de valor. Uma sugestão só entra no cálculo depois que um auditor aprova.
+
+A aba **Sugestões da IA** do cockpit mostra, para cada sugestão, o tipo com as datas ou o valor, o contrato, o trecho literal do documento com o nome do arquivo e a origem ("Gemini (modelo)" ou "Leitor de padrões, sem IA"). "Esperando decisão" lista as pendentes; "Já decididas", as aprovadas e rejeitadas.
+
+- **Aprovar** pede confirmação e explica a consequência; a auditoria do contrato é refeita na hora.
+- **Rejeitar** exige o motivo; o comentário é opcional.
+- **Reabrir** (em Já decididas) exige justificativa de 10 a 500 caracteres e devolve a sugestão para Esperando decisão; se ela estava aprovada, a auditoria do contrato é refeita.
+- Documentos que a IA não conseguiu ler depois de 3 tentativas aparecem num aviso no topo, com **Tentar de novo**.
+- Só o AUDITOR da regional decide; o GESTOR vê tudo sem botões.
+
+| Rota do BFF | Quem | Repassa para a trilhaA |
+|-------------|------|------------------------|
+| `GET /suggestions?situacao=PENDENTE\|DECIDIDA` | AUDITOR, GESTOR | `GET /sugestoes` |
+| `POST /suggestions/:id/decision` | AUDITOR | `POST /sugestoes/:id/decisao` (`APROVAR`, `REJEITAR`, `REABRIR`) |
+| `GET /suggestions/:id/decisions` | AUDITOR, GESTOR | `GET /sugestoes/:id/decisoes` (com a regional, conferida pelo BFF) |
+| `GET /extraction/failures` | AUDITOR, GESTOR | `GET /extracao/falhas` |
+| `POST /extraction/documents/:idAnexo/retry` | AUDITOR | `POST /extracao/documentos/:idAnexo/tentar-de-novo` |
+
+Como nas outras listas, um item de outra regional vindo da trilhaA vira 502 para o AUDITOR. O BFF troca o id de quem decidiu pelo e-mail.
+
 ## Cockpit (web)
 
 Com a stack no ar, abra http://localhost:3000. Quem não tem sessão é levado a `/login`; quem já tem sessão e abre `/login` volta para `/`. Entre com um dos quatro usuários da tabela acima, usando `SEED_PASSWORD` como senha.
