@@ -12,7 +12,7 @@ O PDF pede, no cockpit, a linha do tempo com a versão vigente na competência e
 - A minuta usa o Gemini real; sem chave, usa um mock.
 - Quem chama o Gemini é o BFF.
 - Modelo padrão `gemini-3.5-flash-lite` (decidido depois do teste com a chave real).
-- Antes de enviar ao Gemini, o BFF mascara CPF, CNPJ, e-mail e telefone no texto da cláusula e nos passos da memória (`[CPF]`, `[CNPJ]`, `[E-MAIL]`, `[TELEFONE]`). A tela continua mostrando a cláusula original.
+- Antes de enviar ao Gemini, o BFF mascara CPF, CNPJ, e-mail, CEP e telefone (inclusive com +55 ou com espaço) no texto da cláusula e nos passos da memória (`[CPF]`, `[CNPJ]`, `[E-MAIL]`, `[CEP]`, `[TELEFONE]`). A tela continua mostrando a cláusula original.
 - Em sistema real não há mock: falha do Gemini vira erro na tela (decidido em 2026-12-20).
 - Limite de 5 minutas por minuto por usuário durante o desenvolvimento (429, com aviso na tela); deve ser retirado antes do push.
 
