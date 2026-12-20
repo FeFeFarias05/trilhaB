@@ -9,9 +9,9 @@ export interface Indicadores {
 
 const DECIMAL = /^(\d+)(?:\.(\d{1,2}))?$/;
 
-const centavos = (valor: string | null): bigint => {
+const centavos = (valor: string | null): bigint | null => {
   const partes = valor === null ? null : DECIMAL.exec(valor);
-  if (!partes) return BigInt(0);
+  if (!partes) return null;
   return (
     BigInt(partes[1]) * BigInt(100) + BigInt((partes[2] ?? "").padEnd(2, "0"))
   );
@@ -19,6 +19,16 @@ const centavos = (valor: string | null): bigint => {
 
 const reais = (total: bigint): string =>
   `${total / BigInt(100)}.${String(total % BigInt(100)).padStart(2, "0")}`;
+
+const somar = (valores: (string | null)[]): string | null => {
+  let total = BigInt(0);
+  for (const valor of valores) {
+    const parcela = centavos(valor);
+    if (parcela === null) return null;
+    total += parcela;
+  }
+  return reais(total);
+};
 
 export function indicadores(
   excecoes: Resultado<Excecao>,
@@ -31,10 +41,10 @@ export function indicadores(
     abertas: abertas?.length ?? null,
     altas: abertas?.filter((e) => e.gravidade === "ALTA").length ?? null,
     cobradoAMaior: abertas
-      ? reais(
+      ? somar(
           abertas
             .filter((e) => e.sentido === "A_MAIOR")
-            .reduce((soma, e) => soma + centavos(e.diferenca), BigInt(0)),
+            .map((e) => e.diferenca),
         )
       : null,
     sugestoes: sugestoes.ok ? sugestoes.dados.length : null,

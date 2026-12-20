@@ -5,4 +5,4 @@
 - [x] Faixa de indicadores na tela inicial.
 - [x] Cabeçalho, abas, listas, página do alerta e assistente com o visual novo.
 - [x] Testes, lint, `next build`, contraste e navegador.
-- [ ] Revisão (code-reviewer).
+- [x] Revisão (code-reviewer).

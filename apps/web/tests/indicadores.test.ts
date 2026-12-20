@@ -42,6 +42,21 @@ describe("indicadores", () => {
     });
   });
 
+  it("valor fora do formato de centavos mostra traço em vez de somar errado", () => {
+    const r = indicadores(
+      {
+        ok: true,
+        dados: [
+          excecao({ diferenca: "1.00" }),
+          excecao({ diferenca: "0.125" }),
+        ],
+      },
+      { ok: true, dados: [] },
+    );
+    expect(r.cobradoAMaior).toBeNull();
+    expect(r.abertas).toBe(2);
+  });
+
   it("listas vazias dão zero", () => {
     expect(
       indicadores({ ok: true, dados: [] }, { ok: true, dados: [] }),

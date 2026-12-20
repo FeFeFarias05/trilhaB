@@ -55,7 +55,7 @@ Todo par texto/fundo com contraste AA (4,5:1). A gravidade ALTA usa o vermelho d
 | Caso | Resultado |
 |---|---|
 | Faixa com exceções abertas, fechadas e obsoletas | conta só as abertas não obsoletas |
-| Soma "Cobrado a maior" | soma exata em centavos das diferenças A_MAIOR, formatada em reais |
+| Soma "Cobrado a maior" | soma exata em centavos das diferenças A_MAIOR, formatada em reais; valor fora do formato de centavos mostra "—" |
 | Lista vazia | quatro cartões com 0 |
 | Falha ao buscar uma lista | o cartão mostra "—" e o resto da página funciona |
 | Contraste | todos os pares de cor passam AA |
