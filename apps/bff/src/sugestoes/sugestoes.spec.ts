@@ -186,8 +186,11 @@ describe('sugestões da IA no BFF', () => {
   });
 
   it('histórico troca o id de quem decidiu pelo e-mail', async () => {
-    resposta = () =>
-      Response.json([
+    const historico = (cdRegional: string) => ({
+      id: 3,
+      cdRegional,
+      status: 'SUGERIDO',
+      decisoes: [
         {
           acao: 'APROVAR',
           motivo: null,
@@ -209,14 +212,29 @@ describe('sugestões da IA no BFF', () => {
           decisor: 'sistema',
           dtDecisao: '2026-12-21T09:00:00.000Z',
         },
-      ]);
+      ],
+    });
+    resposta = () => Response.json(historico('Sul'));
     const r = await chamar('/suggestions/3/decisions', await token('GESTOR'));
-    const corpo = (await r.json()) as { decisor: string | null }[];
-    expect(corpo.map((d) => d.decisor)).toEqual([
+    const corpo = (await r.json()) as {
+      cdRegional: string;
+      decisoes: { decisor: string | null }[];
+    };
+    expect(corpo.cdRegional).toBe('Sul');
+    expect(corpo.decisoes.map((d) => d.decisor)).toEqual([
       'auditor.sul@trilha.test',
       null,
       'sistema',
     ]);
+    expect(
+      (await chamar('/suggestions/3/decisions', await token('AUDITOR', 'Sul')))
+        .status,
+    ).toBe(200);
+    resposta = () => Response.json(historico('Nordeste'));
+    expect(
+      (await chamar('/suggestions/3/decisions', await token('AUDITOR', 'Sul')))
+        .status,
+    ).toBe(502);
   });
 
   it('falhas e tentar de novo', async () => {

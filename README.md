@@ -166,7 +166,7 @@ A aba **Sugestões da IA** do cockpit mostra, para cada sugestão, o tipo com as
 |-------------|------|------------------------|
 | `GET /suggestions?situacao=PENDENTE\|DECIDIDA` | AUDITOR, GESTOR | `GET /sugestoes` |
 | `POST /suggestions/:id/decision` | AUDITOR | `POST /sugestoes/:id/decisao` (`APROVAR`, `REJEITAR`, `REABRIR`) |
-| `GET /suggestions/:id/decisions` | AUDITOR, GESTOR | `GET /sugestoes/:id/decisoes` |
+| `GET /suggestions/:id/decisions` | AUDITOR, GESTOR | `GET /sugestoes/:id/decisoes` (com a regional, conferida pelo BFF) |
 | `GET /extraction/failures` | AUDITOR, GESTOR | `GET /extracao/falhas` |
 | `POST /extraction/documents/:idAnexo/retry` | AUDITOR | `POST /extracao/documentos/:idAnexo/tentar-de-novo` |
 

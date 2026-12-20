@@ -10,7 +10,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { AClient } from '../a-client/a-client';
-import { DecisaoA, FalhaExtracaoA, SugestaoA } from '../a-client/tipos';
+import { FalhaExtracaoA, SugestaoA } from '../a-client/tipos';
 import { PrismaService } from '../prisma/prisma.service';
 import { Papeis, Usuario } from '../auth/decorators';
 import type { UsuarioAutenticado } from '../auth/usuario-autenticado';
@@ -71,14 +71,20 @@ export class SugestoesController {
   @Papeis('AUDITOR', 'GESTOR')
   async historico(
     @Param('id', ParseIntPipe) id: number,
+    @Usuario() usuario: UsuarioAutenticado,
     @Headers('authorization') authorization: string,
-  ): Promise<(Omit<DecisaoA, 'decisor'> & { decisor: string | null })[]> {
-    const decisoes = await this.a.historicoSugestao(tokenDe(authorization), id);
-    const emails = await this.emails(decisoes.map((d) => d.decisor));
-    return decisoes.map((d) => ({
-      ...d,
-      decisor: nomeDoDecisor(emails, d.decisor),
-    }));
+  ) {
+    const [historico] = garantirRegional(usuario, [
+      await this.a.historicoSugestao(tokenDe(authorization), id),
+    ]);
+    const emails = await this.emails(historico.decisoes.map((d) => d.decisor));
+    return {
+      ...historico,
+      decisoes: historico.decisoes.map((d) => ({
+        ...d,
+        decisor: nomeDoDecisor(emails, d.decisor),
+      })),
+    };
   }
 
   @Post('suggestions/:id/decision')

@@ -293,12 +293,12 @@ export class AClient {
     );
   }
 
-  historicoSugestao(token: string, id: number): Promise<DecisaoA[]> {
+  historicoSugestao(token: string, id: number): Promise<HistoricoA> {
     return this.enviar(
       `sugestoes/${id}/decisoes`,
       token,
       { method: 'GET' },
-      listaDe(decisaoDe),
+      historicoDe,
     );
   }
 
