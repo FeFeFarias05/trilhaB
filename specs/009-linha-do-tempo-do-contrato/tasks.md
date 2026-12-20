@@ -4,4 +4,4 @@
 - [x] Controller e módulo `contratos` no BFF.
 - [x] Testes HTTP da tabela de aceite.
 - [x] README.
-- [ ] tsc, lint, testes e revisão.
+- [x] tsc, lint, testes e revisão.

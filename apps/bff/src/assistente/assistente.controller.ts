@@ -20,12 +20,8 @@ import { LimitePorUsuarioGuard } from '../ia/limite-por-usuario.guard';
 import { transmitir } from '../ia/transmitir';
 import { AssistenteService } from './assistente.service';
 import { RESPOSTA_INTERROMPIDA } from './pergunta';
-import {
-  ContratoParamDto,
-  PERGUNTA_MAX,
-  PERGUNTA_MIN,
-  PerguntaDto,
-} from './pergunta.dto';
+import { ContratoParamDto } from '../contratos/contrato-param.dto';
+import { PERGUNTA_MAX, PERGUNTA_MIN, PerguntaDto } from './pergunta.dto';
 
 @Controller('contracts/:id')
 export class AssistenteController {

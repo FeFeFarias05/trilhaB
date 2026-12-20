@@ -1,25 +1,59 @@
 import type { ContextoA } from '../a-client/tipos';
 
-type Item = Record<string, unknown>;
+const textoOuNulo = (v: unknown): string | null =>
+  typeof v === 'string' ? v : null;
+const numeroOuNulo = (v: unknown): number | null =>
+  typeof v === 'number' ? v : null;
 
-const quando = (item: Item, ...campos: string[]): string => {
-  for (const campo of campos) {
-    const valor = item[campo];
-    if (typeof valor === 'string') return valor;
-  }
-  return '';
-};
+export interface EventoDaLinha {
+  tipo: string | null;
+  origem: string | null;
+  dtInicio: string | null;
+  dtFim: string | null;
+  valor: string | null;
+  trechoLiteral: string | null;
+}
+
+export interface VersaoDePreco {
+  vlUnitario: string | null;
+  dtInicioVigencia: string | null;
+  dtFimVigencia: string | null;
+  nrAditivoOrigem: number | null;
+}
+
+export interface LinhaDoTempo {
+  contrato: Pick<
+    ContextoA['contrato'],
+    | 'cdContrato'
+    | 'cdCategoria'
+    | 'cdRegional'
+    | 'dtInicio'
+    | 'dtFimOriginal'
+    | 'dtFimEfetivo'
+  >;
+  eventos: EventoDaLinha[];
+  precos: { cdItemServico: string; versoes: VersaoDePreco[] }[];
+  truncado: string[];
+}
 
 export function linhaDoTempoDe({
   contrato,
   eventos,
   precos,
   truncado,
-}: ContextoA) {
-  const porItem = new Map<string, Item[]>();
-  for (const preco of precos) {
-    const item = String(preco.cdItemServico);
-    porItem.set(item, [...(porItem.get(item) ?? []), preco]);
+}: ContextoA): LinhaDoTempo {
+  const porItem = new Map<string, VersaoDePreco[]>();
+  for (const p of precos) {
+    const item = textoOuNulo(p.cdItemServico) ?? '';
+    porItem.set(item, [
+      ...(porItem.get(item) ?? []),
+      {
+        vlUnitario: textoOuNulo(p.vlUnitario),
+        dtInicioVigencia: textoOuNulo(p.dtInicioVigencia),
+        dtFimVigencia: textoOuNulo(p.dtFimVigencia),
+        nrAditivoOrigem: numeroOuNulo(p.nrAditivoOrigem),
+      },
+    ]);
   }
   return {
     contrato: {
@@ -30,29 +64,18 @@ export function linhaDoTempoDe({
       dtFimOriginal: contrato.dtFimOriginal,
       dtFimEfetivo: contrato.dtFimEfetivo,
     },
-    eventos: [...eventos].sort((a, b) =>
-      quando(a, 'dtInicio', 'dtFim').localeCompare(
-        quando(b, 'dtInicio', 'dtFim'),
-      ),
-    ),
-    precos: [...porItem.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([cdItemServico, versoes]) => ({
-        cdItemServico,
-        versoes: versoes
-          .map((versao) =>
-            Object.fromEntries(
-              Object.entries(versao).filter(
-                ([campo]) => campo !== 'cdItemServico',
-              ),
-            ),
-          )
-          .sort((a, b) =>
-            quando(a, 'dtInicioVigencia').localeCompare(
-              quando(b, 'dtInicioVigencia'),
-            ),
-          ),
-      })),
+    eventos: eventos.map((e) => ({
+      tipo: textoOuNulo(e.tipo),
+      origem: textoOuNulo(e.origem),
+      dtInicio: textoOuNulo(e.dtInicio),
+      dtFim: textoOuNulo(e.dtFim),
+      valor: textoOuNulo(e.valor),
+      trechoLiteral: textoOuNulo(e.trechoLiteral),
+    })),
+    precos: [...porItem].map(([cdItemServico, versoes]) => ({
+      cdItemServico,
+      versoes,
+    })),
     truncado,
   };
 }

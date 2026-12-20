@@ -86,17 +86,33 @@ const contexto = (cdRegional = 'Sul') => ({
 });
 
 describe('linhaDoTempoDe', () => {
-  it('ordena eventos por data e agrupa preços por item em ordem de vigência', () => {
-    const r = linhaDoTempoDe(contexto());
-    expect(r.eventos.map((e) => e.tipo)).toEqual(['SUSPENSAO', 'PRORROGACAO']);
+  it('agrupa preços por item, mantém a ordem da trilhaA e só repassa os campos da spec', () => {
+    const c = contexto();
+    const r = linhaDoTempoDe({
+      ...c,
+      eventos: c.eventos.map((e) => ({
+        ...e,
+        idAnexo: 'GED-1',
+        status: 'APROVADO',
+      })),
+    });
+    expect(r.eventos.map((e) => e.tipo)).toEqual(['PRORROGACAO', 'SUSPENSAO']);
+    expect(Object.keys(r.eventos[0]).sort()).toEqual([
+      'dtFim',
+      'dtInicio',
+      'origem',
+      'tipo',
+      'trechoLiteral',
+      'valor',
+    ]);
     expect(
       r.precos.map((p) => [
         p.cdItemServico,
         p.versoes.map((v) => v.vlUnitario),
       ]),
     ).toEqual([
-      ['I-1', ['10.00', '11.00']],
       ['I-2', ['5.00']],
+      ['I-1', ['11.00', '10.00']],
     ]);
   });
 });
