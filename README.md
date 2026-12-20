@@ -123,7 +123,7 @@ A trilhaA guarda o id de quem decidiu; o BFF troca esse id pelo e-mail do usuár
 ## Workspace do alerta e minuta por IA
 
 - `GET /exceptions/:id/workspace` (AUDITOR da regional e GESTOR): repassa o workspace da trilhaA (exceção, competência, linha do tempo com o que vale na competência e cláusula literal).
-- `GET /exceptions/:id/draft`: minuta de notificação em `text/plain`, enviada aos pedaços. Começa sempre com "RASCUNHO GERADO POR IA — revisar antes de enviar." O BFF busca o workspace na trilhaA e monta o prompt só com código, contrato, data, valores, memória de cálculo e cláusula; nada de e-mail, nome ou regional do usuário.
+- `GET /exceptions/:id/draft`: minuta de notificação em `text/plain`, enviada aos pedaços. Começa sempre com "RASCUNHO GERADO POR IA — revisar antes de enviar." O BFF busca o workspace na trilhaA e monta o prompt só com código, contrato, data, valores, memória de cálculo e cláusula; nada de e-mail, nome ou regional do usuário. CPF, CNPJ, e-mail e telefone que aparecerem na cláusula ou na memória são trocados por `[CPF]`, `[CNPJ]`, `[E-MAIL]` e `[TELEFONE]` antes do envio.
 - No cockpit, o link **Abrir** da lista leva a `/excecoes/[id]`: cabeçalho com as decisões, linha do tempo e três colunas (memória, cláusula, minuta). Os números chegam renderizados no servidor; a minuta carrega depois, aos poucos, e ganha o botão **Copiar**.
 
 | Variável | Padrão | Efeito |

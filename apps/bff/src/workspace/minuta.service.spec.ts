@@ -25,7 +25,8 @@ const workspace: WorkspaceA = {
   linhaDoTempo: {},
   clausula: {
     tipo: 'PRECO',
-    texto: 'Cláusula 3ª — Preço. O preço unitário é de R$ 10,00.',
+    texto:
+      'Cláusula 3ª — Preço. O preço unitário é de R$ 10,00. Assina 123.456.789-09.',
     nmArquivo: 'c.pdf',
   },
   semClausula: null,
@@ -109,6 +110,8 @@ describe('MinutaService', () => {
     expect(corpo).toContain('C-002');
     expect(corpo).not.toContain('Sul');
     expect(corpo).not.toMatch(/@/);
+    expect(corpo).not.toContain('123.456.789-09');
+    expect(corpo).toContain('[CPF]');
   });
 
   it('real: falha antes do primeiro pedaço cai no mock', async () => {

@@ -1,4 +1,5 @@
 import { WorkspaceA } from '../a-client/tipos';
+import { mascarar } from './mascarar';
 
 export const AVISO_RASCUNHO =
   'RASCUNHO GERADO POR IA — revisar antes de enviar.\n\n';
@@ -68,9 +69,9 @@ export function fatosDe(w: WorkspaceA): FatosMinuta {
     devido: reais(e.valorDevido),
     diferenca: reais(e.diferenca),
     sentido: e.sentido ? (SENTIDOS[e.sentido] ?? e.sentido) : '—',
-    passos: passosDa(e.memoriaCalculo),
+    passos: passosDa(e.memoriaCalculo).map(mascarar),
     fundamento: w.clausula
-      ? `"${w.clausula.texto}"`
+      ? `"${mascarar(w.clausula.texto)}"`
       : (w.semClausula ?? 'sem cláusula específica'),
   };
 }
