@@ -8,6 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { EnvVars } from '../config/env.validation';
 import { DecidirDto } from '../decisoes/decidir.dto';
 import {
+  ContextoA,
   DecisaoA,
   ExcecaoA,
   FalhaExtracaoA,
@@ -80,6 +81,31 @@ function historicoDe(valor: unknown): HistoricoA | null {
   return decisoes.every((d): d is DecisaoA => d !== null)
     ? { ...cabecalho, decisoes }
     : null;
+}
+
+const listaDeObjetos = (v: unknown): v is Record<string, unknown>[] =>
+  Array.isArray(v) && v.every((i) => typeof i === 'object' && i !== null);
+
+function contextoDe(valor: unknown): ContextoA | null {
+  if (typeof valor !== 'object' || valor === null) return null;
+  const { contrato, eventos, precos, clausulas, excecoes, truncado } =
+    valor as Record<string, unknown>;
+  const c = contrato as Record<string, unknown> | null;
+  if (
+    typeof c !== 'object' ||
+    c === null ||
+    !texto(c.cdContrato) ||
+    !texto(c.cdRegional) ||
+    !listaDeObjetos(eventos) ||
+    !listaDeObjetos(precos) ||
+    !listaDeObjetos(clausulas) ||
+    !listaDeObjetos(excecoes) ||
+    !Array.isArray(truncado) ||
+    !truncado.every(texto)
+  ) {
+    return null;
+  }
+  return valor as ContextoA;
 }
 
 function workspaceDe(valor: unknown): WorkspaceA | null {
@@ -265,6 +291,15 @@ export class AClient {
       token,
       { method: 'GET' },
       workspaceDe,
+    );
+  }
+
+  contextoContrato(token: string, cdContrato: string): Promise<ContextoA> {
+    return this.enviar(
+      `contratos/${encodeURIComponent(cdContrato)}/contexto`,
+      token,
+      { method: 'GET' },
+      contextoDe,
     );
   }
 

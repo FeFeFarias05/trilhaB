@@ -1,5 +1,5 @@
 import { WorkspaceA } from '../a-client/tipos';
-import { mascarar } from './mascarar';
+import { mascarar } from '../ia/mascarar';
 
 export const AVISO_RASCUNHO =
   'RASCUNHO GERADO POR IA — revisar antes de enviar.\n\n';
@@ -29,7 +29,7 @@ export const SISTEMA =
   'Estrutura: assunto, descrição da divergência com os valores, fundamento contratual citando a cláusula literal entre aspas quando houver, ' +
   'pedido de regularização em até 10 dias úteis e assinatura "Equipe de Auditoria Contratual". Responda só com a minuta, em texto simples.';
 
-const reais = (valor: string | null): string => {
+export const reais = (valor: string | null): string => {
   if (valor === null) return '—';
   const [inteiro, fracao = ''] = valor.replace('-', '').split('.');
   const sinal = valor.startsWith('-') ? '-' : '';
@@ -109,10 +109,3 @@ export const minutaMock = (f: FatosMinuta): string =>
     'Atenciosamente,',
     'Equipe de Auditoria Contratual',
   ].join('\n');
-
-export function pedacos(texto: string, quantidade: number): string[] {
-  const tamanho = Math.ceil(texto.length / quantidade);
-  return Array.from({ length: Math.ceil(texto.length / tamanho) }, (_, i) =>
-    texto.slice(i * tamanho, (i + 1) * tamanho),
-  );
-}

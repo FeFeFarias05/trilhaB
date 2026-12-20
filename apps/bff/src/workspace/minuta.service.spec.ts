@@ -3,7 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { WorkspaceA } from '../a-client/tipos';
 import { EnvVars } from '../config/env.validation';
 import { AVISO_RASCUNHO, MINUTA_INTERROMPIDA } from './minuta';
-import { MinutaIndisponivel, MinutaService } from './minuta.service';
+import { IaIndisponivel } from '../ia/fluxo-da-ia';
+import { MinutaService } from './minuta.service';
 
 const workspace: WorkspaceA = {
   excecao: {
@@ -120,7 +121,7 @@ describe('MinutaService', () => {
       .mockResolvedValue(new Response('erro', { status: 500 }));
     await expect(
       coletar(servico('real').gerar(workspace, new AbortController().signal)),
-    ).rejects.toBeInstanceOf(MinutaIndisponivel);
+    ).rejects.toBeInstanceOf(IaIndisponivel);
   });
 
   it('real: falha no meio encerra com minuta interrompida', async () => {
@@ -145,7 +146,7 @@ describe('MinutaService', () => {
     jest.spyOn(globalThis, 'fetch').mockResolvedValue(sse([''], false, 'STOP'));
     await expect(
       coletar(servico('real').gerar(workspace, new AbortController().signal)),
-    ).rejects.toBeInstanceOf(MinutaIndisponivel);
+    ).rejects.toBeInstanceOf(IaIndisponivel);
   });
 
   it('real: os fatos vão entre delimitadores e o log não leva conteúdo', async () => {
@@ -162,7 +163,7 @@ describe('MinutaService', () => {
       );
     await expect(
       coletar(servico('real').gerar(workspace, new AbortController().signal)),
-    ).rejects.toBeInstanceOf(MinutaIndisponivel);
+    ).rejects.toBeInstanceOf(IaIndisponivel);
     const corpo = (espiao.mock.calls[0] as [string, RequestInit])[1]
       .body as string;
     expect(corpo).toContain('<<<FATOS');

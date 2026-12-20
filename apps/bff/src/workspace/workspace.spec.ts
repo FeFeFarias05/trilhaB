@@ -13,7 +13,8 @@ import { AuthModule } from '../auth/auth.module';
 import { validateEnv } from '../config/env.validation';
 import { PrismaService } from '../prisma/prisma.service';
 import { AVISO_RASCUNHO } from './minuta';
-import { MinutaIndisponivel, MinutaService } from './minuta.service';
+import { IaIndisponivel } from '../ia/fluxo-da-ia';
+import { MinutaService } from './minuta.service';
 import { WorkspaceController } from './workspace.controller';
 
 const SEGREDO = 'segredo-de-teste-com-mais-de-32-caracteres!';
@@ -211,15 +212,15 @@ describe('workspace e minuta no BFF', () => {
     expect(await res.text()).not.toContain('RASCUNHO');
   });
 
-  it('a sexta minuta do mesmo usuário em um minuto recebe 429, outro usuário não', async () => {
+  it('a 21ª minuta do mesmo usuário em um minuto recebe 429, outro usuário não', async () => {
     const t = await jwt.signAsync({ sub: 'limite', papel: 'GESTOR' });
     const status: number[] = [];
-    for (let i = 0; i < 6; i += 1) {
+    for (let i = 0; i < 21; i += 1) {
       const res = await obter('/exceptions/7/draft', t);
       status.push(res.status);
       await res.body?.cancel();
     }
-    expect(status).toEqual([200, 200, 200, 200, 200, 429]);
+    expect(status).toEqual([...Array<number>(20).fill(200), 429]);
     const outro = await obter(
       '/exceptions/7/draft',
       await jwt.signAsync({ sub: 'outro', papel: 'GESTOR' }),
@@ -233,7 +234,7 @@ describe('workspace e minuta no BFF', () => {
       .spyOn(MinutaService.prototype, 'gerar')
       .mockImplementationOnce(async function* () {
         yield* [];
-        await Promise.reject(new MinutaIndisponivel());
+        await Promise.reject(new IaIndisponivel());
       });
     const res = await obter('/exceptions/7/draft', await token('GESTOR'));
     expect(res.status).toBe(502);

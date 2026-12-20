@@ -1,3 +1,5 @@
+import { AssistenteController } from './assistente/assistente.controller';
+import { AssistenteService } from './assistente/assistente.service';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AClientModule } from './a-client/a-client.module';
@@ -25,7 +27,8 @@ import { PrismaModule } from './prisma/prisma.module';
     DecisoesController,
     WorkspaceController,
     SugestoesController,
+    AssistenteController,
   ],
-  providers: [UpstreamService, MinutaService],
+  providers: [UpstreamService, MinutaService, AssistenteService],
 })
 export class AppModule {}
