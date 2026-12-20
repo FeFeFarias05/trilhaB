@@ -1,5 +1,4 @@
 import { Body, Controller, HttpCode, Post, UseGuards } from '@nestjs/common';
-import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { Publico } from './decorators';
 import { LoginThrottlerGuard } from './login-throttler.guard';
@@ -11,7 +10,6 @@ export class AuthController {
 
   @Publico()
   @UseGuards(LoginThrottlerGuard)
-  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @HttpCode(200)
   @Post('login')
   login(@Body() dto: LoginDto): Promise<{ accessToken: string }> {

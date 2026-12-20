@@ -20,7 +20,7 @@ O desafio pede um BFF seguro e multi-tenant, com Guards RBAC garantindo isolamen
 
 - Senhas com bcrypt (`bcryptjs`, sem módulo nativo, para o build do container).
 - Erro de login único e genérico ("credenciais inválidas"), igual para e-mail inexistente e senha errada.
-- Limite de tentativas no `POST /auth/login`: 10 por minuto por IP.
+- Limite de tentativas no `POST /auth/login`: 10 por minuto por IP e e-mail no BFF. Pelo cockpit, sem proxy confiável, o BFF vê só o IP do contêiner web, então na prática o limite é por e-mail: permite bloquear um e-mail conhecido por 1 minuto e não limita varredura de muitos e-mails. Com `TRUST_PROXY_HEADERS=true` atrás de proxy confiável, o web envia o último salto de `X-Forwarded-For` (sem proxy, o cabeçalho é forjável).
 - Usuários do seed: auditor Sul, auditor Sudeste, auditor Nordeste, e um gestor. As regionais são as que existem no seed da trilhaA: `Sul`, `Sudeste`, `Nordeste`. A senha de teste vem de `SEED_PASSWORD` no `.env`, nunca do código.
 - Rotas do BFF em inglês, como as do desafio: `POST /auth/login`, `GET /exceptions`, `GET /pendencias`.
 
@@ -31,7 +31,7 @@ O desafio pede um BFF seguro e multi-tenant, com Guards RBAC garantindo isolamen
 - `GET /exceptions` e `GET /pendencias` exigem token válido. O auditor sempre recebe só a própria regional: o BFF repassa o token do usuário à trilhaA, que aplica a regional por conta própria (o BFF nunca aceita regional vinda do auditor e não envia `cdRegional` à trilhaA, que responde 400 a ela), e o BFF ainda recusa qualquer item devolvido cujo `cdRegional` difira do do token. O gestor recebe todas e pode filtrar por regional.
 - Filtros por contrato aceitos com a mesma validação da trilhaA.
 - Cockpit: tela de login, lista de exceções ordenada por gravidade (a ordem vem da trilhaA), linha expansível com a memória de cálculo, aba de pendências, botão de sair.
-- Middleware do Next manda para o login quem não tem cookie.
+- Proxy do Next (`proxy.ts`) manda para o login quem não tem cookie.
 
 ## Casos de uso
 
@@ -56,3 +56,5 @@ Decisão humana, linha do tempo, workspace lado a lado, streaming, Q&A, renovaç
 - O BFF e a trilhaA compartilham o `JWT_SECRET`; se vazar, quem o tem emite tokens para as duas.
 - A porta da trilhaA não é publicada no compose da trilhaB, como camada extra.
 - Token de 2 horas sem revogação: um token roubado vale até vencer.
+- Limite de login: pelo cockpit é efetivamente por e-mail (o BFF vê o IP do contêiner web), então não contém varredura de muitos e-mails e permite bloquear um e-mail conhecido por 1 minuto; com `TRUST_PROXY_HEADERS=true` o IP vem do último salto de `X-Forwarded-For`, forjável sem proxy confiável.
+- O cookie tem `Max-Age` fixo de 7200 e não acompanha `JWT_EXPIRES_IN`; um 401 já leva a `/login?expirou=1`.
