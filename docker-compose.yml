@@ -44,6 +44,9 @@ services:
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-2h}
       SEED_ENABLED: ${SEED_ENABLED:-true}
       SEED_PASSWORD: ${SEED_PASSWORD:?SEED_PASSWORD is required}
+      GEMINI_MODE: ${GEMINI_MODE:-mock}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
       PORT: "3002"
     depends_on:
       db:

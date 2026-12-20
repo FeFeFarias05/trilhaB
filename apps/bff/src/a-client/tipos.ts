@@ -51,3 +51,17 @@ export interface HistoricoA {
   status: string;
   decisoes: DecisaoA[];
 }
+
+export interface ClausulaA {
+  tipo: string;
+  texto: string;
+  nmArquivo: string | null;
+}
+
+export interface WorkspaceA {
+  excecao: ExcecaoA;
+  competencia: string | null;
+  linhaDoTempo: Record<string, unknown>;
+  clausula: ClausulaA | null;
+  semClausula: string | null;
+}
