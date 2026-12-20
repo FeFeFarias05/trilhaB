@@ -23,7 +23,7 @@ async function lerJson(caminho: string, ausenteViraNotFound = false): Promise<un
   return resposta.json().catch(() => null);
 }
 
-export async function buscarBff<T>(caminho: "/exceptions" | "/pendencias"): Promise<Resultado<T>> {
+export async function buscarBff<T>(caminho: "/exceptions" | "/pendencias" | `/suggestions?situacao=${"PENDENTE" | "DECIDIDA"}` | "/extraction/failures"): Promise<Resultado<T>> {
   const dados = await lerJson(caminho);
   return Array.isArray(dados) ? { ok: true, dados: dados as T[] } : { ok: false };
 }

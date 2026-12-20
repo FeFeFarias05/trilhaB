@@ -227,3 +227,56 @@
 .clausula { margin: 0; padding-left: 0.75rem; border-left: 3px solid #6b7280; white-space: pre-wrap; }
 .minuta { white-space: pre-wrap; font-family: inherit; margin: 0 0 0.75rem; }
 @media (max-width: 900px) { .colunas { grid-template-columns: 1fr; } }
+
+.listaSugestoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.cartaoSugestao {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--borda);
+  border-radius: 0.5rem;
+  background: var(--superficie);
+}
+
+.tituloSugestao {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.trecho {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--destaque);
+  background: var(--fundo, #f8fafc);
+}
+
+.trecho blockquote {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.trecho figcaption {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: #4b5563;
+}
+
+.faixaFalhas {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid #b45309;
+  border-radius: 0.5rem;
+  background: #fffbeb;
+}
+
+.faixaFalhas ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
