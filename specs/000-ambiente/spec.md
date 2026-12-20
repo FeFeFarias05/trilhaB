@@ -1,6 +1,6 @@
 # 000 — Ambiente (trilhaB)
 
-Status: aprovada pela Fernanda.
+Status: aprovada.
 
 ## Por quê
 
