@@ -32,8 +32,17 @@ JWT HS256 emitido pelo BFF (Supabase rejeitado); usuários de seed no schema `bf
 - Throttle de login por IP+e-mail; pelo cockpit sem proxy confiável vira por e-mail (documentado como risco).
 - Seed atrás de `SEED_ENABLED`; trilhaA no GitHub fica privada e a B constrói de `../trilhaA`.
 - Specs 004, 005 e 006 escritas como aprovadas a partir da escolha explícita dela, sem aceite separado do texto.
-- `iss` e `aud` são constantes, não configuração.
+- `iss` e `aud` são constantes, não configuração; `aud` do token do BFF é uma lista para valer nos dois serviços, cada um confere o seu valor.
+- Spec 006 (A) e spec 002 (B) escritas como aprovadas a partir da escolha dela de implementar o endurecimento do token e a regra de privacidade da memória de cálculo.
+- Rodadas de correção pequenas (só testes ou texto) mescladas sem segunda revisão.
+- Detector de dados pessoais: não marca números soltos de 8 a 10 dígitos nem telefone sem DDD ou hífen, de propósito (falsos positivos com identificadores).
 - Riscos conhecidos adiados: segredo compartilhado, BFF conecta como superusuário do Postgres, sem limite por usuário nas rotas novas, sem limite de bytes da resposta da A, credencial de admin visível por `docker inspect` no container da A, `npm audit` com 4 altas via CLI do Prisma.
+
+## Pendências menores
+
+- Teste de `iat` no futuro do BFF não isola a margem de 60 s; mover a tolerância para o arquivo de constantes.
+- Cookie do cockpit dura 7200 s fixos, não segue `JWT_EXPIRES_IN`.
+- Fluxo de primeira execução: `.env.example` traz valores inválidos de propósito; o README explica como gerar.
 
 ## Falta fazer (o desafio, em ordem de prioridade: Trilha B primeiro)
 
