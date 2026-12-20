@@ -53,10 +53,9 @@ export class JwtAuthGuard implements CanActivate {
     const requisicao = contexto
       .switchToHttp()
       .getRequest<RequisicaoAutenticada>();
-    const [esquema, token] = String(
-      requisicao.headers.authorization ?? '',
-    ).split(' ');
-    if (esquema !== 'Bearer' || !token) {
+    const partes = String(requisicao.headers.authorization ?? '').split(' ');
+    const [esquema, token] = partes;
+    if (partes.length !== 2 || esquema !== 'Bearer' || !token) {
       throw naoAutorizado();
     }
     const payload = await this.jwt

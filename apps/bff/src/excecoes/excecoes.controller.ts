@@ -25,16 +25,15 @@ function filtrosParaA(
   return { cdContrato, cdRegional };
 }
 
-function garantirRegional<T extends { cdRegional?: string }>(
+const tokenDe = (authorization: string): string => authorization.split(' ')[1];
+
+function garantirRegional<T extends { cdRegional: string }>(
   usuario: UsuarioAutenticado,
   itens: T[],
 ): T[] {
   if (
     usuario.papel === 'AUDITOR' &&
-    itens.some(
-      (item) =>
-        item.cdRegional !== undefined && item.cdRegional !== usuario.regional,
-    )
+    itens.some((item) => item.cdRegional !== usuario.regional)
   ) {
     throw new BadGatewayException(MENSAGEM_INDISPONIVEL);
   }
@@ -54,7 +53,7 @@ export class ExcecoesController {
     const alvo = filtrosParaA(usuario, filtros);
     return garantirRegional(
       usuario,
-      await this.a.listarExcecoes(authorization, alvo),
+      await this.a.listarExcecoes(tokenDe(authorization), alvo),
     );
   }
 
@@ -67,7 +66,7 @@ export class ExcecoesController {
     const alvo = filtrosParaA(usuario, filtros);
     return garantirRegional(
       usuario,
-      await this.a.listarPendencias(authorization, alvo),
+      await this.a.listarPendencias(tokenDe(authorization), alvo),
     );
   }
 }

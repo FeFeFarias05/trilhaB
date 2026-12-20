@@ -28,7 +28,7 @@ O desafio pede um BFF seguro e multi-tenant, com Guards RBAC garantindo isolamen
 
 - BFF: `POST /auth/login` devolve o JWT com `sub`, `papel` e `regional` e expiração de 2 horas (`JWT_EXPIRES_IN`).
 - `JWT_SECRET` obrigatório, com no mínimo 32 caracteres, validado na subida.
-- `GET /exceptions` e `GET /pendencias` exigem token válido. O auditor sempre recebe só a própria regional: o BFF injeta a regional do token ao chamar a trilhaA e nunca aceita regional vinda do cliente. O gestor recebe todas e pode filtrar por regional.
+- `GET /exceptions` e `GET /pendencias` exigem token válido. O auditor sempre recebe só a própria regional: o BFF repassa o token do usuário à trilhaA, que aplica a regional por conta própria (o BFF nunca aceita regional vinda do auditor e não envia `cdRegional` à trilhaA, que responde 400 a ela), e o BFF ainda recusa qualquer item devolvido cujo `cdRegional` difira do do token. O gestor recebe todas e pode filtrar por regional.
 - Filtros por contrato aceitos com a mesma validação da trilhaA.
 - Cockpit: tela de login, lista de exceções ordenada por gravidade (a ordem vem da trilhaA), linha expansível com a memória de cálculo, aba de pendências, botão de sair.
 - Middleware do Next manda para o login quem não tem cookie.

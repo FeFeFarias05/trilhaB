@@ -75,7 +75,7 @@ Duas rotas, ambas exigem `Authorization: Bearer <token>` de qualquer papel (sem 
 
 Os filtros aceitam só `^[A-Za-z0-9_-]{1,30}$`; formato inválido responde 400.
 
-- **Auditor:** enxerga só a regional do próprio token. Enviar `cdRegional` responde 400 (nunca é aceito) e a API não é chamada. O bff pede à API só com `cdContrato`. Como defesa em profundidade, se algum item da resposta trouxer `cdRegional` diferente da regional do token, o bff responde 502 e não devolve dados.
+- **Auditor:** enxerga só a regional do próprio token. Enviar `cdRegional` responde 400 (nunca é aceito) e a API não é chamada. O bff pede à API só com `cdContrato`. Como defesa em profundidade ativa, se qualquer item da resposta tiver `cdRegional` ausente ou diferente da regional do token, o bff responde 502 e não devolve dados.
 - **Gestor:** enxerga todas as regionais e pode filtrar por `cdRegional` e `cdContrato`.
 - **Resposta:** os itens da API, como recebidos e na mesma ordem.
 - **502:** falha de rede, timeout (5 s), resposta não 2xx da API (incluindo 401, 403 e 400), ou corpo inesperado respondem 502 com a mensagem fixa `serviço de auditoria indisponível`, sem detalhe, URL ou token da API.
@@ -121,3 +121,6 @@ git config core.hooksPath .githooks
 - `npm audit` aponta 4 vulnerabilidades altas pela CLI do prisma (`deepmerge-ts`, `effect`), só em tempo de migração/configuração. A correção é o prisma 7.
 - O segredo do JWT é compartilhado com a API e os tokens não têm `iss`/`aud` (planejado).
 - Tokens de 2 horas não têm revogação.
+- `/exceptions` e `/pendencias` não têm limite de requisições por usuário.
+- A resposta da trilhaA não tem limite de bytes no bff (a trilhaA limita a 500 itens).
+- A memória de cálculo nunca deve conter dado pessoal (CPF/CNPJ de pessoa física, nome de fornecedor); se passar a conter, a trilhaA precisará minimizá-lo.

@@ -15,7 +15,7 @@ export interface ExcecaoA {
   diferenca: string | null;
   status: string;
   memoriaCalculo: unknown;
-  cdRegional?: string;
+  cdRegional: string;
 }
 
 export interface PendenciaA {
@@ -26,5 +26,5 @@ export interface PendenciaA {
   linha: number;
   idBoletimRef: string | null;
   motivo: string;
-  cdRegional?: string;
+  cdRegional: string;
 }

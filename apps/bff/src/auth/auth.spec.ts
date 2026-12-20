@@ -208,6 +208,13 @@ describe('autenticação', () => {
       expect(resposta.status).toBe(401);
     });
 
+    it('401 com cabeçalho de mais de duas partes', async () => {
+      const resposta = await fetch(`${base}/protegida`, {
+        headers: { authorization: `Bearer ${assinar(valido, SEGREDO)} extra` },
+      });
+      expect(resposta.status).toBe(401);
+    });
+
     it('401 com token adulterado', async () => {
       const [cabecalho, , assinatura] = assinar(valido, SEGREDO).split('.');
       const corpo = base64url({ ...valido, regional: 'Nordeste' });

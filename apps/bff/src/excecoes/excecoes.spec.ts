@@ -28,6 +28,7 @@ class PrismaFalsoModule {}
 const exc = (id: number, cdContrato: string, extra: object = {}) => ({
   id,
   cdContrato,
+  cdRegional: 'Sul',
   idMovimento: id * 10,
   codigo: 'E1',
   gravidade: 'ALTA',
@@ -43,6 +44,7 @@ const exc = (id: number, cdContrato: string, extra: object = {}) => ({
 const pend = (id: number, cdContrato: string, extra: object = {}) => ({
   id,
   cdContrato,
+  cdRegional: 'Sul',
   idMovimento: id * 10,
   nrDocMiro: '5100',
   linha: 1,
@@ -185,8 +187,25 @@ describe('GET /exceptions e GET /pendencias', () => {
       expect(corpo).not.toContain('C-002');
     });
 
+    it('auditor: item sem cdRegional ou com cdRegional inválido vira 502 sem dados', async () => {
+      const t = await token('AUDITOR', 'Sul');
+      for (const item of [
+        { ...fabrica(2, 'C-002'), cdRegional: undefined },
+        fabrica(2, 'C-002', { cdRegional: 5 }),
+        fabrica(2, 'C-002', { cdRegional: null }),
+      ]) {
+        resposta = () =>
+          Promise.resolve(Response.json([fabrica(1, 'C-002'), item]));
+        const res = await chamar(rota, t);
+        const corpo = await res.text();
+        expect(res.status).toBe(502);
+        expect(corpo).toContain(MENSAGEM);
+        expect(corpo).not.toContain('C-002');
+      }
+    });
+
     it('auditor: itens da própria regional passam', async () => {
-      const itens = [fabrica(1, 'C-002', { cdRegional: 'Sul' })];
+      const itens = [fabrica(1, 'C-002'), fabrica(2, 'C-005')];
       resposta = () => Promise.resolve(Response.json(itens));
       const res = await chamar(rota, await token('AUDITOR', 'Sul'));
       expect(res.status).toBe(200);
@@ -194,7 +213,11 @@ describe('GET /exceptions e GET /pendencias', () => {
     });
 
     it('gestor sem cdRegional: não envia filtro de regional', async () => {
-      const itens = [fabrica(1, 'C-002'), fabrica(2, 'C-001')];
+      const itens = [
+        fabrica(1, 'C-002'),
+        fabrica(2, 'C-001', { cdRegional: 'Nordeste' }),
+        fabrica(3, 'C-007', { cdRegional: 'Sudeste' }),
+      ];
       resposta = () => Promise.resolve(Response.json(itens));
       const t = await token('GESTOR');
       const res = await chamar(rota, t);
