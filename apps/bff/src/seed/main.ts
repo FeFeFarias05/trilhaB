@@ -1,12 +1,12 @@
 import { PrismaClient } from '@prisma/client';
 import { validateEnv } from '../config/env.validation';
-import { semearUsuarios } from './seed';
+import { semearSeHabilitado } from './seed';
 
 async function main(): Promise<void> {
   const env = validateEnv(process.env);
   const prisma = new PrismaClient();
   try {
-    await semearUsuarios(prisma, env.SEED_PASSWORD);
+    await semearSeHabilitado(prisma, env);
   } finally {
     await prisma.$disconnect();
   }

@@ -3,6 +3,7 @@ import { validateEnv } from './env.validation';
 const valid = {
   A_API_URL: 'http://a-api:3001',
   JWT_SECRET: 'segredo-de-teste-com-mais-de-32-caracteres!',
+  SEED_ENABLED: 'true',
   SEED_PASSWORD: 'senha-do-seed-123',
   DATABASE_URL: 'postgresql://u:p@db:5432/d?schema=bff',
 };
@@ -71,5 +72,54 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...valid, DATABASE_URL: undefined })).toThrow(
       /DATABASE_URL/,
     );
+  });
+
+  it('SEED_ENABLED é false por padrão e aceita true', () => {
+    expect(
+      validateEnv({ ...valid, SEED_ENABLED: undefined }).SEED_ENABLED,
+    ).toBe(false);
+    expect(validateEnv(valid).SEED_ENABLED).toBe(true);
+    expect(() => validateEnv({ ...valid, SEED_ENABLED: 'talvez' })).toThrow(
+      /SEED_ENABLED/,
+    );
+  });
+
+  it('SEED_PASSWORD só é exigida com o seed habilitado', () => {
+    expect(() =>
+      validateEnv({
+        ...valid,
+        SEED_ENABLED: 'false',
+        SEED_PASSWORD: undefined,
+      }),
+    ).not.toThrow();
+  });
+
+  it.each(['2h', '120m', '7200s', '1h', '30m'])(
+    'aceita JWT_EXPIRES_IN %s',
+    (valor) => {
+      expect(
+        validateEnv({ ...valid, JWT_EXPIRES_IN: valor }).JWT_EXPIRES_IN,
+      ).toBe(valor);
+    },
+  );
+
+  it.each(['3h', '121m', '7201s', '1d', '0h', '2', '99999h', 'abc'])(
+    'rejeita JWT_EXPIRES_IN %s',
+    (valor) => {
+      expect(() => validateEnv({ ...valid, JWT_EXPIRES_IN: valor })).toThrow(
+        /JWT_EXPIRES_IN/,
+      );
+    },
+  );
+
+  it('rejeita SEED_PASSWORD com mais de 72 bytes', () => {
+    const acentuada = 'é'.repeat(40);
+    expect(acentuada).toHaveLength(40);
+    expect(() => validateEnv({ ...valid, SEED_PASSWORD: acentuada })).toThrow(
+      /SEED_PASSWORD/,
+    );
+    expect(
+      validateEnv({ ...valid, SEED_PASSWORD: 'é'.repeat(36) }).SEED_PASSWORD,
+    ).toHaveLength(36);
   });
 });

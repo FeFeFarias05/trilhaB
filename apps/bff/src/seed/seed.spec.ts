@@ -1,5 +1,5 @@
 import { compare } from 'bcryptjs';
-import { semearUsuarios, UsuarioSemente } from './seed';
+import { semearSeHabilitado, semearUsuarios, UsuarioSemente } from './seed';
 
 interface Linha extends UsuarioSemente {
   id: number;
@@ -17,7 +17,7 @@ function prismaEmMemoria() {
       }: {
         where: { email: string };
         create: UsuarioSemente;
-        update: Partial<UsuarioSemente>;
+        update: Record<string, never>;
       }) => {
         const atual = tabela.get(where.email);
         tabela.set(
@@ -61,5 +61,37 @@ describe('semearUsuarios', () => {
       expect(u.senhaHash).not.toContain('senha-do-seed-123');
       expect(await compare('senha-do-seed-123', u.senhaHash)).toBe(true);
     }
+  });
+
+  it('não altera o hash de usuário existente numa segunda execução', async () => {
+    const prisma = prismaEmMemoria();
+    await semearUsuarios(prisma, 'senha-do-seed-123');
+    const antes = new Map(
+      [...prisma.tabela].map(([email, u]) => [email, u.senhaHash]),
+    );
+    await semearUsuarios(prisma, 'outra-senha-bem-diferente');
+    for (const [email, u] of prisma.tabela) {
+      expect(u.senhaHash).toBe(antes.get(email));
+    }
+  });
+});
+
+describe('semearSeHabilitado', () => {
+  it('não cria nada com o seed desligado', async () => {
+    const prisma = prismaEmMemoria();
+    await semearSeHabilitado(prisma, {
+      SEED_ENABLED: false,
+      SEED_PASSWORD: 'senha-do-seed-123',
+    });
+    expect(prisma.tabela.size).toBe(0);
+  });
+
+  it('cria os usuários com o seed ligado', async () => {
+    const prisma = prismaEmMemoria();
+    await semearSeHabilitado(prisma, {
+      SEED_ENABLED: true,
+      SEED_PASSWORD: 'senha-do-seed-123',
+    });
+    expect(prisma.tabela.size).toBe(4);
   });
 });

@@ -44,7 +44,7 @@ O desafio pede um BFF seguro e multi-tenant, com Guards RBAC garantindo isolamen
 | Isolamento | auditor Sul lista exceções | só contratos da Sul |
 | Tentativa de burlar | auditor Sul manda `cdRegional=Nordeste` | 400, o parâmetro não é aceito para ele |
 | Gestor | lista exceções | todas as regionais; filtrar por `cdRegional` funciona |
-| Papel | usuário sem papel válido no token | 403 |
+| Papel | token válido cujo papel não é permitido na rota: 403; token com claim de papel desconhecido: 401 | 403 / 401 |
 | Seed da trilhaA | 12 exceções, 1 pendência | auditor Sul vê só as da Sul; gestor vê as 12 |
 
 ## Fora de escopo

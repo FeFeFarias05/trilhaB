@@ -12,7 +12,7 @@ export interface AlvoDaSemente {
     upsert(args: {
       where: { email: string };
       create: UsuarioSemente;
-      update: Omit<UsuarioSemente, 'email'>;
+      update: Record<string, never>;
     }): Promise<unknown>;
   };
 }
@@ -37,12 +37,22 @@ export async function semearUsuarios(
   senha: string,
 ): Promise<void> {
   for (const usuario of USUARIOS) {
-    const { email, ...dados } = usuario;
+    const { email: bruto, ...dados } = usuario;
+    const email = bruto.trim().toLowerCase();
     const completo = { ...dados, senhaHash: await hash(senha, 10) };
     await alvo.usuario.upsert({
       where: { email },
       create: { email, ...completo },
-      update: completo,
+      update: {},
     });
+  }
+}
+
+export async function semearSeHabilitado(
+  alvo: AlvoDaSemente,
+  env: { SEED_ENABLED: boolean; SEED_PASSWORD?: string },
+): Promise<void> {
+  if (env.SEED_ENABLED && env.SEED_PASSWORD) {
+    await semearUsuarios(alvo, env.SEED_PASSWORD);
   }
 }

@@ -1,11 +1,12 @@
 import {
   Controller,
   Get,
+  Global,
   INestApplication,
   Logger,
+  Module,
   ValidationPipe,
 } from '@nestjs/common';
-import { Global, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { createHmac } from 'node:crypto';
@@ -122,6 +123,7 @@ async function criarApp(): Promise<{ app: INestApplication; base: string }> {
   Object.assign(process.env, {
     A_API_URL: 'http://a-api:3001',
     JWT_SECRET: SEGREDO,
+    SEED_ENABLED: 'true',
     SEED_PASSWORD: 'senha-do-seed-123',
     DATABASE_URL: 'postgresql://u:p@db:5432/d?schema=bff',
   });
@@ -152,7 +154,11 @@ async function criarApp(): Promise<{ app: INestApplication; base: string }> {
   }).compile();
   const app = modulo.createNestApplication();
   app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }),
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
   );
   await app.listen(0);
   return { app, base: await app.getUrl() };
@@ -302,6 +308,16 @@ describe('autenticação', () => {
       expect(await inexistente.json()).toEqual(a);
     });
 
+    it('aceita e-mail com maiúsculas e espaços', async () => {
+      const resposta = await login(' Auditor.Sul@TRILHA.test ', SENHA);
+      expect(resposta.status).toBe(200);
+    });
+
+    it('rejeita senha com mais de 72 bytes', async () => {
+      const resposta = await login('auditor.sul@trilha.test', 'é'.repeat(40));
+      expect(resposta.status).toBe(400);
+    });
+
     it('rejeita corpo inválido', async () => {
       const resposta = await fetch(`${base}/auth/login`, {
         method: 'POST',
@@ -346,13 +362,21 @@ describe('limite de tentativas', () => {
       body: JSON.stringify({ email, senha }),
     });
 
-  it('limita só o login: 11ª chamada dá 429 e outras rotas seguem livres', async () => {
-    const status: number[] = [];
-    for (let i = 0; i < 11; i++) {
-      status.push((await login('ninguem@trilha.test', 'x')).status);
-    }
-    expect(status.slice(-2)).toEqual([401, 429]);
-    expect((await login('auditor.sul@trilha.test', SENHA)).status).toBe(429);
+  it('cada e-mail tem seu orçamento de 10 por minuto e só o login é limitado', async () => {
+    const statusDe = async (email: string): Promise<number[]> => {
+      const status: number[] = [];
+      for (let i = 0; i < 11; i++) {
+        status.push((await login(email, 'x')).status);
+      }
+      return status;
+    };
+    const a = await statusDe('ninguem@trilha.test');
+    expect(a.slice(0, 10).every((s) => s === 401)).toBe(true);
+    expect(a[10]).toBe(429);
+    const b = await statusDe('outro@trilha.test');
+    expect(b.slice(0, 10).every((s) => s === 401)).toBe(true);
+    expect(b[10]).toBe(429);
+    expect((await login(' NINGUEM@trilha.test', 'x')).status).toBe(429);
     for (let i = 0; i < 15; i++) {
       expect((await fetch(`${base}/health`)).status).toBe(200);
     }

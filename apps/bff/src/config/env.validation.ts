@@ -1,14 +1,16 @@
 import 'reflect-metadata';
-import { plainToInstance, Type } from 'class-transformer';
+import { plainToInstance, Transform, Type } from 'class-transformer';
+import { DuracaoAteDuasHoras, SenhaAte72Bytes } from '../common/validadores';
 import {
+  IsBoolean,
   IsInt,
   IsString,
   IsUrl,
   Matches,
   Max,
-  MaxLength,
   Min,
   MinLength,
+  ValidateIf,
   validateSync,
 } from 'class-validator';
 
@@ -26,13 +28,24 @@ export class EnvVars {
   @MinLength(32)
   JWT_SECRET!: string;
 
-  @Matches(/^\d+[smhd]$/)
+  @DuracaoAteDuasHoras()
   JWT_EXPIRES_IN: string = '2h';
 
+  @Transform(({ value }: { value: unknown }) =>
+    value === 'true' || value === true
+      ? true
+      : value === 'false' || value === false || value === undefined
+        ? false
+        : value,
+  )
+  @IsBoolean()
+  SEED_ENABLED: boolean = false;
+
+  @ValidateIf((env: EnvVars) => env.SEED_ENABLED === true)
   @IsString()
   @MinLength(12)
-  @MaxLength(72)
-  SEED_PASSWORD!: string;
+  @SenhaAte72Bytes()
+  SEED_PASSWORD?: string;
 
   @Matches(/^postgres(ql)?:\/\//)
   DATABASE_URL!: string;
