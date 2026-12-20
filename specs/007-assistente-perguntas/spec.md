@@ -32,7 +32,7 @@ O PDF pede um assistente Q&A em `/contracts/:id/ask` no BFF, com Guards RBAC e i
 ### Cockpit
 
 - Bloco "Perguntar sobre o contrato C-006" na página do alerta: campo de texto com rótulo, contador de caracteres, botão "Perguntar" e botão "Parar" durante o streaming.
-- A resposta aparece numa região `aria-live="polite"`. Erros aparecem em `role="alert"` com o texto do BFF.
+- A resposta aparece numa região `aria-live="polite"`. Erros aparecem em `role="alert"` com textos próprios da tela por status (400, 404, 429 e indisponível), como na minuta (revisão, "Keep screen texts").
 - O botão fica desabilitado com pergunta vazia ou durante o envio. Uma nova pergunta substitui a resposta anterior; não há histórico na tela.
 - Rota interna do Next que repassa o streaming ao BFF com o cookie, como a da minuta.
 
