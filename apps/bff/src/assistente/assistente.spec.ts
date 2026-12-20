@@ -237,11 +237,38 @@ describe('assistente /contracts/:id/ask', () => {
         yield 'parte';
         await Promise.reject(new Error('caiu'));
       });
+    const log = jest.spyOn(Logger.prototype, 'log');
+    log.mockClear();
     const res = await perguntar(
       { question: 'Qual o saldo?' },
       await token('GESTOR'),
     );
     expect((await ler(res)).join('')).toBe(`parte${RESPOSTA_INTERROMPIDA}`);
+    const linha = log.mock.calls
+      .map((c) => String(c[0]))
+      .find((l) => l.includes('pergunta_ao_assistente'));
+    expect(JSON.parse(linha ?? '{}')).toMatchObject({ resultado: 'erro' });
+  });
+
+  it('interrupção dentro do fluxo da IA também registra erro', async () => {
+    jest
+      .spyOn(AssistenteService.prototype, 'responder')
+      .mockImplementationOnce(async function* () {
+        yield 'parte';
+        await Promise.resolve();
+        yield RESPOSTA_INTERROMPIDA;
+      });
+    const log = jest.spyOn(Logger.prototype, 'log');
+    log.mockClear();
+    const res = await perguntar(
+      { question: 'Qual o saldo?' },
+      await token('GESTOR'),
+    );
+    await ler(res);
+    const linha = log.mock.calls
+      .map((c) => String(c[0]))
+      .find((l) => l.includes('pergunta_ao_assistente'));
+    expect(JSON.parse(linha ?? '{}')).toMatchObject({ resultado: 'erro' });
   });
 
   it('o log tem usuário, contrato, resultado e duração, sem o texto da pergunta', async () => {

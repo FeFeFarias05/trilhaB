@@ -19,6 +19,7 @@ export async function transmitir(
         res.setHeader('x-accel-buffering', 'no');
       }
       res.write(texto);
+      if (texto === interrompida) resultado = 'erro';
     }
   } catch {
     if (controle.signal.aborted) {
