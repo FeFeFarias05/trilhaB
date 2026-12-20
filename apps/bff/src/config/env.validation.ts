@@ -3,6 +3,7 @@ import { plainToInstance, Transform, Type } from 'class-transformer';
 import { DuracaoAteDuasHoras, SenhaAte72Bytes } from '../common/validadores';
 import {
   IsBoolean,
+  IsIn,
   IsInt,
   IsString,
   IsUrl,
@@ -49,6 +50,17 @@ export class EnvVars {
 
   @Matches(/^postgres(ql)?:\/\//)
   DATABASE_URL!: string;
+
+  @IsIn(['mock', 'real'])
+  GEMINI_MODE: 'mock' | 'real' = 'mock';
+
+  @ValidateIf((env: EnvVars) => env.GEMINI_MODE === 'real')
+  @IsString()
+  @MinLength(20)
+  GEMINI_API_KEY?: string;
+
+  @Matches(/^[a-z0-9][a-z0-9.-]{0,59}$/)
+  GEMINI_MODEL: string = 'gemini-3.5-flash-lite';
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvVars {

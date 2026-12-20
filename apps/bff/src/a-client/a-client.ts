@@ -14,6 +14,7 @@ import {
   HistoricoA,
   PendenciaA,
   ResultadoDecisaoA,
+  WorkspaceA,
 } from './tipos';
 
 const TIMEOUT_MS = 5000;
@@ -78,6 +79,54 @@ function historicoDe(valor: unknown): HistoricoA | null {
     : null;
 }
 
+function workspaceDe(valor: unknown): WorkspaceA | null {
+  if (typeof valor !== 'object' || valor === null) return null;
+  const { excecao, competencia, linhaDoTempo, clausula, semClausula } =
+    valor as Record<string, unknown>;
+  const clausulaValida =
+    clausula === null ||
+    (typeof clausula === 'object' &&
+      texto((clausula as Record<string, unknown>).tipo) &&
+      texto((clausula as Record<string, unknown>).texto) &&
+      textoOuNulo((clausula as Record<string, unknown>).nmArquivo));
+  if (
+    !formaValida(excecao, CAMPOS_EXCECAO) ||
+    !textoOuNulo(competencia) ||
+    !linhaValida(linhaDoTempo) ||
+    !clausulaValida ||
+    !textoOuNulo(semClausula)
+  ) {
+    return null;
+  }
+  const linha = linhaDoTempo as { eventos: Record<string, unknown>[] };
+  return {
+    ...(valor as WorkspaceA),
+    linhaDoTempo: {
+      ...linha,
+      eventos: linha.eventos.map((e) =>
+        Object.fromEntries(
+          Object.entries(e).filter(([campo]) => campo !== 'trechoLiteral'),
+        ),
+      ),
+    },
+  };
+}
+
+function linhaValida(valor: unknown): boolean {
+  if (typeof valor !== 'object' || valor === null) return false;
+  const { dtInicio, dtFimOriginal, eventos, precos } = valor as Record<
+    string,
+    unknown
+  >;
+  return (
+    texto(dtInicio) &&
+    texto(dtFimOriginal) &&
+    Array.isArray(eventos) &&
+    eventos.every((e) => typeof e === 'object' && e !== null) &&
+    Array.isArray(precos)
+  );
+}
+
 const CAMPOS_PENDENCIA: Campos = {
   id: 'number',
   cdContrato: 'string',
@@ -138,6 +187,15 @@ export class AClient {
       token,
       { method: 'POST', body: JSON.stringify(pedido) },
       resultadoDecisaoDe,
+    );
+  }
+
+  workspace(token: string, id: number): Promise<WorkspaceA> {
+    return this.enviar<WorkspaceA>(
+      `excecoes/${id}/workspace`,
+      token,
+      { method: 'GET' },
+      workspaceDe,
     );
   }
 

@@ -4,6 +4,8 @@ import { AClientModule } from './a-client/a-client.module';
 import { AuthModule } from './auth/auth.module';
 import { validateEnv } from './config/env.validation';
 import { DecisoesController } from './decisoes/decisoes.controller';
+import { MinutaService } from './workspace/minuta.service';
+import { WorkspaceController } from './workspace/workspace.controller';
 import { ExcecoesController } from './excecoes/excecoes.controller';
 import { HealthController } from './health/health.controller';
 import { UpstreamService } from './health/upstream.service';
@@ -16,7 +18,12 @@ import { PrismaModule } from './prisma/prisma.module';
     AuthModule,
     AClientModule,
   ],
-  controllers: [HealthController, ExcecoesController, DecisoesController],
-  providers: [UpstreamService],
+  controllers: [
+    HealthController,
+    ExcecoesController,
+    DecisoesController,
+    WorkspaceController,
+  ],
+  providers: [UpstreamService, MinutaService],
 })
 export class AppModule {}

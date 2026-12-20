@@ -41,3 +41,44 @@ export interface Decisao {
   decisor: string | null;
   dtDecisao: string;
 }
+
+export interface EventoLinhaDoTempo {
+  id: number;
+  tipo: string;
+  origem: string;
+  status: string;
+  dtInicio: string | null;
+  dtFim: string | null;
+  valor: string | null;
+  trechoLiteral: string | null;
+}
+
+export interface PrecoLinhaDoTempo {
+  idSeq: number;
+  vlUnitario: string | null;
+  dtInicioVigencia: string | null;
+  dtFimVigencia: string | null;
+  nrAditivoOrigem: string | null;
+}
+
+export interface LinhaDoTempo {
+  dtInicio: string;
+  dtFimOriginal: string;
+  eventos: EventoLinhaDoTempo[];
+  precos: PrecoLinhaDoTempo[];
+  vigenteNaCompetencia: {
+    fimEfetivo: string | null;
+    dataCorte: string | null;
+    suspenso: boolean;
+    idEventosAplicados: number[];
+    precoVigente: PrecoLinhaDoTempo | null;
+  } | null;
+}
+
+export interface Workspace {
+  excecao: Excecao;
+  competencia: string | null;
+  linhaDoTempo: LinhaDoTempo;
+  clausula: { tipo: string; texto: string; nmArquivo: string | null } | null;
+  semClausula: string | null;
+}

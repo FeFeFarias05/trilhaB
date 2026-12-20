@@ -13,9 +13,9 @@ function ehMemoria(valor: unknown): valor is MemoriaCalculo {
   );
 }
 
-export function MemoriaDeCalculo({ memoria }: { memoria: unknown }) {
+export function MemoriaDeCalculo({ memoria, aberta = false }: { memoria: unknown; aberta?: boolean }) {
   return (
-    <details className={estilos.memoria}>
+    <details className={estilos.memoria} open={aberta}>
       <summary>Memória de cálculo</summary>
       {ehMemoria(memoria) ? (
         <>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { formatarMoeda } from "../../lib/formato";
 import type { Excecao, Resultado } from "../../lib/tipos";
 import estilos from "../cockpit.module.css";
@@ -74,6 +75,9 @@ export function ListaExcecoes({
                 <td className={estilos.numero}>{formatarMoeda(excecao.diferenca)}</td>
                 <td>{excecao.sentido ? (SENTIDOS[excecao.sentido] ?? excecao.sentido) : "—"}</td>
                 <td>
+                  <Link href={`/excecoes/${excecao.id}`} aria-label={`Abrir alerta ${excecao.codigo} do contrato ${excecao.cdContrato}`}>
+                    Abrir
+                  </Link>
                   <MemoriaDeCalculo memoria={excecao.memoriaCalculo} />
                 </td>
                 <td>
