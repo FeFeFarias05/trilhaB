@@ -13,7 +13,7 @@ O desafio pede um BFF seguro e multi-tenant, com Guards RBAC garantindo isolamen
 - Dois papéis: `AUDITOR` (só a própria regional, pode decidir nas próximas specs) e `GESTOR` (todas as regionais, só leitura).
 - Só o BFF barra o acesso entre regionais. A trilhaA continua sem login, acessível apenas dentro da rede do Docker, e esse risco entra no `DECISIONS.md`.
 - O cockpit guarda o JWT num cookie `httpOnly` gravado pelo servidor do Next; o navegador nunca lê o token e o Next chama o BFF por trás.
-- O token vale 8 horas, sem renovação. Não há revogação antes do vencimento; o encerramento da sessão apaga o cookie.
+- O token vale 2 horas, sem renovação. Não há revogação antes do vencimento; o encerramento da sessão apaga o cookie.
 - Fatia desta spec: login, Guards de papel e regional, lista de exceções e de pendências filtrada pelo token, tela de login e lista no cockpit, testes de isolamento.
 
 ## Decisões de implementação (minhas, a Fernanda pode trocar)
@@ -26,7 +26,7 @@ O desafio pede um BFF seguro e multi-tenant, com Guards RBAC garantindo isolamen
 
 ## O quê
 
-- BFF: `POST /auth/login` devolve o JWT com `sub`, `papel` e `regional` e expiração de 8 horas (`JWT_EXPIRES_IN`).
+- BFF: `POST /auth/login` devolve o JWT com `sub`, `papel` e `regional` e expiração de 2 horas (`JWT_EXPIRES_IN`).
 - `JWT_SECRET` obrigatório, com no mínimo 32 caracteres, validado na subida.
 - `GET /exceptions` e `GET /pendencias` exigem token válido. O auditor sempre recebe só a própria regional: o BFF injeta a regional do token ao chamar a trilhaA e nunca aceita regional vinda do cliente. O gestor recebe todas e pode filtrar por regional.
 - Filtros por contrato aceitos com a mesma validação da trilhaA.
@@ -54,4 +54,4 @@ Decisão humana, linha do tempo, workspace lado a lado, streaming, Q&A, renovaç
 ## Riscos conhecidos
 
 - A trilhaA é acessível por quem alcançar a rede do Docker. No compose da trilhaB a porta dela não é publicada.
-- Token de 8 horas sem revogação: um token roubado vale até vencer.
+- Token de 2 horas sem revogação: um token roubado vale até vencer.

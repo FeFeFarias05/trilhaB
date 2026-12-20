@@ -9,7 +9,7 @@
 **Interfaces:**
 - Produces: `POST /auth/login` (`{ email, senha }` → `{ accessToken }`), `JwtAuthGuard`, `PapelGuard`, `@Papeis(...papeis)`, `UsuarioAutenticado { sub: string; papel: 'AUDITOR' | 'GESTOR'; regional: string | null }`, `escopoDaRegional(usuario, filtro?: string): string | undefined`.
 
-- [ ] **Step 1: Testes.** Unitários e de integração: login correto devolve JWT com `sub`, `papel`, `regional` e expiração de 8 horas; senha errada e e-mail inexistente dão 401 com a mesma mensagem; 11 logins em um minuto dão 429; token ausente, adulterado ou vencido dão 401; papel fora da lista dá 403; `escopoDaRegional`: auditor recebe sempre a do token, gestor recebe o filtro ou `undefined`; `JWT_SECRET` com menos de 32 caracteres impede a subida; o seed cria 3 auditores (Sul, Sudeste, Nordeste) e 1 gestor e é idempotente; senha nunca aparece em log nem na resposta.
+- [ ] **Step 1: Testes.** Unitários e de integração: login correto devolve JWT com `sub`, `papel`, `regional` e expiração de 2 horas; senha errada e e-mail inexistente dão 401 com a mesma mensagem; 11 logins em um minuto dão 429; token ausente, adulterado ou vencido dão 401; papel fora da lista dá 403; `escopoDaRegional`: auditor recebe sempre a do token, gestor recebe o filtro ou `undefined`; `JWT_SECRET` com menos de 32 caracteres impede a subida; o seed cria 3 auditores (Sul, Sudeste, Nordeste) e 1 gestor e é idempotente; senha nunca aparece em log nem na resposta.
 - [ ] **Step 2: Ver falhar.**
 - [ ] **Step 3: Implementar.**
 - [ ] **Step 4: Verificar.** `npm test`, `npx tsc --noEmit`, e o compose sobe com o BFF saudável.
@@ -40,7 +40,7 @@
 **Interfaces:**
 - Consumes: `POST /auth/login`, `GET /exceptions`, `GET /pendencias` do BFF.
 
-- [ ] **Step 1: Testes.** Rotas de login e logout (cookie `httpOnly`, `SameSite=Lax`, `Max-Age` 28800, apagado no logout); middleware redireciona sem cookie; a lista renderiza na ordem recebida e mostra a memória de cálculo ao expandir; aba de pendências; erro de login não revela se o e-mail existe.
+- [ ] **Step 1: Testes.** Rotas de login e logout (cookie `httpOnly`, `SameSite=Lax`, `Max-Age` 7200, apagado no logout); middleware redireciona sem cookie; a lista renderiza na ordem recebida e mostra a memória de cálculo ao expandir; aba de pendências; erro de login não revela se o e-mail existe.
 - [ ] **Step 2: Ver falhar.**
 - [ ] **Step 3: Implementar** com Server Components, foco visível, contraste e navegação por teclado.
 - [ ] **Step 4: Verificar.** Compose no ar: login do auditor Sul mostra só a Sul; login do gestor mostra as 12; sair volta ao login; capturas ou saída bruta no relatório.

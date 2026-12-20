@@ -10,7 +10,7 @@ Status: rascunho, aguardando aprovação.
 - `JwtAuthGuard` (valida o token e preenche `req.user` com `sub`, `papel`, `regional`), `PapelGuard` com decorator `@Papeis(...)`, e a regra de regional centralizada num único ponto (`escopoDaRegional(user, filtro)`), que devolve a regional efetiva: a do token para `AUDITOR`, o filtro opcional para `GESTOR`.
 - `AClient`: cliente HTTP da trilhaA (`A_API_URL`) com timeout; o BFF é o único que o chama.
 - `ExcecoesController`: `GET /exceptions` e `GET /pendencias`, ambos sob `JwtAuthGuard`, com DTO de filtros e `ValidationPipe` global já existente.
-- Variáveis novas validadas em `env.validation.ts`: `JWT_SECRET` (mín. 32), `JWT_EXPIRES_IN` (padrão `8h`), `SEED_PASSWORD`.
+- Variáveis novas validadas em `env.validation.ts`: `JWT_SECRET` (mín. 32), `JWT_EXPIRES_IN` (padrão `2h`), `SEED_PASSWORD`.
 
 ## Web (`apps/web`)
 
