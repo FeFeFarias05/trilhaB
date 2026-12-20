@@ -1,11 +1,25 @@
-import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
+import {
+  BadGatewayException,
+  HttpException,
+  Injectable,
+  Logger,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EnvVars } from '../config/env.validation';
-import { ExcecaoA, FiltrosA, PendenciaA } from './tipos';
+import { DecidirDto } from '../decisoes/decidir.dto';
+import {
+  ExcecaoA,
+  FiltrosA,
+  HistoricoA,
+  PendenciaA,
+  ResultadoDecisaoA,
+} from './tipos';
 
 const TIMEOUT_MS = 5000;
 
-type Campos = Record<string, 'string' | 'number'>;
+type Campos = Record<string, 'string' | 'number' | 'boolean' | 'object'>;
+
+const STATUS_REPASSADOS = [400, 404, 409];
 
 const CAMPOS_EXCECAO: Campos = {
   id: 'number',
@@ -13,6 +27,21 @@ const CAMPOS_EXCECAO: Campos = {
   idMovimento: 'number',
   codigo: 'string',
   cdRegional: 'string',
+  obsoleta: 'boolean',
+};
+
+const CAMPOS_DECISAO: Campos = {
+  id: 'number',
+  cdRegional: 'string',
+  status: 'string',
+  decisao: 'object',
+};
+
+const CAMPOS_HISTORICO: Campos = {
+  id: 'number',
+  cdRegional: 'string',
+  status: 'string',
+  decisoes: 'object',
 };
 
 const CAMPOS_PENDENCIA: Campos = {
@@ -27,9 +56,22 @@ const CAMPOS_PENDENCIA: Campos = {
 const formaValida = (item: unknown, campos: Campos): boolean =>
   typeof item === 'object' &&
   item !== null &&
-  Object.entries(campos).every(
-    ([campo, tipo]) => typeof (item as Record<string, unknown>)[campo] === tipo,
-  );
+  Object.entries(campos).every(([campo, tipo]) => {
+    const valor = (item as Record<string, unknown>)[campo];
+    return typeof valor === tipo && valor !== null;
+  });
+
+const mensagemDe = (corpo: unknown): string | string[] | null => {
+  const mensagem =
+    typeof corpo === 'object' && corpo !== null
+      ? (corpo as Record<string, unknown>).message
+      : undefined;
+  if (typeof mensagem === 'string') return mensagem;
+  if (Array.isArray(mensagem) && mensagem.every((m) => typeof m === 'string')) {
+    return mensagem;
+  }
+  return null;
+};
 
 export const MENSAGEM_INDISPONIVEL = 'serviço de auditoria indisponível';
 
@@ -50,6 +92,80 @@ export class AClient {
       filtros,
       CAMPOS_PENDENCIA,
     );
+  }
+
+  decidir(
+    token: string,
+    id: number,
+    pedido: DecidirDto,
+  ): Promise<ResultadoDecisaoA> {
+    return this.enviar<ResultadoDecisaoA>(
+      `excecoes/${id}/decisoes`,
+      token,
+      { method: 'POST', body: JSON.stringify(pedido) },
+      CAMPOS_DECISAO,
+    );
+  }
+
+  historico(token: string, id: number): Promise<HistoricoA> {
+    return this.enviar<HistoricoA>(
+      `excecoes/${id}/decisoes`,
+      token,
+      { method: 'GET' },
+      CAMPOS_HISTORICO,
+    );
+  }
+
+  private async enviar<T>(
+    caminho: string,
+    token: string,
+    init: { method: 'GET' | 'POST'; body?: string },
+    campos: Campos,
+  ): Promise<T> {
+    const url = `${this.config.get('A_API_URL', { infer: true }).replace(/\/+$/, '')}/${caminho}`;
+    let resposta: Response;
+    try {
+      resposta = await fetch(url, {
+        ...init,
+        headers: {
+          authorization: `Bearer ${token}`,
+          accept: 'application/json',
+          ...(init.body !== undefined && {
+            'content-type': 'application/json',
+          }),
+        },
+        redirect: 'error',
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+    } catch {
+      throw new BadGatewayException(MENSAGEM_INDISPONIVEL);
+    }
+    if (STATUS_REPASSADOS.includes(resposta.status)) {
+      const mensagem = mensagemDe(await resposta.json().catch(() => null));
+      throw new HttpException(
+        {
+          statusCode: resposta.status,
+          message: mensagem ?? 'requisição recusada',
+        },
+        resposta.status,
+      );
+    }
+    try {
+      if (!resposta.ok) {
+        this.logger.warn(
+          `${init.method} decisoes respondeu ${resposta.status}`,
+        );
+        await resposta.body?.cancel();
+        throw new Error();
+      }
+      const corpo = (await resposta.json()) as unknown;
+      if (!formaValida(corpo, campos)) {
+        throw new Error();
+      }
+      return corpo as T;
+    } catch {
+      throw new BadGatewayException(MENSAGEM_INDISPONIVEL);
+    }
   }
 
   private async obter<T>(

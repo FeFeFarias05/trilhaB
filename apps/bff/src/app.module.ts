@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AClientModule } from './a-client/a-client.module';
 import { AuthModule } from './auth/auth.module';
 import { validateEnv } from './config/env.validation';
+import { DecisoesController } from './decisoes/decisoes.controller';
 import { ExcecoesController } from './excecoes/excecoes.controller';
 import { HealthController } from './health/health.controller';
 import { UpstreamService } from './health/upstream.service';
@@ -15,7 +16,7 @@ import { PrismaModule } from './prisma/prisma.module';
     AuthModule,
     AClientModule,
   ],
-  controllers: [HealthController, ExcecoesController],
+  controllers: [HealthController, ExcecoesController, DecisoesController],
   providers: [UpstreamService],
 })
 export class AppModule {}

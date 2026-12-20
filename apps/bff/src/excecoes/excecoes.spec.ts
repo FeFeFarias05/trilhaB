@@ -37,6 +37,7 @@ const exc = (id: number, cdContrato: string, extra: object = {}) => ({
   valorDevido: null,
   diferenca: null,
   status: 'ABERTA',
+  obsoleta: false,
   memoriaCalculo: { regra: 'x' },
   ...extra,
 });
