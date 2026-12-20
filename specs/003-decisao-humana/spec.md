@@ -10,6 +10,8 @@ O desafio pede, no BFF, o fluxo de decisão humana e, no cockpit, feedback estru
 
 As mesmas da spec 007 da trilhaA: só o AUDITOR da regional decide; rejeitar exige motivo da lista e comentário; revisar é reabrir com justificativa; o pedido de análise do GESTOR fica para depois.
 
+- O histórico mostra o e-mail completo de quem decidiu (sem máscara). Finalidade: identificar o responsável pela decisão na trilha de auditoria; visível só para usuários autenticados da plataforma.
+
 ## O quê
 
 ### BFF
@@ -18,6 +20,7 @@ As mesmas da spec 007 da trilhaA: só o AUDITOR da regional decide; rejeitar exi
   - Repassa 400, 404 e 409 da trilhaA com a mesma mensagem. Qualquer outro erro ou falta de resposta vira 502.
   - Confere que a exceção devolvida é da regional do token; se não for, 502 e não devolve dados.
 - `GET /exceptions/:id/decisions` (AUDITOR e GESTOR). Repassa o histórico. Para AUDITOR, confere a regional como acima.
+- Nas duas rotas, o BFF troca o `decisor` (id do usuário) pelo e-mail do usuário na tabela `bff.usuarios`. Se o usuário não existir mais, `decisor` vem `null`.
 - `GET /exceptions` passa a repassar `obsoleta`.
 
 ### Cockpit
@@ -27,7 +30,7 @@ As mesmas da spec 007 da trilhaA: só o AUDITOR da regional decide; rejeitar exi
   - `APROVADA` ou `REJEITADA`: botão **Reabrir**.
 - Aprovar abre um formulário curto com comentário opcional. Rejeitar abre um formulário com select de motivo e comentário obrigatório. Reabrir abre um formulário com comentário obrigatório. Os limites de tamanho aparecem na tela.
 - O formulário avisa: "não escreva dados pessoais no comentário".
-- Cada exceção tem um botão **Histórico** que mostra as decisões (ação, motivo, comentário, data).
+- Cada exceção tem um botão **Histórico** que mostra as decisões (ação, quem decidiu, motivo, comentário, data).
 - Exceção com `obsoleta = true` mostra o selo "não detectada na última auditoria".
 - 409: mensagem "Este alerta mudou desde que você abriu. A lista foi atualizada." e a lista é recarregada.
 - GESTOR vê a lista e o histórico, sem botões de decisão.

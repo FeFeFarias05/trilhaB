@@ -14,13 +14,24 @@ import { validateEnv } from '../config/env.validation';
 import { PrismaService } from '../prisma/prisma.service';
 import { DecisoesController } from './decisoes.controller';
 
+const buscarUsuarios = jest.fn<
+  Promise<{ id: string; email: string }[]>,
+  unknown[]
+>();
 const SEGREDO = 'segredo-de-teste-com-mais-de-32-caracteres!';
 const API = 'http://a-api:3001';
 const JUSTIFICATIVA = 'justificativa com tamanho suficiente';
 
 @Global()
 @Module({
-  providers: [{ provide: PrismaService, useValue: {} }],
+  providers: [
+    {
+      provide: PrismaService,
+      useValue: {
+        usuario: { findMany: (...args: unknown[]) => buscarUsuarios(...args) },
+      },
+    },
+  ],
   exports: [PrismaService],
 })
 class PrismaFalsoModule {}
@@ -32,6 +43,10 @@ const decisaoPublica = {
   dtDecisao: '2026-12-20T10:00:00.000Z',
 };
 const decisao = { ...decisaoPublica, decisor: 'u1' };
+const decisaoComEmail = {
+  ...decisaoPublica,
+  decisor: 'auditor.sul@trilha.test',
+};
 const resultado = (cdRegional = 'Sul') => ({
   id: 7,
   cdRegional,
@@ -127,6 +142,10 @@ describe('decisões no BFF', () => {
   });
 
   beforeEach(() => {
+    buscarUsuarios.mockReset();
+    buscarUsuarios.mockResolvedValue([
+      { id: 'u1', email: 'auditor.sul@trilha.test' },
+    ]);
     chamadas.length = 0;
     resposta = () =>
       Promise.resolve(Response.json(resultado(), { status: 201 }));
@@ -156,7 +175,7 @@ describe('decisões no BFF', () => {
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({
       ...resultado(),
-      decisao: decisaoPublica,
+      decisao: decisaoComEmail,
     });
     expect(chamadas).toHaveLength(1);
     expect(chamadas[0]).toMatchObject({
@@ -291,6 +310,38 @@ describe('decisões no BFF', () => {
     ).toBe(502);
   });
 
+  it('decisor sem usuário no BFF vem nulo e a busca usa só ids únicos', async () => {
+    buscarUsuarios.mockResolvedValue([]);
+    resposta = () =>
+      Promise.resolve(
+        Response.json({ ...historico(), decisoes: [decisao, decisao] }),
+      );
+    const res = await obter('/exceptions/7/decisions', await token('GESTOR'));
+    expect(res.status).toBe(200);
+    const corpo = (await res.json()) as { decisoes: { decisor: unknown }[] };
+    expect(corpo.decisoes.map((d) => d.decisor)).toEqual([null, null]);
+    expect(buscarUsuarios).toHaveBeenCalledWith({
+      where: { id: { in: ['u1'] } },
+      select: { id: true, email: true },
+    });
+  });
+
+  it('decisão sem decisor da API vira 502', async () => {
+    resposta = () =>
+      Promise.resolve(
+        Response.json(
+          { ...resultado(), decisao: decisaoPublica },
+          { status: 201 },
+        ),
+      );
+    const res = await postar(
+      '/exceptions/7/decisions',
+      valido,
+      await token('AUDITOR', 'Sul'),
+    );
+    expect(res.status).toBe(502);
+  });
+
   it('histórico repassa 404 da API', async () => {
     resposta = () =>
       Promise.resolve(
@@ -318,7 +369,7 @@ describe('decisões no BFF', () => {
     expect(auditor.status).toBe(200);
     expect(await auditor.json()).toEqual({
       ...historico(),
-      decisoes: [decisaoPublica],
+      decisoes: [decisaoComEmail],
     });
     resposta = () => Promise.resolve(Response.json(historico('Nordeste')));
     expect(

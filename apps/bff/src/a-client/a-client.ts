@@ -36,7 +36,7 @@ const textoOuNulo = (v: unknown): v is string | null => v === null || texto(v);
 
 function decisaoDe(valor: unknown): DecisaoA | null {
   if (typeof valor !== 'object' || valor === null) return null;
-  const { acao, motivo, comentario, dtDecisao } = valor as Record<
+  const { acao, motivo, comentario, decisor, dtDecisao } = valor as Record<
     string,
     unknown
   >;
@@ -44,11 +44,12 @@ function decisaoDe(valor: unknown): DecisaoA | null {
     !texto(acao) ||
     !textoOuNulo(motivo) ||
     !textoOuNulo(comentario) ||
+    !texto(decisor) ||
     !texto(dtDecisao)
   ) {
     return null;
   }
-  return { acao, motivo, comentario, dtDecisao };
+  return { acao, motivo, comentario, decisor, dtDecisao };
 }
 
 function cabecalhoDe(

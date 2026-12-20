@@ -149,12 +149,12 @@ describe("AcoesDecisao", () => {
   it("mostra o histórico com motivo e comentário", async () => {
     responder(200, {
       decisoes: [
-        { acao: "REJEITAR", motivo: "OUTRO", comentario: "valor errado", decisor: "u", dtDecisao: "2026-12-20T13:00:00.000Z" },
+        { acao: "REJEITAR", motivo: "OUTRO", comentario: "valor errado", decisor: "auditor.sul@trilha.test", dtDecisao: "2026-12-20T13:00:00.000Z" },
       ],
     });
     render(<AcoesDecisao id={7} status="REJEITADA" podeDecidir={false} />);
     await userEvent.click(screen.getByRole("button", { name: "Histórico" }));
     const lista = await screen.findByRole("list", { name: "Histórico do alerta 7" });
-    expect(lista).toHaveTextContent("Rejeitada em 20/12/2026, 10:00:00 · Outro · “valor errado”");
+    expect(lista).toHaveTextContent("Rejeitada por auditor.sul@trilha.test em 20/12/2026, 10:00:00 · Outro · “valor errado”");
   });
 });

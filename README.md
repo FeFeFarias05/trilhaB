@@ -105,7 +105,7 @@ Só o AUDITOR decide, e só alertas da própria regional; o GESTOR lê o histór
 | Rota do BFF | Papel | O que faz |
 |-------------|-------|-----------|
 | `POST /exceptions/:id/decisions` | AUDITOR | `{ acao, statusEsperado, motivo?, comentario? }`, com `acao` `APROVAR`, `REJEITAR` ou `REABRIR` |
-| `GET /exceptions/:id/decisions` | AUDITOR, GESTOR | Histórico: ação, motivo, comentário e data de cada decisão |
+| `GET /exceptions/:id/decisions` | AUDITOR, GESTOR | Histórico: ação, e-mail de quem decidiu, motivo, comentário e data de cada decisão |
 
 | Código | Quando | O que o cockpit mostra |
 |--------|--------|------------------------|
@@ -118,7 +118,7 @@ Só o AUDITOR decide, e só alertas da própria regional; o GESTOR lê o histór
 | 413 / 415 | Corpo acima de 4 KB ou sem JSON (rota interna do cockpit) | Mensagem de erro no formulário |
 | 502 | trilhaA fora do ar, resposta fora do formato ou alerta de outra regional na resposta | Mensagem de erro no formulário |
 
-O histórico devolvido pelo BFF não traz quem decidiu (`decisor`); a trilhaA guarda essa informação para auditoria.
+A trilhaA guarda o id de quem decidiu; o BFF troca esse id pelo e-mail do usuário (`decisor`, ou `null` se o usuário não existir mais). Finalidade: identificar o responsável pela decisão; só usuários autenticados veem.
 
 ## Cockpit (web)
 

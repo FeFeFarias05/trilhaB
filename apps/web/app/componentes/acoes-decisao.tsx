@@ -242,7 +242,7 @@ export function AcoesDecisao({
           {historico.length === 0 && <li>Nenhuma decisão registrada.</li>}
           {historico.map((d, i) => (
             <li key={i}>
-              <strong>{NOMES_HISTORICO[d.acao] ?? d.acao}</strong> em{" "}
+              <strong>{NOMES_HISTORICO[d.acao] ?? d.acao}</strong> por {d.decisor ?? "usuário removido"} em{" "}
               {new Date(d.dtDecisao).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}
               {d.motivo && <> · {MOTIVOS[d.motivo] ?? d.motivo}</>}
               {d.comentario && <> · “{d.comentario}”</>}
