@@ -7,13 +7,16 @@ import {
   ParseIntPipe,
   Req,
   Res,
+  UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { AClient, MENSAGEM_INDISPONIVEL } from '../a-client/a-client';
 import { WorkspaceA } from '../a-client/tipos';
 import { Papeis, Usuario } from '../auth/decorators';
 import type { UsuarioAutenticado } from '../auth/usuario-autenticado';
 import { MINUTA_INTERROMPIDA } from './minuta';
+import { MinutaThrottlerGuard } from './minuta-throttler.guard';
 import { MinutaService } from './minuta.service';
 
 const tokenDe = (authorization: string): string => authorization.split(' ')[1];
@@ -51,6 +54,8 @@ export class WorkspaceController {
   }
 
   @Get('draft')
+  @UseGuards(MinutaThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   async draft(
     @Param('id', ParseIntPipe) id: number,
     @Usuario() usuario: UsuarioAutenticado,

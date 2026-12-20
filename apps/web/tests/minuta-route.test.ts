@@ -34,6 +34,7 @@ describe("rota da minuta", () => {
   it.each([
     [401, 401],
     [404, 404],
+    [429, 429],
     [403, 502],
     [500, 502],
   ])("BFF %i vira %i", async (doBff, esperado) => {

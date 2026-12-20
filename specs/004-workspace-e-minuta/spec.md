@@ -12,6 +12,7 @@ O PDF pede, no cockpit, a linha do tempo com a versão vigente na competência e
 - A minuta usa o Gemini real; sem chave, usa um mock.
 - Quem chama o Gemini é o BFF.
 - Modelo padrão `gemini-3.5-flash-lite` (decidido depois do teste com a chave real).
+- Limite de 5 minutas por minuto por usuário durante o desenvolvimento (429, com aviso na tela); deve ser retirado antes do push.
 
 ## O quê
 

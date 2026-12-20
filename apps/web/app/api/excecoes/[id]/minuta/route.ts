@@ -26,6 +26,7 @@ export async function GET(request: Request, { params }: Contexto): Promise<Respo
   }
   if (bff.status === 401) return resposta("sessão expirada", 401);
   if (bff.status === 404) return resposta("exceção não encontrada", 404);
+  if (bff.status === 429) return resposta("limite de minutas atingido", 429);
   if (!bff.ok || !bff.body) {
     await bff.body?.cancel();
     return resposta("serviço indisponível", 502);

@@ -71,6 +71,12 @@ describe("Minuta", () => {
     expect(screen.getByRole("button", { name: "Copiada" })).toBeInTheDocument();
   });
 
+  it("limite atingido explica o que fazer", async () => {
+    global.fetch = jest.fn().mockResolvedValue({ status: 429, ok: false, body: null });
+    render(<Minuta id={7} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Limite de 5 minutas por minuto");
+  });
+
   it("cópia recusada avisa no botão", async () => {
     global.fetch = jest.fn().mockResolvedValue({ status: 200, ok: true, body: corpoEmPedacos(["texto"]) });
     Object.assign(navigator, { clipboard: { writeText: jest.fn().mockRejectedValue(new Error("negado")) } });

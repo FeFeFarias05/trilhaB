@@ -211,6 +211,23 @@ describe('workspace e minuta no BFF', () => {
     expect(await res.text()).not.toContain('RASCUNHO');
   });
 
+  it('a sexta minuta do mesmo usuário em um minuto recebe 429, outro usuário não', async () => {
+    const t = await jwt.signAsync({ sub: 'limite', papel: 'GESTOR' });
+    const status: number[] = [];
+    for (let i = 0; i < 6; i += 1) {
+      const res = await obter('/exceptions/7/draft', t);
+      status.push(res.status);
+      await res.body?.cancel();
+    }
+    expect(status).toEqual([200, 200, 200, 200, 200, 429]);
+    const outro = await obter(
+      '/exceptions/7/draft',
+      await jwt.signAsync({ sub: 'outro', papel: 'GESTOR' }),
+    );
+    expect(outro.status).toBe(200);
+    await outro.body?.cancel();
+  });
+
   it('minuta pelo mock chega em texto, em vários pedaços, com o aviso', async () => {
     const res = await obter('/exceptions/7/draft', await token('GESTOR'));
     expect(res.status).toBe(200);

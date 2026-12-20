@@ -138,6 +138,7 @@ A trilhaA guarda o id de quem decidiu; o BFF troca esse id pelo e-mail do usuár
 | Gemini falha no meio | O texto termina com "[minuta interrompida]" |
 | Usuário fecha a página | A chamada ao Gemini é cancelada |
 | Alerta de outra regional | 404 da trilhaA ou 502 do BFF, sem minuta |
+| Mais de 5 minutas por minuto do mesmo usuário | 429, e a tela pede para aguardar um minuto |
 
 ## Cockpit (web)
 

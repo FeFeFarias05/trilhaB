@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import estilos from "../cockpit.module.css";
 
-type Estado = "carregando" | "pronta" | "erro";
+type Estado = "carregando" | "pronta" | "erro" | "limite";
 
 export function Minuta({ id }: { id: number }) {
   const router = useRouter();
@@ -18,6 +18,10 @@ export function Minuta({ id }: { id: number }) {
       const resposta = await fetch(`/api/excecoes/${id}/minuta`, { signal: controle.signal });
       if (resposta.status === 401) {
         router.push("/login?expirou=1");
+        return;
+      }
+      if (resposta.status === 429) {
+        setEstado("limite");
         return;
       }
       if (!resposta.ok || !resposta.body) throw new Error();
@@ -51,6 +55,11 @@ export function Minuta({ id }: { id: number }) {
       <div aria-live="polite" aria-busy={estado === "carregando"}>
         {estado === "carregando" && texto === "" && <p>Gerando minuta…</p>}
         {texto && <pre className={estilos.minuta}>{texto}</pre>}
+        {estado === "limite" && (
+          <p role="alert" className={estilos.erro}>
+            Limite de 5 minutas por minuto atingido. Aguarde um minuto e recarregue a página.
+          </p>
+        )}
         {estado === "erro" && (
           <p role="alert" className={estilos.erro}>
             Não foi possível gerar a minuta agora.
