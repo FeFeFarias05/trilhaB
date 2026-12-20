@@ -1,6 +1,6 @@
 # 001 — Autenticação, RBAC por regional e lista de exceções (trilhaB)
 
-Status: rascunho, aguardando aprovação.
+Status: aprovada.
 
 ## Por quê
 

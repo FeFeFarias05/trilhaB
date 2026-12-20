@@ -1,6 +1,6 @@
 # Plano 001 — Autenticação e lista de exceções (trilhaB)
 
-Status: rascunho, aguardando aprovação.
+Status: aprovada.
 
 ## BFF (`apps/bff`)
 
