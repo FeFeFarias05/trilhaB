@@ -1,5 +1,6 @@
 import { ContextoA } from '../a-client/tipos';
 import { mascarar } from '../ia/mascarar';
+import { reais } from '../workspace/minuta';
 
 export const AVISO_ASSISTENTE =
   'Resposta gerada por IA a partir dos dados do contrato. Confira nas fontes citadas.\n\n';
@@ -17,7 +18,7 @@ export const SISTEMA_ASSISTENTE =
   'Não dê parecer jurídico nem recomende decisões. Se o campo truncado não estiver vazio, avise que os dados podem estar incompletos. ' +
   'Responda em no máximo 150 palavras, em texto simples, com datas no formato DD/MM/AAAA e valores em reais.';
 
-const DELIMITADORES = /<<<\s*(DADOS|PERGUNTA)|(DADOS|PERGUNTA)\s*>>>/gi;
+const DELIMITADORES = /<{3,}|>{3,}/g;
 
 const limpar = (texto: string): string =>
   mascarar(texto.replace(DELIMITADORES, ''));
@@ -38,13 +39,6 @@ export function promptDaPergunta(
 
 const data = (iso: string | null | undefined): string =>
   iso ? iso.split('-').reverse().join('/') : '—';
-
-const reais = (valor: string | null | undefined): string => {
-  if (!valor) return '—';
-  const [inteiro, fracao = ''] = valor.replace('-', '').split('.');
-  const sinal = valor.startsWith('-') ? '-' : '';
-  return `${sinal}R$ ${inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, '.')},${fracao.padEnd(2, '0').slice(0, 2)}`;
-};
 
 export function respostaMock(contexto: ContextoA): string {
   const { contrato, eventos } = contexto;

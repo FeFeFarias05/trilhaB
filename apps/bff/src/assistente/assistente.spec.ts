@@ -264,6 +264,42 @@ describe('assistente /contracts/:id/ask', () => {
     expect(linhas[0]).not.toContain('secreta');
   }, 10000);
 
+  it('parar antes do primeiro pedaço registra cancelada', async () => {
+    jest
+      .spyOn(AssistenteService.prototype, 'responder')
+      .mockImplementationOnce(async function* (
+        _c: unknown,
+        _p: string,
+        sinal: AbortSignal,
+      ) {
+        await new Promise((resolver) =>
+          sinal.addEventListener('abort', resolver),
+        );
+        yield* [];
+        throw new IaIndisponivel();
+      });
+    const log = jest.spyOn(Logger.prototype, 'log');
+    log.mockClear();
+    const controle = new AbortController();
+    const pedido = fetchReal(`${base}/contracts/C-002/ask`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${await token('GESTOR')}`,
+      },
+      body: JSON.stringify({ question: 'Qual o saldo?' }),
+      signal: controle.signal,
+    }).catch(() => null);
+    await new Promise((resolver) => setTimeout(resolver, 100));
+    controle.abort();
+    await pedido;
+    await new Promise((resolver) => setTimeout(resolver, 100));
+    const linha = log.mock.calls
+      .map((c) => String(c[0]))
+      .find((l) => l.includes('pergunta_ao_assistente'));
+    expect(JSON.parse(linha ?? '{}')).toMatchObject({ resultado: 'cancelada' });
+  });
+
   it('a sexta pergunta do mesmo usuário em um minuto recebe 429', async () => {
     const t = await jwt.signAsync({ sub: 'limite', papel: 'GESTOR' });
     const status: number[] = [];

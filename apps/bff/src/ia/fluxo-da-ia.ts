@@ -54,7 +54,7 @@ export async function* fluxoDaIa(p: PedidoIa): AsyncGenerator<string> {
   try {
     primeiro = await gemini.next();
   } catch (erro) {
-    registrar(p.logger, erro);
+    if (!p.sinal.aborted) registrar(p.logger, erro);
     throw new IaIndisponivel();
   }
   if (primeiro.done) {

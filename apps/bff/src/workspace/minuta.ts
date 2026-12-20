@@ -29,7 +29,7 @@ export const SISTEMA =
   'Estrutura: assunto, descrição da divergência com os valores, fundamento contratual citando a cláusula literal entre aspas quando houver, ' +
   'pedido de regularização em até 10 dias úteis e assinatura "Equipe de Auditoria Contratual". Responda só com a minuta, em texto simples.';
 
-const reais = (valor: string | null): string => {
+export const reais = (valor: string | null): string => {
   if (valor === null) return '—';
   const [inteiro, fracao = ''] = valor.replace('-', '').split('.');
   const sinal = valor.startsWith('-') ? '-' : '';

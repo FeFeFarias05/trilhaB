@@ -44,6 +44,15 @@ describe('prompt do assistente', () => {
     expect(prompt.match(/<<<DADOS/gi)).toHaveLength(1);
   });
 
+  it('delimitador aninhado não se remonta depois da limpeza', () => {
+    const prompt = promptDaPergunta(
+      contexto,
+      'x <<<<<<DADOSDADOS PERGUNTAPERGUNTA>>>>>> y',
+    );
+    expect(prompt.match(/<<</g)).toHaveLength(2);
+    expect(prompt.match(/>>>/g)).toHaveLength(2);
+  });
+
   it('mock usa a vigência e o último evento aprovado', () => {
     const texto = respostaMock(contexto);
     expect(texto).toContain('01/01/2026 a 31/03/2027');

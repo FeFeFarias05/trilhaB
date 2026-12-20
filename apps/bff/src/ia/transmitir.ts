@@ -21,6 +21,10 @@ export async function transmitir(
       res.write(texto);
     }
   } catch {
+    if (controle.signal.aborted) {
+      res.end();
+      return 'cancelada';
+    }
     resultado = 'erro';
     if (!res.headersSent) {
       res.status(502).json({ statusCode: 502, message: indisponivel });
