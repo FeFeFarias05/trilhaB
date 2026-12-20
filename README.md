@@ -172,6 +172,17 @@ A aba **Sugestões da IA** do cockpit mostra, para cada sugestão, o tipo com as
 
 Como nas outras listas, um item de outra regional vindo da trilhaA vira 502 para o AUDITOR. O BFF troca o id de quem decidiu pelo e-mail.
 
+## Assistente de perguntas sobre o contrato
+
+`POST /contracts/:id/ask` (AUDITOR da regional e GESTOR), com `:id` igual ao código do contrato e corpo `{ "question": "..." }` de 3 a 500 caracteres.
+
+- O BFF busca o contexto em `GET /contratos/:cdContrato/contexto` da trilhaA: vigência, saldo, eventos aprovados, preços, cláusulas e exceções abertas. Ele confere a regional (502 se vier de outra) e manda ao Gemini a pergunta e os dados mascarados, entre delimitadores.
+- A resposta chega por streaming (`text/plain`), começa com o aviso de que foi gerada por IA e cita a origem de cada afirmação. Sem a informação nos dados, a IA responde "Não encontrei essa informação nos dados do contrato.".
+- `GEMINI_MODE=mock` responde com uma demonstração montada com os dados, em 5 a 6 s. Em modo real, falha antes do primeiro pedaço vira 502 "assistente indisponível".
+- Limite de 5 perguntas por minuto por usuário (429).
+- O log registra usuário, papel, contrato, resultado (`ok`, `erro`, `cancelada`) e duração. O texto da pergunta e da resposta não é guardado.
+- No cockpit, o bloco "Perguntar sobre o contrato" fica na página do alerta, com contador, botão Parar e resposta anunciada ao leitor de tela.
+
 ## Cockpit (web)
 
 Com a stack no ar, abra http://localhost:3000. Quem não tem sessão é levado a `/login`; quem já tem sessão e abre `/login` volta para `/`. Entre com um dos quatro usuários da tabela acima, usando `SEED_PASSWORD` como senha.
