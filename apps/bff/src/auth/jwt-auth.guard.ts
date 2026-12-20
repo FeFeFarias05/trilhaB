@@ -12,6 +12,8 @@ import {
   UsuarioAutenticado,
 } from './usuario-autenticado';
 
+const TOLERANCIA_RELOGIO_SEGUNDOS = 60;
+
 const naoAutorizado = (): UnauthorizedException =>
   new UnauthorizedException('token inválido');
 
@@ -22,7 +24,12 @@ export function extrairUsuario(
   payload: Record<string, unknown>,
 ): UsuarioAutenticado {
   const sub = texto(payload.sub);
-  if (!sub || typeof payload.exp !== 'number') {
+  if (
+    !sub ||
+    typeof payload.exp !== 'number' ||
+    typeof payload.iat !== 'number' ||
+    payload.iat > Math.floor(Date.now() / 1000) + TOLERANCIA_RELOGIO_SEGUNDOS
+  ) {
     throw naoAutorizado();
   }
   if (payload.papel === 'GESTOR') {
@@ -59,7 +66,7 @@ export class JwtAuthGuard implements CanActivate {
       throw naoAutorizado();
     }
     const payload = await this.jwt
-      .verifyAsync<Record<string, unknown>>(token, { algorithms: ['HS256'] })
+      .verifyAsync<Record<string, unknown>>(token)
       .catch(() => {
         throw naoAutorizado();
       });

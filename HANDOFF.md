@@ -20,7 +20,7 @@ Data: 2026-12-20. Prazo do teste: 2026-12-21. Escrito para outra sessão do Clau
 ## Estado
 
 - trilhaA `develop` no GitHub: specs 001 a 005 (motor de regras E1 a E8, pendências, Strategy, JWT, cdRegional por item, papel de banco somente leitura na origem).
-- trilhaA branch `feature/006-jwt-endurecido-e-privacidade`: spec 006 (iss `trilha-bff`, aud `trilha-a-api`, `iat` obrigatório, idade máxima 2h; regra de privacidade da memória de cálculo com teste). Ver o fim deste arquivo para o resultado.
+- trilhaA branch `feature/006-jwt-endurecido-e-privacidade`: spec 006 (iss `trilha-bff`, aud `trilha-a-api`, `iat` obrigatório, idade máxima 2h; regra de privacidade da memória de cálculo com teste). Já está no `develop` da A (315f07e); o par na B é a spec 002 (`feature/002-bff-emite-iss-aud-iat`), completo.
 - trilhaB `develop`: spec 001 completa (login JWT no BFF, listagem de exceções e pendências por regional, cockpit com login e lista). 119 testes no BFF, 86 na web.
 
 ## Decisões de arquitetura (todas da Fernanda)
@@ -42,7 +42,7 @@ JWT HS256 emitido pelo BFF (Supabase rejeitado); usuários de seed no schema `bf
 3. Streaming de 5 a 6 s da minuta, assistente Q&A `/contracts/:id/ask`.
 4. Pipeline de extração Gemini (mock/real) com aprovação humana e resiliência (trilhaA).
 5. Documentos: ARCHITECTURE.md (A, máx. 3 páginas), DECISIONS.md (B, máx. 2 páginas; hoje há rascunho), PROMPTS.md reais nas duas.
-6. BFF emitir `iss`, `aud` e `iat` (par da spec 006 da A): tarefa pequena na B.
+6. ~~BFF emitir `iss`, `aud` e `iat` (par da spec 006 da A)~~ feito: spec 002 da B, par completo com a spec 006 da A.
 
 ## Arquivo pessoal da Fernanda
 

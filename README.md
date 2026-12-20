@@ -68,7 +68,7 @@ curl -X POST http://localhost:3002/auth/login \
   -d '{"email":"auditor.sul@trilha.test","senha":"<SEED_PASSWORD>"}'
 ```
 
-A resposta é `{ "accessToken": "..." }`. Envie o token em `Authorization: Bearer <token>`. O token expira em 2 horas e é aceito pela API da trilhaA, que também o valida. O login aceita 10 tentativas por minuto por IP e e-mail; acima disso responde 429 (veja o limite na prática pelo cockpit em Riscos conhecidos). Só `GET /health` é público.
+A resposta é `{ "accessToken": "..." }`. Envie o token em `Authorization: Bearer <token>`. O token é um JWT HS256 com `iss` `trilha-bff`, `aud` `["trilha-bff","trilha-a-api"]`, `iat` e `exp`. O bff exige `iss`, `aud` com `trilha-bff` e `iat` (no máximo 60 s no futuro) e recusa token com mais de 2 horas desde o `iat`, mesmo com `exp` no futuro. A API da trilhaA valida o mesmo token com `aud` `trilha-a-api`. O login aceita 10 tentativas por minuto por IP e e-mail; acima disso responde 429 (veja o limite na prática pelo cockpit em Riscos conhecidos). Só `GET /health` é público.
 
 O bff confia no cabeçalho `X-Forwarded-For` enviado pelo servidor Next para limitar o login por IP e e-mail, por isso a porta 3002 é publicada só em `127.0.0.1`.
 
@@ -158,7 +158,7 @@ git config core.hooksPath .githooks
 - A sessão de 2 horas não renova: ao vencer, o usuário é levado ao login.
 - O bff conecta no Postgres como superusuário, e o schema `bff` separa mas não isola os dados de `origem` e `auditoria`. Futuro: papel dedicado `bff_app` com `REVOKE` nos demais schemas.
 - `npm audit` aponta 4 vulnerabilidades altas pela CLI do prisma (`deepmerge-ts`, `effect`), só em tempo de migração/configuração. A correção é o prisma 7. Resultado de `npm audit --omit=dev` em 2026-12-20: `apps/web` 0 vulnerabilidades; `apps/bff` as mesmas 4 altas (a CLI do prisma está nas dependências de produção, então `--omit=dev` não as retira).
-- O segredo do JWT é compartilhado com a API e os tokens não têm `iss`/`aud` (planejado).
+- O segredo do JWT é compartilhado com a API (HS256 simétrico); `iss`, `aud` e `iat` já são emitidos e verificados.
 - Tokens de 2 horas não têm revogação.
 - `/exceptions` e `/pendencias` não têm limite de requisições por usuário.
 - A resposta da trilhaA não tem limite de bytes no bff (a trilhaA limita a 500 itens).
