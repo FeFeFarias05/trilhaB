@@ -20,7 +20,7 @@
 
 ## Pendência de entrada
 
-A URL do repositório da trilhaA no GitHub (`OWNER/trilhaA`) só existe depois que o repo for criado. Até lá o compose usa o contexto local `../trilhaA` via `A_BUILD_CONTEXT`. O valor padrão do GitHub é preenchido ao criar o repo.
+O compose constrói a trilhaA a partir do contexto local `../trilhaA` (`A_BUILD_CONTEXT`); o repositório no GitHub é privado e fica em https://github.com/FeFeFarias05/trilhaA.
 
 ## Estrutura de arquivos
 

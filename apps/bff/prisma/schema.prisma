@@ -1,0 +1,27 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["bff"]
+}
+
+enum Papel {
+  AUDITOR
+  GESTOR
+
+  @@schema("bff")
+}
+
+model Usuario {
+  id        String  @id @default(uuid())
+  email     String  @unique
+  senhaHash String
+  papel     Papel
+  regional  String?
+
+  @@map("usuarios")
+  @@schema("bff")
+}

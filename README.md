@@ -14,6 +14,26 @@ cp .env.example .env
 
 `GEMINI_API_KEY` só é necessária quando `GEMINI_MODE=real`.
 
+Antes de subir, troque no `.env` os valores de exemplo:
+
+| Variável | Descrição |
+| --- | --- |
+| `JWT_SECRET` | Segredo de assinatura do JWT (HS256), mínimo de 32 caracteres. O mesmo valor vale para o bff e para a API da trilhaA. Gere um com `openssl rand -hex 32`. |
+| `APP_DB_PASSWORD` | Senha do papel `trilha_app`, usado pela API da trilhaA em execução (somente leitura em `origem`). Mínimo de 16 caracteres; o valor do `.env.example` é inválido de propósito. Use hexadecimal (`openssl rand -hex 16`). A API usa `POSTGRES_USER`/`POSTGRES_PASSWORD` só para migrar e semear. |
+| `JWT_EXPIRES_IN` | Validade do token, no máximo `2h` (formas `s`, `m` ou `h`). |
+| `SEED_ENABLED` | Cria os usuários de teste ao subir. Só para dev/demo. No compose o padrão é `true`; no código o padrão é `false`. |
+| `SEED_PASSWORD` | Senha dos usuários de teste, com no mínimo 12 caracteres e no máximo 72 bytes. Exigida só com `SEED_ENABLED=true`. |
+
+O `.env.example` traz valores de exemplo inválidos de propósito (`JWT_SECRET`, `SEED_PASSWORD`, `APP_DB_PASSWORD`): se você subir sem trocá-los, o compose inicia, mas a a-api e o bff falham na validação e o erro aparece nos logs (`docker compose logs a-api bff`). Para preencher sem exibir os valores:
+
+```bash
+sed -i.bak "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/" .env
+sed -i.bak "s/^SEED_PASSWORD=.*/SEED_PASSWORD=$(openssl rand -hex 8)/" .env
+sed -i.bak "s/^APP_DB_PASSWORD=.*/APP_DB_PASSWORD=$(openssl rand -hex 16)/" .env && rm .env.bak
+```
+
+O bff não sobe sem `JWT_SECRET` válido (32+ caracteres). `SEED_PASSWORD` tem 16 caracteres e `APP_DB_PASSWORD` 32 hexadecimais.
+
 ```bash
 docker compose up --build
 ```
@@ -29,15 +49,88 @@ A API da trilhaA (a-api) é interna: só o bff a alcança pela rede do compose. 
 docker compose exec a-api wget -qO- http://localhost:3001/health
 ```
 
+## Login
+
+O bff usa o mesmo Postgres da API, no schema `bff`. Ao subir, aplica as migrações e cria os usuários de teste que ainda não existem (o seed é idempotente e nunca sobrescreve usuário ou senha existente). A senha de todos é o valor de `SEED_PASSWORD`.
+
+A imagem semeia contas conhecidas e serve só para dev/demo: nunca habilite o seed em produção (`SEED_ENABLED=false`). Para trocar a senha dos usuários de teste, rode `docker compose down -v` e suba de novo.
+
+| E-mail | Papel | Regional |
+| --- | --- | --- |
+| auditor.sul@trilha.test | AUDITOR | Sul |
+| auditor.sudeste@trilha.test | AUDITOR | Sudeste |
+| auditor.nordeste@trilha.test | AUDITOR | Nordeste |
+| gestor@trilha.test | GESTOR | sem regional |
+
+```bash
+curl -X POST http://localhost:3002/auth/login \
+  -H 'content-type: application/json' \
+  -d '{"email":"auditor.sul@trilha.test","senha":"<SEED_PASSWORD>"}'
+```
+
+A resposta é `{ "accessToken": "..." }`. Envie o token em `Authorization: Bearer <token>`. O token expira em 2 horas e é aceito pela API da trilhaA, que também o valida. O login aceita 10 tentativas por minuto por IP e e-mail; acima disso responde 429 (veja o limite na prática pelo cockpit em Riscos conhecidos). Só `GET /health` é público.
+
+O bff confia no cabeçalho `X-Forwarded-For` enviado pelo servidor Next para limitar o login por IP e e-mail, por isso a porta 3002 é publicada só em `127.0.0.1`.
+
+## Exceções e pendências
+
+Duas rotas, ambas exigem `Authorization: Bearer <token>` de qualquer papel (sem token ou com token inválido: 401). O bff repassa o token do usuário para a API da trilhaA, que também o valida e aplica a regional por conta própria.
+
+| Rota | Filtros opcionais |
+| --- | --- |
+| `GET /exceptions` | `cdContrato`, `cdRegional` |
+| `GET /pendencias` | `cdContrato`, `cdRegional` |
+
+Os filtros aceitam só `^[A-Za-z0-9_-]{1,30}$`; formato inválido responde 400.
+
+- **Auditor:** enxerga só a regional do próprio token. Enviar `cdRegional` responde 400 (nunca é aceito) e a API não é chamada. O bff pede à API só com `cdContrato`. Como defesa em profundidade ativa, se qualquer item da resposta tiver `cdRegional` ausente ou diferente da regional do token, o bff responde 502 e não devolve dados.
+- **Gestor:** enxerga todas as regionais e pode filtrar por `cdRegional` e `cdContrato`.
+- **Resposta:** os itens da API, como recebidos e na mesma ordem.
+- **502:** falha de rede, timeout (5 s), resposta não 2xx da API (incluindo 401, 403 e 400), ou corpo inesperado respondem 502 com a mensagem fixa `serviço de auditoria indisponível`, sem detalhe, URL ou token da API.
+
+```bash
+TOKEN=<accessToken do login>
+curl -H "Authorization: Bearer $TOKEN" http://localhost:3002/exceptions
+curl -H "Authorization: Bearer $TOKEN" 'http://localhost:3002/exceptions?cdContrato=C-002'
+curl -H "Authorization: Bearer $TOKEN" http://localhost:3002/pendencias
+curl -H "Authorization: Bearer $TOKEN" 'http://localhost:3002/pendencias?cdRegional=Sudeste'
+```
+
+O último exemplo só vale para o gestor; com token de auditor responde 400.
+
+## Cockpit (web)
+
+Com a stack no ar, abra http://localhost:3000. Quem não tem sessão é levado a `/login`; quem já tem sessão e abre `/login` volta para `/`. Entre com um dos quatro usuários da tabela acima, usando `SEED_PASSWORD` como senha.
+
+- A tela inicial lista as exceções na ordem recebida do bff, com a memória de cálculo em cada linha (expandir com Enter ou espaço). A aba Pendências lista os movimentos sem preço vigente. O botão Sair apaga a sessão.
+- O auditor vê só a própria regional e o gestor vê todas; quem decide isso é o bff (e a trilhaA), nunca o navegador.
+- O navegador só fala com o Next. O Next chama o bff pela rede do compose (`BFF_URL=http://bff:3002`); a porta 3002 existe só para depuração e fica em `127.0.0.1`.
+- O token fica no cookie `trilha_token` (`httpOnly`, `SameSite=Lax`, `Path=/`, `Max-Age=7200`) e nunca é devolvido no corpo de nenhuma resposta. Token vencido (401 do bff) leva a `/login?expirou=1`, que apaga o cookie.
+- O cabeçalho mostra papel e regional lendo o payload do JWT do cookie **sem verificar a assinatura**, só para exibição. A autoridade é sempre o bff: um token adulterado só muda o texto do cabeçalho e é recusado em toda chamada de dados.
+
+| Variável | Descrição |
+| --- | --- |
+| `BFF_URL` | URL interna do bff, só no servidor Next. Obrigatória: sem ela o servidor não sobe e o login responde erro. O compose já define `http://bff:3002`. |
+| `COOKIE_SECURE` | Em produção o cookie é `Secure`, a menos que seja `false`. O compose usa `false` por padrão porque a demonstração roda em `http://localhost`; atrás de HTTPS, defina `true`. |
+| `TRUST_PROXY_HEADERS` | Padrão `false`. Com `true`, o login envia ao bff o último IP de `X-Forwarded-For` (ou `X-Real-IP`) como `X-Forwarded-For`. Só ative atrás de um proxy confiável que sobrescreva o cabeçalho. |
+
+Testes do web:
+
+```bash
+cd apps/web
+npm install
+npm test
+```
+
 ## trilhaA
 
-Por padrão `A_BUILD_CONTEXT=../trilhaA` aponta para um clone local. Com o repositório publicado, use o GitHub:
+O repositório da trilhaA é privado de propósito. Por padrão `A_BUILD_CONTEXT=../trilhaA` aponta para uma pasta irmã deste repositório, então clone-a antes de subir o compose:
 
-```
-A_BUILD_CONTEXT=https://github.com/OWNER/trilhaA.git#develop
+```bash
+git clone --branch develop https://github.com/FeFeFarias05/trilhaA.git ../trilhaA
 ```
 
-Substitua `OWNER` pelo dono do repositório.
+Quem avalia precisa de acesso a esse repositório privado ou de um checkout da trilhaA nessa pasta irmã.
 
 ## Desenvolvimento
 
@@ -46,8 +139,27 @@ cd apps/bff
 npm test
 ```
 
+Os testes de integração (`npm run test:int`) usam um Postgres real: aplique as migrações com `npx prisma migrate deploy` e informe `DATABASE_URL` com `?schema=bff`.
+
 Ative os hooks de commit uma vez por clone:
 
 ```bash
 git config core.hooksPath .githooks
 ```
+
+## Riscos conhecidos
+
+- O limite de login do bff é de 10 por minuto por IP e e-mail. Os route handlers do Next 16 não expõem o IP do socket, então por padrão o login não envia `X-Forwarded-For` e o bff enxerga o IP do contêiner web: todos os usuários compartilham o mesmo IP e o limite passa a valer só por e-mail: dá para bloquear um e-mail conhecido por 1 minuto e não há limite para varredura de muitos e-mails. Com `TRUST_PROXY_HEADERS=true` o web usa o IP que o proxy confiável acrescentou ao `X-Forwarded-For` (o último item); o cabeçalho do cliente nunca é repassado às cegas, e valor que não seja IP é descartado. Sem proxy confiável na frente, esse cabeçalho é forjável: não ative.
+- Qualquer implantação fora de `localhost` precisa de HTTPS e `COOKIE_SECURE=true`. O compose publica o web só em `127.0.0.1:3000`; para expor, ponha um proxy TLS na frente. Atrás de proxy TLS que reescreve o `Host`, a checagem de origem do login e do logout compara `Origin` com o `Host` recebido e responde 403 se divergirem (falha segura): o proxy deve repassar o `Host` original.
+- O `Max-Age` do cookie é fixo em 7200 e não acompanha `JWT_EXPIRES_IN`; token vencido dentro do cookie recebe 401 do bff e leva a `/login?expirou=1`.
+- O login e o logout recusam requisições de outra origem (403) e o Next envia `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` e uma CSP só com `frame-ancestors`, `base-uri`, `form-action` e `object-src`. Uma CSP completa com `script-src` e nonces está planejada, não feita.
+- Com `COOKIE_SECURE=false` o cookie de sessão trafega sem `Secure`. Use só em demonstração local.
+- O cockpit não verifica a assinatura do JWT que mostra no cabeçalho (só exibição).
+- A sessão de 2 horas não renova: ao vencer, o usuário é levado ao login.
+- O bff conecta no Postgres como superusuário, e o schema `bff` separa mas não isola os dados de `origem` e `auditoria`. Futuro: papel dedicado `bff_app` com `REVOKE` nos demais schemas.
+- `npm audit` aponta 4 vulnerabilidades altas pela CLI do prisma (`deepmerge-ts`, `effect`), só em tempo de migração/configuração. A correção é o prisma 7. Resultado de `npm audit --omit=dev` em 2026-12-20: `apps/web` 0 vulnerabilidades; `apps/bff` as mesmas 4 altas (a CLI do prisma está nas dependências de produção, então `--omit=dev` não as retira).
+- O segredo do JWT é compartilhado com a API e os tokens não têm `iss`/`aud` (planejado).
+- Tokens de 2 horas não têm revogação.
+- `/exceptions` e `/pendencias` não têm limite de requisições por usuário.
+- A resposta da trilhaA não tem limite de bytes no bff (a trilhaA limita a 500 itens).
+- A memória de cálculo nunca deve conter dado pessoal (CPF/CNPJ de pessoa física, nome de fornecedor); se passar a conter, a trilhaA precisará minimizá-lo.

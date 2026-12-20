@@ -4,6 +4,8 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY tsconfig.json next.config.ts ./
 COPY app ./app
+COPY lib ./lib
+COPY proxy.ts instrumentation.ts ./
 RUN npm run build
 
 FROM node:22-alpine

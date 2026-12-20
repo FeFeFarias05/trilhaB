@@ -2,7 +2,7 @@
 
 Cockpit de auditoria contratual. Next.js App Router + NestJS (BFF) + TypeScript.
 O BFF consome a API do repositório `trilhaA` por HTTP via `A_API_URL`.
-O `docker-compose.yml` deste repo constrói a trilhaA a partir do GitHub, para um único `docker compose up` subir tudo.
+O `docker-compose.yml` deste repo constrói a trilhaA a partir da pasta irmã `../trilhaA` (clone privado de https://github.com/FeFeFarias05/trilhaA, branch develop) via `A_BUILD_CONTEXT`, para um único `docker compose up` subir tudo.
 
 ## Quem decide
 
