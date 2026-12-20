@@ -1,10 +1,12 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { buscarBff } from "../lib/bff";
+import { indicadores } from "../lib/indicadores";
 import { COOKIE_TOKEN, lerSessao } from "../lib/sessao";
 import type { Excecao, FalhaExtracao, Pendencia, Sugestao } from "../lib/tipos";
 import { Abas } from "./componentes/abas";
 import { Cabecalho } from "./componentes/cabecalho";
+import { FaixaIndicadores } from "./componentes/faixa-indicadores";
 import { ListaExcecoes } from "./componentes/lista-excecoes";
 import { ListaPendencias } from "./componentes/lista-pendencias";
 import { Sugestoes } from "./componentes/sugestoes";
@@ -22,33 +24,37 @@ export default async function Home({
 
   const ativa = aba === "pendencias" || aba === "sugestoes" ? aba : "excecoes";
   const decididas = situacao === "DECIDIDA" ? "DECIDIDA" : "PENDENTE";
-  const paraSugestoes =
-    ativa === "sugestoes"
-      ? await Promise.all([
-          buscarBff<Sugestao>(`/suggestions?situacao=${decididas}`),
-          buscarBff<FalhaExtracao>("/extraction/failures"),
-        ])
-      : null;
+  const [excecoes, pendentes, sugestoesDaAba, falhas, pendencias] =
+    await Promise.all([
+      buscarBff<Excecao>("/exceptions"),
+      buscarBff<Sugestao>("/suggestions?situacao=PENDENTE"),
+      ativa === "sugestoes" && decididas === "DECIDIDA"
+        ? buscarBff<Sugestao>("/suggestions?situacao=DECIDIDA")
+        : null,
+      ativa === "sugestoes"
+        ? buscarBff<FalhaExtracao>("/extraction/failures")
+        : null,
+      ativa === "pendencias" ? buscarBff<Pendencia>("/pendencias") : null,
+    ]);
 
   return (
     <main className={estilos.pagina}>
       <Cabecalho sessao={sessao} />
+      <FaixaIndicadores valores={indicadores(excecoes, pendentes)} />
       <Abas ativa={ativa} />
-      {ativa === "pendencias" ? (
-        <ListaPendencias
-          resultado={await buscarBff<Pendencia>("/pendencias")}
-        />
-      ) : paraSugestoes ? (
+      {pendencias ? (
+        <ListaPendencias resultado={pendencias} />
+      ) : falhas ? (
         <Sugestoes
           key={decididas}
           situacao={decididas}
-          sugestoes={paraSugestoes[0]}
-          falhas={paraSugestoes[1]}
+          sugestoes={sugestoesDaAba ?? pendentes}
+          falhas={falhas}
           podeDecidir={sessao.papel === "AUDITOR"}
         />
       ) : (
         <ListaExcecoes
-          resultado={await buscarBff<Excecao>("/exceptions")}
+          resultado={excecoes}
           podeDecidir={sessao.papel === "AUDITOR"}
         />
       )}
