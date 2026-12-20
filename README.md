@@ -134,7 +134,7 @@ A trilhaA guarda o id de quem decidiu; o BFF troca esse id pelo e-mail do usuár
 
 | Situação | Resultado |
 |----------|-----------|
-| Gemini falha antes do primeiro pedaço | Cai no mock; o log guarda só o status HTTP |
+| Gemini falha ou vem vazio antes do primeiro pedaço (modo `real`) | 502, a tela mostra "Não foi possível gerar a minuta agora"; o log guarda só o status HTTP. O mock nunca entra no lugar da IA |
 | Gemini falha no meio | O texto termina com "[minuta interrompida]" |
 | Usuário fecha a página | A chamada ao Gemini é cancelada |
 | Alerta de outra regional | 404 da trilhaA ou 502 do BFF, sem minuta |

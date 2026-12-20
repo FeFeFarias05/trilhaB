@@ -62,7 +62,7 @@ export function Minuta({ id }: { id: number }) {
         )}
         {estado === "erro" && (
           <p role="alert" className={estilos.erro}>
-            Não foi possível gerar a minuta agora.
+            Não foi possível gerar a minuta agora. Recarregue a página para tentar de novo.
           </p>
         )}
       </div>

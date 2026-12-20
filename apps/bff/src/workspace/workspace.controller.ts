@@ -66,17 +66,24 @@ export class WorkspaceController {
     const workspace = await this.buscar(id, usuario, authorization);
     const controle = new AbortController();
     res.on('close', () => controle.abort());
-    res.status(200);
-    res.setHeader('content-type', 'text/plain; charset=utf-8');
-    res.setHeader('cache-control', 'no-store');
-    res.setHeader('x-accel-buffering', 'no');
-    res.flushHeaders();
     try {
       for await (const texto of this.minuta.gerar(workspace, controle.signal)) {
         if (controle.signal.aborted || req.destroyed) break;
+        if (!res.headersSent) {
+          res.status(200);
+          res.setHeader('content-type', 'text/plain; charset=utf-8');
+          res.setHeader('cache-control', 'no-store');
+          res.setHeader('x-accel-buffering', 'no');
+        }
         res.write(texto);
       }
     } catch {
+      if (!res.headersSent) {
+        res
+          .status(502)
+          .json({ statusCode: 502, message: 'minuta indisponível' });
+        return;
+      }
       if (!controle.signal.aborted) res.write(MINUTA_INTERROMPIDA);
     }
     res.end();

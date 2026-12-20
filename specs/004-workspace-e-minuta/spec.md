@@ -13,6 +13,7 @@ O PDF pede, no cockpit, a linha do tempo com a versão vigente na competência e
 - Quem chama o Gemini é o BFF.
 - Modelo padrão `gemini-3.5-flash-lite` (decidido depois do teste com a chave real).
 - Antes de enviar ao Gemini, o BFF mascara CPF, CNPJ, e-mail e telefone no texto da cláusula e nos passos da memória (`[CPF]`, `[CNPJ]`, `[E-MAIL]`, `[TELEFONE]`). A tela continua mostrando a cláusula original.
+- Em sistema real não há mock: falha do Gemini vira erro na tela (decidido em 2026-12-20).
 - Limite de 5 minutas por minuto por usuário durante o desenvolvimento (429, com aviso na tela); deve ser retirado antes do push.
 
 ## O quê
@@ -25,7 +26,7 @@ O PDF pede, no cockpit, a linha do tempo com a versão vigente na competência e
   - Configuração no `.env` da trilhaB, no mesmo padrão da trilhaA: `GEMINI_MODE=mock` (padrão) ou `GEMINI_MODE=real`; com `real`, `GEMINI_API_KEY` é obrigatória e o BFF não sobe sem ela.
   - Com `GEMINI_MODE=real`: chama a API do Gemini por HTTP (`streamGenerateContent` com SSE), sem biblioteca nova, com o modelo em `GEMINI_MODEL` (padrão `gemini-3.5-flash-lite`; o `gemini-2.5-flash` não aceita mais chaves novas) e tempo máximo de 30 s.
   - Com `GEMINI_MODE=mock`: mock que monta a minuta a partir de um modelo fixo com os mesmos dados e a envia em pedaços espalhados por 5 a 6 s.
-  - Se o Gemini falhar antes do primeiro pedaço, cai no mock e registra no log só o status. Se falhar no meio, encerra o texto com a linha "[minuta interrompida]".
+  - Com `GEMINI_MODE=real`, o mock nunca substitui a IA: se o Gemini falhar ou vier vazio antes do primeiro pedaço, o BFF responde 502 e a tela mostra "Não foi possível gerar a minuta agora"; o log guarda só o status. Se falhar no meio, encerra o texto com a linha "[minuta interrompida]". O mock existe só no modo `mock`, para demonstração sem chave, como o PDF pede.
   - A minuta é sempre marcada como sugestão: o texto começa com "RASCUNHO GERADO POR IA — revisar antes de enviar."
 - Os prompts usados entram no `PROMPTS.md`.
 
@@ -45,5 +46,5 @@ Enviar a minuta ao fornecedor, editar a minuta na tela, guardar a minuta, Q&A (`
 
 ## Aceite
 
-- BFF: workspace repassado e com regional conferida; minuta pelo mock em 5 a 6 s, em vários pedaços e com o aviso de rascunho; Gemini simulado por `fetch` (SSE com vários pedaços, erro antes do primeiro pedaço cai no mock, erro no meio encerra com "[minuta interrompida]"); o prompt não contém e-mail nem regional do usuário; GESTOR lê, sem token 401.
+- BFF: workspace repassado e com regional conferida; minuta pelo mock em 5 a 6 s, em vários pedaços e com o aviso de rascunho; Gemini simulado por `fetch` (SSE com vários pedaços, erro antes do primeiro pedaço responde 502, erro no meio encerra com "[minuta interrompida]"); o prompt não contém e-mail nem regional do usuário; GESTOR lê, sem token 401.
 - Web: página com a linha do tempo destacando a versão vigente, as três colunas, a minuta aparecendo aos poucos e o botão Copiar; os números aparecem sem esperar a minuta.

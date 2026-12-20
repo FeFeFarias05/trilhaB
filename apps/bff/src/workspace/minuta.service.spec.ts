@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { WorkspaceA } from '../a-client/tipos';
 import { EnvVars } from '../config/env.validation';
 import { AVISO_RASCUNHO, MINUTA_INTERROMPIDA } from './minuta';
-import { MinutaService } from './minuta.service';
+import { MinutaIndisponivel, MinutaService } from './minuta.service';
 
 const workspace: WorkspaceA = {
   excecao: {
@@ -114,16 +114,14 @@ describe('MinutaService', () => {
     expect(corpo).toContain('[CPF]');
   });
 
-  it('real: falha antes do primeiro pedaço cai no mock', async () => {
+  it('real: falha antes do primeiro pedaço vira erro, sem mock', async () => {
     jest
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response('erro', { status: 500 }));
-    const partes = await coletar(
-      servico('real').gerar(workspace, new AbortController().signal),
-    );
-    expect(partes[0]).toBe(AVISO_RASCUNHO);
-    expect(partes.join('')).toContain('Equipe de Auditoria Contratual');
-  }, 10000);
+    await expect(
+      coletar(servico('real').gerar(workspace, new AbortController().signal)),
+    ).rejects.toBeInstanceOf(MinutaIndisponivel);
+  });
 
   it('real: falha no meio encerra com minuta interrompida', async () => {
     jest.spyOn(globalThis, 'fetch').mockResolvedValue(sse(['Assunto: '], true));
@@ -143,15 +141,12 @@ describe('MinutaService', () => {
     expect(partes).toEqual([AVISO_RASCUNHO, 'Assunto: ', MINUTA_INTERROMPIDA]);
   });
 
-  it('real: resposta vazia cai no mock', async () => {
-    jest
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValue(sse([''], false, 'SAFETY'));
-    const partes = await coletar(
-      servico('real').gerar(workspace, new AbortController().signal),
-    );
-    expect(partes.join('')).toContain('Equipe de Auditoria Contratual');
-  }, 10000);
+  it('real: resposta vazia vira erro, sem mock', async () => {
+    jest.spyOn(globalThis, 'fetch').mockResolvedValue(sse([''], false, 'STOP'));
+    await expect(
+      coletar(servico('real').gerar(workspace, new AbortController().signal)),
+    ).rejects.toBeInstanceOf(MinutaIndisponivel);
+  });
 
   it('real: os fatos vão entre delimitadores e o log não leva conteúdo', async () => {
     const aviso = jest
@@ -165,15 +160,15 @@ describe('MinutaService', () => {
           { status: 200 },
         ),
       );
-    await coletar(
-      servico('real').gerar(workspace, new AbortController().signal),
-    );
+    await expect(
+      coletar(servico('real').gerar(workspace, new AbortController().signal)),
+    ).rejects.toBeInstanceOf(MinutaIndisponivel);
     const corpo = (espiao.mock.calls[0] as [string, RequestInit])[1]
       .body as string;
     expect(corpo).toContain('<<<FATOS');
     expect(corpo).toContain('FATOS>>>');
     expect(aviso).toHaveBeenCalledWith('SyntaxError');
-  }, 10000);
+  });
 
   it('cancelar interrompe o mock sem erro', async () => {
     const controle = new AbortController();

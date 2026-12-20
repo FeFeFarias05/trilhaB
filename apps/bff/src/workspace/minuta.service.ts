@@ -14,6 +14,8 @@ import {
   SISTEMA,
 } from './minuta';
 
+export class MinutaIndisponivel extends Error {}
+
 export const LATENCIA_MOCK_MS = 5500;
 const PEDACOS_MOCK = 22;
 
@@ -28,40 +30,48 @@ export class MinutaService {
     sinal: AbortSignal,
   ): AsyncGenerator<string> {
     const fatos = fatosDe(workspace);
-    yield AVISO_RASCUNHO;
     if (this.config.get('GEMINI_MODE', { infer: true }) !== 'real') {
+      yield AVISO_RASCUNHO;
       yield* this.mock(minutaMock(fatos), sinal);
       return;
     }
-    let recebeu = false;
+    const gemini = streamGemini(
+      this.config.get('GEMINI_API_KEY', { infer: true }) ?? '',
+      this.config.get('GEMINI_MODEL', { infer: true }),
+      SISTEMA,
+      promptDe(fatos),
+      sinal,
+    );
+    let primeiro: IteratorResult<string>;
     try {
-      for await (const texto of streamGemini(
-        this.config.get('GEMINI_API_KEY', { infer: true }) ?? '',
-        this.config.get('GEMINI_MODEL', { infer: true }),
-        SISTEMA,
-        promptDe(fatos),
-        sinal,
-      )) {
-        recebeu = true;
-        yield texto;
-      }
+      primeiro = await gemini.next();
+    } catch (erro) {
+      this.registrar(erro);
+      throw new MinutaIndisponivel();
+    }
+    if (primeiro.done) {
+      this.logger.warn('gemini sem texto');
+      throw new MinutaIndisponivel();
+    }
+    yield AVISO_RASCUNHO;
+    yield primeiro.value;
+    try {
+      for await (const texto of gemini) yield texto;
     } catch (erro) {
       if (sinal.aborted) return;
-      this.logger.warn(
-        erro instanceof Error && erro.message.startsWith('gemini ')
-          ? erro.message
-          : erro instanceof Error
-            ? erro.name
-            : 'falha no gemini',
-      );
-      if (recebeu) {
-        yield MINUTA_INTERROMPIDA;
-        return;
-      }
-      yield* this.mock(minutaMock(fatos), sinal);
-      return;
+      this.registrar(erro);
+      yield MINUTA_INTERROMPIDA;
     }
-    if (!recebeu) yield* this.mock(minutaMock(fatos), sinal);
+  }
+
+  private registrar(erro: unknown): void {
+    this.logger.warn(
+      erro instanceof Error && erro.message.startsWith('gemini ')
+        ? erro.message
+        : erro instanceof Error
+          ? erro.name
+          : 'falha no gemini',
+    );
   }
 
   private async *mock(
