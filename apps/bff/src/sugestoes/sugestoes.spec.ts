@@ -202,12 +202,20 @@ describe('sugestões da IA no BFF', () => {
           decisor: 'removido',
           dtDecisao: '2026-12-20T11:00:00.000Z',
         },
+        {
+          acao: 'OBSOLETAR',
+          motivo: null,
+          comentario: 'o texto do documento mudou',
+          decisor: 'sistema',
+          dtDecisao: '2026-12-21T09:00:00.000Z',
+        },
       ]);
     const r = await chamar('/suggestions/3/decisions', await token('GESTOR'));
     const corpo = (await r.json()) as { decisor: string | null }[];
     expect(corpo.map((d) => d.decisor)).toEqual([
       'auditor.sul@trilha.test',
       null,
+      'sistema',
     ]);
   });
 

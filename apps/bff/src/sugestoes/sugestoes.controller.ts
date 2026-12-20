@@ -21,6 +21,14 @@ import {
 } from './decidir-sugestao.dto';
 import { tokenDe, garantirRegional } from '../auth/escopo';
 
+const DECISORES_DO_SISTEMA = new Set(['sistema', 'seed']);
+
+const nomeDoDecisor = (
+  emails: Map<string, string>,
+  id: string,
+): string | null =>
+  emails.get(id) ?? (DECISORES_DO_SISTEMA.has(id) ? id : null);
+
 @Controller()
 export class SugestoesController {
   constructor(
@@ -40,7 +48,7 @@ export class SugestoesController {
     const emails = await this.emails(sugestoes.map((s) => s.decididoPor));
     return sugestoes.map((s) => ({
       ...s,
-      decididoPor: s.decididoPor ? (emails.get(s.decididoPor) ?? null) : null,
+      decididoPor: s.decididoPor ? nomeDoDecisor(emails, s.decididoPor) : null,
     }));
   }
 
@@ -69,7 +77,7 @@ export class SugestoesController {
     const emails = await this.emails(decisoes.map((d) => d.decisor));
     return decisoes.map((d) => ({
       ...d,
-      decisor: emails.get(d.decisor) ?? null,
+      decisor: nomeDoDecisor(emails, d.decisor),
     }));
   }
 
