@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import styles from "../cockpit.module.css";
+import { Icon } from "./icons";
 
 export function LogoutButton() {
   const router = useRouter();
@@ -16,8 +17,9 @@ export function LogoutButton() {
 
   return (
     <form method="post" action="/api/logout" onSubmit={logout}>
-      <button type="submit" className={styles.button}>
-        Sair
+      <button type="submit" className={styles.menuItem} title="Sair">
+        <Icon name="logout" />
+        <span className={styles.menuLabel}>Sair</span>
       </button>
     </form>
   );

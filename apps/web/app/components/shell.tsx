@@ -5,6 +5,7 @@ import styles from "../cockpit.module.css";
 import { Icon, type IconName } from "./icons";
 import { MenuPanel } from "./menu-panel";
 import { LogoutButton } from "./logout-button";
+import { CollapseButton } from "./collapse-button";
 
 export type Tab = "exceptions" | "pending-items" | "suggestions";
 
@@ -62,14 +63,20 @@ export function Shell({
   return (
     <div className={styles.app}>
       <header className={styles.sidebar}>
-        <Link href="/" className={styles.brand}>
-          <span>
-            Auditoria Contratual
-            <span className={styles.subBrand}>Cockpit do auditor</span>
-          </span>
-        </Link>
+        <div className={styles.brandRow}>
+          <Link href="/" className={styles.brand}>
+            <span className={styles.brandText}>
+              Auditoria Contratual
+              <span className={styles.subBrand}>Cockpit do auditor</span>
+            </span>
+          </Link>
+          <CollapseButton />
+        </div>
         <MenuPanel>
           <nav aria-label="Seções" className={styles.menu}>
+            <p className={styles.groupTitle} aria-hidden="true">
+              Menu
+            </p>
             <ul>
               {SECTIONS.map(({ tab, label, href, icon, unit }) => {
                 const total = counters[tab];
@@ -79,6 +86,7 @@ export function Shell({
                       href={href}
                       className={styles.menuItem}
                       aria-current={active === tab ? "page" : undefined}
+                      title={label}
                     >
                       <Icon name={icon} />
                       <span className={styles.menuLabel}>{label}</span>
@@ -95,10 +103,15 @@ export function Shell({
             </ul>
           </nav>
           <div className={styles.user}>
-            <span className={styles.avatar} aria-hidden="true">
-              {initials(session)}
-            </span>
-            <span className={styles.who}>{describeSession(session)}</span>
+            <p className={styles.groupTitle} aria-hidden="true">
+              Conta
+            </p>
+            <p className={styles.who} title={describeSession(session)}>
+              <span className={styles.avatar} aria-hidden="true">
+                {initials(session)}
+              </span>
+              <span className={styles.whoText}>{describeSession(session)}</span>
+            </p>
             <LogoutButton />
           </div>
         </MenuPanel>
