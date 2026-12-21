@@ -1,8 +1,8 @@
 # Tarefas — Spec 006
 
-- [ ] Cliente da trilhaA com rotas e campos novos.
-- [ ] Código do BFF e migração do esquema `bff`.
-- [ ] Código da web e rotas internas.
-- [ ] Testes, lint e `next build`.
+- [x] Cliente da trilhaA com rotas e campos novos.
+- [x] Código do BFF e migração do esquema `bff`.
+- [x] Código da web e rotas internas.
+- [x] Testes, lint e `next build`.
 - [ ] Docs com os nomes novos.
 - [ ] Revisão e conferência no navegador.
