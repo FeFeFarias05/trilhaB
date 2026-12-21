@@ -12,11 +12,13 @@ const subscribe = (onChange: () => void) => {
   return () => window.removeEventListener(EVENT, onChange);
 };
 
+let fallback = false;
+
 const isCollapsed = () => {
   try {
     return localStorage.getItem(KEY) === "collapsed";
   } catch {
-    return false;
+    return fallback;
   }
 };
 
@@ -28,14 +30,10 @@ export function CollapseButton() {
   }, [collapsed]);
 
   function toggle() {
+    fallback = !collapsed;
     try {
-      localStorage.setItem(KEY, collapsed ? "open" : "collapsed");
-    } catch {
-      document.documentElement.dataset.sidebar = collapsed
-        ? "open"
-        : "collapsed";
-      return;
-    }
+      localStorage.setItem(KEY, fallback ? "collapsed" : "open");
+    } catch {}
     window.dispatchEvent(new Event(EVENT));
   }
 

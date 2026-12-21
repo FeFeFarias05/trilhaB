@@ -88,22 +88,24 @@ export function AskContract({ contractCode }: { contractCode: string }) {
         Respostas geradas por IA só com os dados deste contrato, citando a
         origem de cada informação.
       </p>
-      {asked && (
-        <div className={styles.chat} aria-live="polite" aria-busy={sending}>
-          <p className={styles.userBubble}>
-            <span className={styles.srOnly}>Você perguntou: </span>
-            {asked}
-          </p>
-          <div className={styles.aiBubble}>
-            <p className={styles.bubbleLabel}>Resposta da IA</p>
-            {response ? (
-              <p className={styles.answer}>{response}</p>
-            ) : (
-              sending && <p className={styles.answer}>Pensando…</p>
-            )}
-          </div>
-        </div>
-      )}
+      <div className={styles.chat} aria-live="polite" aria-busy={sending}>
+        {asked && (
+          <>
+            <p className={styles.userBubble}>
+              <span className={styles.srOnly}>Você perguntou: </span>
+              {asked}
+            </p>
+            <div className={styles.aiBubble}>
+              <p className={styles.bubbleLabel}>Resposta da IA</p>
+              {response ? (
+                <p className={styles.answer}>{response}</p>
+              ) : (
+                sending && <p className={styles.answer}>Pensando…</p>
+              )}
+            </div>
+          </>
+        )}
+      </div>
       {error && (
         <p role="alert" className={styles.error}>
           {error}

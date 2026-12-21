@@ -771,7 +771,7 @@
   margin: 0;
 }
 
-.assistant :focus-visible {
+.chips :focus-visible {
   outline-color: var(--blue);
 }
 
@@ -795,6 +795,7 @@
   background: var(--blue);
   color: var(--text);
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .aiBubble {
