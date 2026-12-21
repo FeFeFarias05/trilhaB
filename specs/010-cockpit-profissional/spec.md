@@ -1,6 +1,6 @@
 # Spec 010 — Cockpit profissional, responsivo e acessível
 
-Status: rascunho com as decisões, aguardando aprovação.
+Status: spec e plano aprovados em 2026-12-20 ("Approve both").
 
 ## Por quê
 
