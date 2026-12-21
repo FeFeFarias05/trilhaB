@@ -29,7 +29,19 @@ const SECOES = {
   },
 } as const;
 
-export const metadata = { title: "Início" };
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ aba?: string }>;
+}) {
+  const { aba } = await searchParams;
+  return {
+    title:
+      aba === "pendencias" || aba === "sugestoes"
+        ? SECOES[aba].titulo
+        : SECOES.excecoes.titulo,
+  };
+}
 
 export default async function Home({
   searchParams,

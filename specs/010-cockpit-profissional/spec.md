@@ -63,3 +63,20 @@ A Fernanda achou o cockpit simples demais, pouco responsivo e pouco acessível, 
 | Exceção em qualquer lista | código e nome por extenso |
 | Cada bloco do alerta e cada indicador | frase dizendo o que é e de onde vem |
 | Rotas e regras existentes | continuam iguais; testes ajustados só onde o texto ficou mais claro |
+
+## Contraste medido (2026-12-20)
+
+| Par | Razão |
+|---|---|
+| texto / fundo | 15,3 |
+| texto suave / fundo | 6,8 |
+| branco / azul | 10,0 |
+| azul / azul claro | 8,6 |
+| verde / branco | 5,4 |
+| verde / verde claro | 4,7 |
+| erro / fundo de erro | 8,5 |
+| aviso / fundo de aviso | 9,0 |
+| borda de campo e botão / branco | 4,7 (mínimo 3) |
+| contorno de foco / fundo | 8,9 (mínimo 3) |
+
+Largura de 320 px sem rolagem horizontal conferida no navegador em início, pendências, sugestões e página do alerta.
