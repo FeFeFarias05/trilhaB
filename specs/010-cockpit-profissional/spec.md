@@ -25,11 +25,19 @@ A Fernanda achou o cockpit simples demais, pouco responsivo e pouco acessível, 
 
 ## O quê
 
-- Visual novo em todas as telas (login, início, página do alerta), mantendo todos os textos, regras e rotas atuais. Nada de dado novo do backend.
+- Visual novo em todas as telas (login, início, página do alerta), mantendo regras e rotas atuais; textos só mudam para ficar mais claros (seção Clareza). Nada de dado novo do backend.
 - Responsivo de 320 px a desktop largo: menu vira barra compacta no celular; tabela vira cartões; workspace lado a lado vira empilhado.
 - Acessível segundo a skill `acessibilidade` (WCAG 2.2 AA): link para pular ao conteúdo, título por tela, foco visível em todo fundo, cor nunca como único sinal, contraste medido, alvos de toque de 24 px ou mais.
 - Teste automático com `jest-axe` nos componentes principais, sem violação séria.
 - Sem foto de pessoa nem avatar com rosto: o cockpit não exibe dado pessoal; no lugar, iniciais do papel.
+
+## Clareza (pedido da Fernanda: "não sei se está bem claro cada coisa")
+
+- Código da exceção sempre com o nome por extenso ao lado: "E4 · Preço diferente da tabela", não só "E4".
+- Cada indicador e cada bloco da página do alerta com uma frase curta dizendo o que é e de onde vem ("Calculado pelo sistema, sem IA", "Texto literal do contrato", "Gerado por IA, revise antes de enviar").
+- Colunas com nomes em linguagem simples; siglas (SLA, LPU, MIRO) explicadas na primeira vez, com `abbr` ou texto de apoio.
+- Estados vazios explicam o que significa e o que fazer ("Nenhuma pendência: todas as faturas têm preço vigente").
+- Selos de status e gravidade com texto, nunca só cor.
 
 ## Decisões da Fernanda
 
@@ -51,4 +59,6 @@ A Fernanda achou o cockpit simples demais, pouco responsivo e pouco acessível, 
 | Navegar só com teclado | todo controle alcançável, foco visível, ordem lógica |
 | `jest-axe` nos componentes principais | zero violações sérias |
 | Contraste de todos os pares de cor novos | 4,5:1 para texto, 3:1 para bordas e ícones |
-| Textos, rotas e testes existentes | continuam iguais e passando |
+| Exceção em qualquer lista | código e nome por extenso |
+| Cada bloco do alerta e cada indicador | frase dizendo o que é e de onde vem |
+| Rotas e regras existentes | continuam iguais; testes ajustados só onde o texto ficou mais claro |
