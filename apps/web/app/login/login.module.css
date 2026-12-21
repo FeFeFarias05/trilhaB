@@ -3,18 +3,16 @@
   display: grid;
   place-items: center;
   padding: 1rem;
-  background:
-    radial-gradient(60rem 30rem at 10% -10%, var(--azul-claro), transparent),
-    var(--fundo);
+  background: var(--fundo);
 }
 
 .cartao {
   width: 100%;
   max-width: 26rem;
   padding: 2rem;
+  border: 1px solid var(--borda);
   border-radius: var(--raio);
   background: var(--superficie);
-  box-shadow: var(--sombra);
 }
 
 .titulo {
@@ -41,16 +39,22 @@
   width: 100%;
   min-height: 2.75rem;
   padding: 0.625rem 1rem;
-  border: 0;
-  border-radius: 999px;
-  background: var(--destaque);
-  color: #ffffff;
-  font-weight: 600;
+  border: 1.5px solid var(--azul);
+  border-radius: 0.25rem;
+  background: var(--azul);
+  color: var(--texto);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
 }
 
 .botao:disabled {
-  background: var(--texto-suave);
+  border-color: var(--borda-forte);
+  background: var(--superficie-2);
+  color: var(--texto-suave);
   cursor: not-allowed;
 }
 
@@ -61,12 +65,14 @@
   border-radius: var(--raio-p);
 }
 
-.erro {
-  background: var(--erro-fundo);
-  color: var(--erro-texto);
+.erro,
+.aviso {
+  border: 1px solid var(--texto);
+  border-left-width: 4px;
+  color: var(--texto);
 }
 
-.aviso {
-  background: var(--aviso-fundo);
-  color: var(--aviso-texto);
+.erro::before {
+  content: "Erro · ";
+  font-weight: 700;
 }

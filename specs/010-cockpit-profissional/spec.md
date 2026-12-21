@@ -80,3 +80,28 @@ A Fernanda achou o cockpit simples demais, pouco responsivo e pouco acessível, 
 | contorno de foco / fundo | 8,9 (mínimo 3) |
 
 Largura de 320 px sem rolagem horizontal conferida no navegador em início, pendências, sugestões e página do alerta.
+
+## Revisão de 2026-12-20: paleta de 3 cores
+
+Decisão da Fernanda: "ta muito aislop […] nao use varias cores, use no maximo 3" e "pode ser essas cores, mas com fundo branco" (paleta da Thera).
+
+| Cor | Valor | Uso |
+|---|---|---|
+| Marinho | `#0a1020` | texto, foco, bordas que carregam sentido, gravidade alta |
+| Azul | `#5ab4e8` | preenchimento do botão principal, item ativo do menu, gravidade média, marcador "aplicado" |
+| Verde | `#8fd14f` | só marcadores pequenos: competência na linha do tempo e ponto da marca |
+
+- Fundo branco; cinzas são tons do marinho (texto suave `#4a5263`, borda `#e3e6ec`, superfície `#f5f7fa`).
+- Azul e verde nunca são texto sobre branco (contraste 2,3:1 e 1,8:1). Sempre preenchimento com texto marinho por cima.
+- Sem sombras, sem gradiente, sem ícones em bolhas coloridas; cartões com borda fina; rótulos de seção em fonte monoespaçada.
+- Vermelho e amarelo saem: erro e aviso usam borda marinha e a palavra "Erro" ou "Atenção" no texto.
+
+| Par | Contraste |
+|---|---|
+| marinho / branco | 19,0 |
+| texto suave / branco | 7,9 |
+| marinho / azul | 8,2 |
+| marinho / verde | 10,3 |
+| branco / marinho | 19,0 |
+| borda forte / branco | 4,7 |
+- Botões quadrados e mais destacados (decisão: "os botoes tbm podem estar mais destacados, em quadrado"): canto de 4 px, fonte monoespaçada em maiúsculas espaçadas, borda de 1,5 px; o principal é azul preenchido com texto marinho, os outros têm contorno marinho.
