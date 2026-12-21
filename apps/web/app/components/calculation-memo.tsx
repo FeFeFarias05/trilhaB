@@ -1,4 +1,5 @@
 import type { CalculationMemo } from "../../lib/types";
+import { formatMemoInput, formatMemoText } from "../../lib/format";
 import { MEMO_INPUTS, MEMO_VALUES } from "../../lib/memo-labels";
 import styles from "../cockpit.module.css";
 
@@ -33,17 +34,21 @@ export function CalculationMemoPanel({
             {Object.entries(memo.inputs).map(([name, value]) => (
               <div key={name} className={styles.pair}>
                 <dt>{MEMO_INPUTS[name] ?? name}</dt>
-                <dd>{MEMO_VALUES[String(value)] ?? String(value)}</dd>
+                <dd>
+                  {MEMO_VALUES[String(value)] ??
+                    formatMemoInput(name, String(value))}
+                </dd>
               </div>
             ))}
           </dl>
           <ol aria-label="Passos">
             {memo.steps.map((step, index) => (
-              <li key={index}>{String(step)}</li>
+              <li key={index}>{formatMemoText(String(step))}</li>
             ))}
           </ol>
           <p>
-            <strong>Resultado:</strong> <span>{memo.result}</span>
+            <strong>Resultado:</strong>{" "}
+            <span>{formatMemoText(memo.result)}</span>
           </p>
         </>
       ) : (

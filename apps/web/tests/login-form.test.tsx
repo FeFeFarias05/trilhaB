@@ -21,15 +21,26 @@ function fakeResponse(status: number) {
 
 async function fillAndSubmit() {
   const user = userEvent.setup();
-  await user.type(
-    screen.getByLabelText("E-mail"),
-    "auditor.sul@trilha.test",
-  );
+  await user.type(screen.getByLabelText("E-mail"), "auditor.sul@trilha.test");
   await user.type(screen.getByLabelText("Senha"), "senha-qualquer-12");
   await user.click(screen.getByRole("button", { name: "Entrar" }));
 }
 
 describe("FormularioLogin", () => {
+  it("mostra a marca, o titulo e a linha de apoio", () => {
+    render(<LoginForm />);
+    expect(screen.getByText("Auditoria Contratual")).toBeInTheDocument();
+    expect(screen.getByText("Cockpit do auditor")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Entrar no cockpit" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Ambiente de demonstração: use um dos usuários de teste descritos no README.",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("tem campos rotulados com autocomplete", () => {
     render(<LoginForm />);
     expect(screen.getByLabelText("E-mail")).toHaveAttribute(

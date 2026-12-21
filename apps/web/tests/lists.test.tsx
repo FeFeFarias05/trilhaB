@@ -125,13 +125,42 @@ describe("ExceptionList", () => {
     const scope = within(details as HTMLElement);
     expect(scope.getByText("Regra de teste")).toBeInTheDocument();
     expect(scope.getByText("Preço unitário cobrado")).toBeInTheDocument();
-    expect(scope.getByText("10.5")).toBeInTheDocument();
+    expect(scope.getByText("R$ 10,50")).toBeInTheDocument();
     expect(scope.getByText("Depois do fim da vigência")).toBeInTheDocument();
     const steps = scope
       .getAllByRole("listitem")
       .map((item) => item.textContent);
     expect(steps).toEqual(["Primeiro passo", "Segundo passo"]);
     expect(scope.getByText("Resultado de teste")).toBeInTheDocument();
+  });
+
+  it("formata valores, datas e percentuais na exibicao", () => {
+    render(
+      <CalculationMemoPanel
+        expanded
+        memo={{
+          rule: "Regra",
+          inputs: {
+            balanceAfter: "130000.00",
+            invoiceIssueDate: "2026-04-10",
+            slaAchievedPct: "93.50",
+            sequence: "2",
+          },
+          steps: ["Saldo acumulado após a nota (ordem 2): 130000.00"],
+          result: "Saldo excede o teto em 30000.00 em 2026-04-10",
+        }}
+      />,
+    );
+    expect(screen.getByText("R$ 130.000,00")).toBeInTheDocument();
+    expect(screen.getByText("10/04/2026")).toBeInTheDocument();
+    expect(screen.getByText("93,5%")).toBeInTheDocument();
+    expect(screen.getByText("2")).toBeInTheDocument();
+    expect(
+      screen.getByText("Saldo acumulado após a nota (ordem 2): R$ 130.000,00"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Saldo excede o teto em R$ 30.000,00 em 10/04/2026"),
+    ).toBeInTheDocument();
   });
 
   it("tolera memoria de calculo inesperada", () => {
