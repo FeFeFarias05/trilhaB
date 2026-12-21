@@ -204,13 +204,13 @@ npm run typecheck
 
 ## trilhaA
 
-O repositório da trilhaA é privado de propósito. Por padrão `A_BUILD_CONTEXT=../trilhaA` aponta para uma pasta irmã deste repositório, então clone-a lado a lado com este repositório (pastas `trilhaA/` e `trilhaB/` no mesmo diretório) antes de subir o compose:
+A trilhaA fica em um repositório separado. Por padrão `A_BUILD_CONTEXT=../trilhaA` aponta para uma pasta irmã deste repositório, então clone-a lado a lado com este repositório (pastas `trilhaA/` e `trilhaB/` no mesmo diretório) antes de subir o compose:
 
 ```bash
 git clone --branch develop https://github.com/FeFeFarias05/trilhaA.git ../trilhaA
 ```
 
-Quem avalia precisa de acesso a esse repositório privado ou de um checkout da trilhaA nessa pasta irmã.
+Os dois repositórios são públicos; basta ter a trilhaA nessa pasta irmã.
 
 ## Desenvolvimento
 
