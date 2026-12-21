@@ -1,28 +1,28 @@
-import { lerSessao } from "../lib/sessao";
+import { readSession } from "../lib/session";
 
 function token(payload: object): string {
-  const corpo = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  return `e30.${corpo}.assinatura`;
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  return `e30.${body}.assinatura`;
 }
 
-describe("lerSessao", () => {
+describe("readSession", () => {
   it("le papel e regional do payload", () => {
-    expect(lerSessao(token({ papel: "AUDITOR", regional: "Sul" }))).toEqual({
-      papel: "AUDITOR",
-      regional: "Sul",
+    expect(readSession(token({ role: "AUDITOR", region: "Sul" }))).toEqual({
+      role: "AUDITOR",
+      region: "Sul",
     });
   });
 
   it("gestor nao tem regional", () => {
-    expect(lerSessao(token({ papel: "GESTOR" }))).toEqual({
-      papel: "GESTOR",
-      regional: null,
+    expect(readSession(token({ role: "MANAGER" }))).toEqual({
+      role: "MANAGER",
+      region: null,
     });
   });
 
   it("devolve nulo para token malformado ou papel desconhecido", () => {
-    expect(lerSessao("lixo")).toBeNull();
-    expect(lerSessao(token({ papel: "ROOT" }))).toBeNull();
-    expect(lerSessao("a.%%%.c")).toBeNull();
+    expect(readSession("lixo")).toBeNull();
+    expect(readSession(token({ role: "ROOT" }))).toBeNull();
+    expect(readSession("a.%%%.c")).toBeNull();
   });
 });

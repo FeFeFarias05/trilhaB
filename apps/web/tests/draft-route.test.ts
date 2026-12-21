@@ -1,4 +1,4 @@
-import { GET } from "../app/api/excecoes/[id]/minuta/route";
+import { GET } from "../app/api/exceptions/[id]/draft/route";
 
 const cookie = { value: "tok.en.x" as string | undefined };
 
@@ -9,28 +9,28 @@ jest.mock("next/headers", () => ({
 }));
 
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
-const pedido = () => new Request("http://localhost:3000/api/excecoes/7/minuta");
-const ambienteOriginal = { ...process.env };
+const request = () => new Request("http://localhost:3000/api/exceptions/7/draft");
+const originalEnv = { ...process.env };
 
 beforeEach(() => {
   cookie.value = "tok.en.x";
-  process.env = { ...ambienteOriginal, BFF_URL: "http://bff.test:3002" };
+  process.env = { ...originalEnv, BFF_URL: "http://bff.test:3002" };
 });
 
 afterAll(() => {
-  process.env = ambienteOriginal;
+  process.env = originalEnv;
 });
 
 describe("rota da minuta", () => {
   it("repassa o texto do BFF em streaming com o token do cookie", async () => {
-    const espiao = jest
+    const spy = jest
       .spyOn(global, "fetch")
       .mockResolvedValue(new Response("RASCUNHO parte"));
-    const res = await GET(pedido(), ctx("7"));
+    const res = await GET(request(), ctx("7"));
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/plain");
     expect(await res.text()).toBe("RASCUNHO parte");
-    const [url, init] = espiao.mock.calls[0] as [string, RequestInit];
+    const [url, init] = spy.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("http://bff.test:3002/exceptions/7/draft");
     expect(new Headers(init.headers).get("authorization")).toBe(
       "Bearer tok.en.x",
@@ -43,22 +43,22 @@ describe("rota da minuta", () => {
     [429, 429],
     [403, 502],
     [500, 502],
-  ])("BFF %i vira %i", async (doBff, esperado) => {
+  ])("BFF %i vira %i", async (fromBff, expected) => {
     jest
       .spyOn(global, "fetch")
-      .mockResolvedValue(new Response("x", { status: doBff }));
-    expect((await GET(pedido(), ctx("7"))).status).toBe(esperado);
+      .mockResolvedValue(new Response("x", { status: fromBff }));
+    expect((await GET(request(), ctx("7"))).status).toBe(expected);
   });
 
   it("sem cookie 401 e id inválido 400, sem chamar o BFF; falha de rede 502", async () => {
-    const espiao = jest
+    const spy = jest
       .spyOn(global, "fetch")
       .mockRejectedValue(new Error("rede"));
-    expect((await GET(pedido(), ctx("abc"))).status).toBe(400);
+    expect((await GET(request(), ctx("abc"))).status).toBe(400);
     cookie.value = undefined;
-    expect((await GET(pedido(), ctx("7"))).status).toBe(401);
-    expect(espiao).not.toHaveBeenCalled();
+    expect((await GET(request(), ctx("7"))).status).toBe(401);
+    expect(spy).not.toHaveBeenCalled();
     cookie.value = "tok.en.x";
-    expect((await GET(pedido(), ctx("7"))).status).toBe(502);
+    expect((await GET(request(), ctx("7"))).status).toBe(502);
   });
 });

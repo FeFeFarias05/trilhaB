@@ -1,41 +1,41 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import estilos from "../cockpit.module.css";
+import styles from "../cockpit.module.css";
 
-export function PainelMenu({ children }: { children: ReactNode }) {
-  const [aberto, setAberto] = useState(false);
-  const botao = useRef<HTMLButtonElement>(null);
+export function MenuPanel({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!aberto) return;
-    const tecla = (evento: KeyboardEvent) => {
-      if (evento.key !== "Escape") return;
-      setAberto(false);
-      botao.current?.focus();
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
     };
-    document.addEventListener("keydown", tecla);
-    return () => document.removeEventListener("keydown", tecla);
-  }, [aberto]);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <>
       <button
-        ref={botao}
+        ref={button}
         type="button"
-        className={estilos.botaoMenu}
-        aria-expanded={aberto}
-        aria-controls="menu-principal"
-        onClick={() => setAberto((atual) => !atual)}
+        className={styles.menuButton}
+        aria-expanded={open}
+        aria-controls="main-menu"
+        onClick={() => setOpen((current) => !current)}
       >
-        {aberto ? "Fechar menu" : "Menu"}
+        {open ? "Fechar menu" : "Menu"}
       </button>
       <div
-        id="menu-principal"
-        className={estilos.painelMenu}
-        data-aberto={aberto}
-        onClick={(evento) => {
-          if ((evento.target as HTMLElement).closest("a")) setAberto(false);
+        id="main-menu"
+        className={styles.menuPanel}
+        data-open={open}
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest("a")) setOpen(false);
         }}
       >
         {children}

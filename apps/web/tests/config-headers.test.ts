@@ -2,11 +2,11 @@ import nextConfig from "../next.config";
 
 describe("cabecalhos de seguranca", () => {
   it("aplica os cabecalhos a todos os caminhos", async () => {
-    const regras = (await nextConfig.headers?.()) ?? [];
-    expect(regras).toHaveLength(1);
-    expect(regras[0].source).toBe("/:path*");
+    const rules = (await nextConfig.headers?.()) ?? [];
+    expect(rules).toHaveLength(1);
+    expect(rules[0].source).toBe("/:path*");
     const headers = Object.fromEntries(
-      regras[0].headers.map((h) => [h.key, h.value]),
+      rules[0].headers.map((h) => [h.key, h.value]),
     );
     expect(headers).toEqual({
       "X-Frame-Options": "DENY",

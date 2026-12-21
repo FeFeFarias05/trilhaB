@@ -1,41 +1,41 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
-import { Estrutura } from "../app/componentes/estrutura";
+import { Shell } from "../app/components/shell";
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ replace: jest.fn(), refresh: jest.fn() }),
 }));
 
-const montar = (papel: "AUDITOR" | "GESTOR", regional: string | null) =>
+const build = (role: "AUDITOR" | "MANAGER", region: string | null) =>
   render(
-    <Estrutura
-      sessao={{ papel, regional }}
-      ativa="pendencias"
-      contadores={{ excecoes: 7, pendencias: 2, sugestoes: null }}
+    <Shell
+      session={{ role, region }}
+      active="pending-items"
+      counters={{ exceptions: 7, "pending-items": 2, suggestions: null }}
     >
       <h1>Conteúdo</h1>
-    </Estrutura>,
+    </Shell>,
   );
 
-describe("Estrutura", () => {
+describe("Shell", () => {
   it("mostra papel e regional do auditor e o botão Sair", () => {
-    montar("AUDITOR", "Sul");
+    build("AUDITOR", "Sul");
     expect(screen.getByText("Auditor · Regional Sul")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sair" })).toBeInTheDocument();
   });
 
   it("mostra o gestor com todas as regionais", () => {
-    montar("GESTOR", null);
+    build("MANAGER", null);
     expect(screen.getByText("Gestor · Todas as regionais")).toBeInTheDocument();
   });
 
   it("marca a seção ativa e lê o contador com a unidade", () => {
-    montar("AUDITOR", "Sul");
-    const pendencias = screen.getByRole("link", { name: /^Pendências/ });
-    expect(pendencias).toHaveAttribute("aria-current", "page");
-    expect(pendencias).toHaveAttribute("href", "/?aba=pendencias");
-    expect(pendencias).toHaveAccessibleName("Pendências 2 na lista");
+    build("AUDITOR", "Sul");
+    const pendingItems = screen.getByRole("link", { name: /^Pendências/ });
+    expect(pendingItems).toHaveAttribute("aria-current", "page");
+    expect(pendingItems).toHaveAttribute("href", "/?tab=pending-items");
+    expect(pendingItems).toHaveAccessibleName("Pendências 2 na lista");
     expect(
       screen.getByRole("link", { name: "Exceções 7 abertas" }),
     ).not.toHaveAttribute("aria-current");
@@ -44,31 +44,31 @@ describe("Estrutura", () => {
     ).toBeInTheDocument();
   });
 
-  it("o conteúdo fica no main de id conteudo", () => {
-    montar("AUDITOR", "Sul");
-    expect(screen.getByRole("main")).toHaveAttribute("id", "conteudo");
+  it("o conteúdo fica no main de id content", () => {
+    build("AUDITOR", "Sul");
+    expect(screen.getByRole("main")).toHaveAttribute("id", "content");
   });
 
   it("botão Menu abre e fecha, e Esc devolve o foco ao botão", async () => {
-    const usuario = userEvent.setup();
-    montar("AUDITOR", "Sul");
-    const botao = screen.getByRole("button", { name: "Menu" });
-    expect(botao).toHaveAttribute("aria-expanded", "false");
-    await usuario.click(botao);
+    const user = userEvent.setup();
+    build("AUDITOR", "Sul");
+    const button = screen.getByRole("button", { name: "Menu" });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    await user.click(button);
     expect(screen.getByRole("button", { name: "Fechar menu" })).toHaveAttribute(
       "aria-expanded",
       "true",
     );
-    await usuario.keyboard("{Escape}");
-    expect(botao).toHaveAttribute("aria-expanded", "false");
-    expect(botao).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(button).toHaveFocus();
   });
 
   it("fecha o menu ao escolher uma seção", async () => {
-    const usuario = userEvent.setup();
-    montar("AUDITOR", "Sul");
-    await usuario.click(screen.getByRole("button", { name: "Menu" }));
-    await usuario.click(
+    const user = userEvent.setup();
+    build("AUDITOR", "Sul");
+    await user.click(screen.getByRole("button", { name: "Menu" }));
+    await user.click(
       screen.getByRole("link", { name: "Exceções 7 abertas" }),
     );
     expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute(
@@ -78,7 +78,7 @@ describe("Estrutura", () => {
   });
 
   it("não tem violações de acessibilidade", async () => {
-    const { container } = montar("AUDITOR", "Sul");
+    const { container } = build("AUDITOR", "Sul");
     expect(await axe(container)).toHaveNoViolations();
   });
 });

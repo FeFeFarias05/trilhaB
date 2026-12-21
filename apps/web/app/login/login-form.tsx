@@ -2,60 +2,60 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import estilos from "./login.module.css";
+import styles from "./login.module.css";
 
-const MENSAGENS: Record<number, string> = {
+const MESSAGES: Record<number, string> = {
   401: "E-mail ou senha incorretos.",
   429: "Muitas tentativas. Aguarde um minuto e tente de novo.",
 };
 
-const MENSAGEM_INDISPONIVEL =
+const UNAVAILABLE_MESSAGE =
   "Serviço indisponível no momento. Tente novamente em instantes.";
 
-export function FormularioLogin({ expirou = false }: { expirou?: boolean }) {
+export function LoginForm({ expired = false }: { expired?: boolean }) {
   const router = useRouter();
-  const [erro, setErro] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
 
-  async function entrar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    const dados = new FormData(evento.currentTarget);
-    setErro(null);
-    setEnviando(true);
+  async function signIn(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    setError(null);
+    setSending(true);
     try {
-      const resposta = await fetch("/api/login", {
+      const response = await fetch("/api/login", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          email: dados.get("email"),
-          senha: dados.get("senha"),
+          email: data.get("email"),
+          password: data.get("password"),
         }),
       });
-      if (resposta.ok) {
+      if (response.ok) {
         router.replace("/");
         return;
       }
-      setErro(MENSAGENS[resposta.status] ?? MENSAGEM_INDISPONIVEL);
+      setError(MESSAGES[response.status] ?? UNAVAILABLE_MESSAGE);
     } catch {
-      setErro(MENSAGEM_INDISPONIVEL);
+      setError(UNAVAILABLE_MESSAGE);
     }
-    setEnviando(false);
+    setSending(false);
   }
 
   return (
-    <form onSubmit={entrar} className={estilos.cartao}>
-      <h1 className={estilos.titulo}>Entrar no cockpit</h1>
-      {expirou && (
-        <p role="status" className={estilos.aviso}>
+    <form onSubmit={signIn} className={styles.card}>
+      <h1 className={styles.title}>Entrar no cockpit</h1>
+      {expired && (
+        <p role="status" className={styles.notice}>
           Sua sessão expirou. Entre novamente.
         </p>
       )}
-      {erro && (
-        <p role="alert" className={estilos.erro}>
-          {erro}
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
         </p>
       )}
-      <div className={estilos.campo}>
+      <div className={styles.field}>
         <label htmlFor="email">E-mail</label>
         <input
           id="email"
@@ -65,18 +65,18 @@ export function FormularioLogin({ expirou = false }: { expirou?: boolean }) {
           required
         />
       </div>
-      <div className={estilos.campo}>
-        <label htmlFor="senha">Senha</label>
+      <div className={styles.field}>
+        <label htmlFor="password">Senha</label>
         <input
-          id="senha"
-          name="senha"
+          id="password"
+          name="password"
           type="password"
           autoComplete="current-password"
           required
         />
       </div>
-      <button type="submit" className={estilos.botao} disabled={enviando}>
-        {enviando ? "Entrando..." : "Entrar"}
+      <button type="submit" className={styles.button} disabled={sending}>
+        {sending ? "Entrando..." : "Entrar"}
       </button>
     </form>
   );

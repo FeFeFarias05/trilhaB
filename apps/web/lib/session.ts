@@ -1,23 +1,23 @@
 export const COOKIE_TOKEN = "trilha_token";
-export const DURACAO_SESSAO_SEGUNDOS = 7200;
+export const SESSION_DURATION_SECONDS = 7200;
 
-export interface Sessao {
-  papel: "AUDITOR" | "GESTOR";
-  regional: string | null;
+export interface Session {
+  role: "AUDITOR" | "MANAGER";
+  region: string | null;
 }
 
-export function lerSessao(token: string): Sessao | null {
+export function readSession(token: string): Session | null {
   try {
     const payload: unknown = JSON.parse(
       Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8"),
     );
     if (typeof payload !== "object" || payload === null) return null;
-    const { papel, regional } = payload as {
-      papel?: unknown;
-      regional?: unknown;
+    const { role, region } = payload as {
+      role?: unknown;
+      region?: unknown;
     };
-    if (papel !== "AUDITOR" && papel !== "GESTOR") return null;
-    return { papel, regional: typeof regional === "string" ? regional : null };
+    if (role !== "AUDITOR" && role !== "MANAGER") return null;
+    return { role, region: typeof region === "string" ? region : null };
   } catch {
     return null;
   }

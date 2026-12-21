@@ -1,27 +1,27 @@
 const DECIMAL = /^(-)?(\d+)(?:\.(\d+))?$/;
 
-export function formatarMoeda(valor: string | null): string {
-  if (valor === null) return "—";
-  const partes = DECIMAL.exec(valor);
-  if (!partes) return valor;
-  const [, sinal = "", inteiro, fracao = ""] = partes;
-  const milhares = inteiro.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  return `${sinal}R$ ${milhares},${fracao.padEnd(2, "0")}`;
+export function formatMoney(value: string | null): string {
+  if (value === null) return "—";
+  const parts = DECIMAL.exec(value);
+  if (!parts) return value;
+  const [, sign = "", integer, fraction = ""] = parts;
+  const thousands = integer.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `${sign}R$ ${thousands},${fraction.padEnd(2, "0")}`;
 }
 
-const DATA = /^(\d{4})-(\d{2})-(\d{2})$/;
+const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-export function formatarData(valor: string | null): string {
-  if (valor === null) return "—";
-  const partes = DATA.exec(valor);
-  return partes ? `${partes[3]}/${partes[2]}/${partes[1]}` : valor;
+export function formatDate(value: string | null): string {
+  if (value === null) return "—";
+  const parts = DATE_PATTERN.exec(value);
+  return parts ? `${parts[3]}/${parts[2]}/${parts[1]}` : value;
 }
 
-const FUSO_SAO_PAULO_MS = 3 * 60 * 60 * 1000;
+const SAO_PAULO_OFFSET_MS = 3 * 60 * 60 * 1000;
 
-export function formatarDataHora(iso: string): string {
-  const data = new Date(Date.parse(iso) - FUSO_SAO_PAULO_MS);
+export function formatDateTime(iso: string): string {
+  const data = new Date(Date.parse(iso) - SAO_PAULO_OFFSET_MS);
   if (Number.isNaN(data.getTime())) return iso;
-  const dois = (n: number) => String(n).padStart(2, "0");
-  return `${dois(data.getUTCDate())}/${dois(data.getUTCMonth() + 1)}/${data.getUTCFullYear()}, ${dois(data.getUTCHours())}:${dois(data.getUTCMinutes())}:${dois(data.getUTCSeconds())}`;
+  const twoDigits = (n: number) => String(n).padStart(2, "0");
+  return `${twoDigits(data.getUTCDate())}/${twoDigits(data.getUTCMonth() + 1)}/${data.getUTCFullYear()}, ${twoDigits(data.getUTCHours())}:${twoDigits(data.getUTCMinutes())}:${twoDigits(data.getUTCSeconds())}`;
 }

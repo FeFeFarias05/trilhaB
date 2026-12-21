@@ -1,100 +1,100 @@
-import { formatarData, formatarMoeda } from "../../lib/formato";
+import { formatDate, formatMoney } from "../../lib/format";
 import type {
-  EventoLinhaDoTempo,
-  LinhaDoTempo as Dados,
-} from "../../lib/tipos";
-import estilos from "../cockpit.module.css";
+  TimelineEvent,
+  Timeline as TimelineData,
+} from "../../lib/types";
+import styles from "../cockpit.module.css";
 
-const TIPOS: Record<string, string> = {
-  ADITIVO_FINANCEIRO: "Aditivo financeiro",
-  PRORROGACAO: "Prorrogação",
-  SUSPENSAO: "Suspensão",
-  ENCERRAMENTO_ANTECIPADO: "Encerramento antecipado",
+const EVENT_TYPES: Record<string, string> = {
+  FINANCIAL_ADDENDUM: "Aditivo financeiro",
+  EXTENSION: "Prorrogação",
+  SUSPENSION: "Suspensão",
+  EARLY_TERMINATION: "Encerramento antecipado",
 };
 
-const periodo = (inicio: string | null, fim: string | null): string =>
-  inicio && fim
-    ? `de ${formatarData(inicio)} a ${formatarData(fim)}`
-    : inicio
-      ? `a partir de ${formatarData(inicio)}`
-      : fim
-        ? `em ${formatarData(fim)}`
+const period = (start: string | null, end: string | null): string =>
+  start && end
+    ? `de ${formatDate(start)} a ${formatDate(end)}`
+    : start
+      ? `a partir de ${formatDate(start)}`
+      : end
+        ? `em ${formatDate(end)}`
         : "sem data";
 
-const descricao = (e: EventoLinhaDoTempo): string =>
-  `${TIPOS[e.tipo] ?? e.tipo} ${periodo(e.dtInicio, e.dtFim)}${e.valor ? `, ${formatarMoeda(e.valor)}` : ""}`;
+const description = (e: TimelineEvent): string =>
+  `${EVENT_TYPES[e.type] ?? e.type} ${period(e.startDate, e.endDate)}${e.amount ? `, ${formatMoney(e.amount)}` : ""}`;
 
-export function resumoVigente(
-  dados: Dados,
-  competencia: string | null,
+export function termSummary(
+  data: TimelineData,
+  serviceDate: string | null,
 ): string | null {
-  const vigente = dados.vigenteNaCompetencia;
-  if (!competencia || !vigente) return null;
-  const partes = dados.eventos
-    .filter((e) => vigente.idEventosAplicados.includes(e.id))
-    .map((e) => descricao(e).toLowerCase());
-  if (vigente.precoVigente)
-    partes.push(
-      `preço unitário ${formatarMoeda(vigente.precoVigente.vlUnitario)}`,
+  const inForce = data.termAtServiceDate;
+  if (!serviceDate || !inForce) return null;
+  const parts = data.events
+    .filter((e) => inForce.appliedEventIds.includes(e.id))
+    .map((e) => description(e).toLowerCase());
+  if (inForce.currentPrice)
+    parts.push(
+      `preço unitário ${formatMoney(inForce.currentPrice.unitPrice)}`,
     );
-  partes.push(`fim efetivo ${formatarData(vigente.fimEfetivo)}`);
-  if (vigente.dataCorte)
-    partes.push(`data de corte ${formatarData(vigente.dataCorte)}`);
-  return `vigente em ${formatarData(competencia)}: ${partes.join("; ")}`;
+  parts.push(`fim efetivo ${formatDate(inForce.effectiveEnd)}`);
+  if (inForce.cutoffDate)
+    parts.push(`data de corte ${formatDate(inForce.cutoffDate)}`);
+  return `vigente em ${formatDate(serviceDate)}: ${parts.join("; ")}`;
 }
 
-export function LinhaDoTempo({
-  dados,
-  competencia,
+export function Timeline({
+  data,
+  serviceDate,
 }: {
-  dados: Dados;
-  competencia: string | null;
+  data: TimelineData;
+  serviceDate: string | null;
 }) {
-  const aplicados = dados.vigenteNaCompetencia?.idEventosAplicados ?? [];
-  const precoVigente = dados.vigenteNaCompetencia?.precoVigente?.idSeq;
-  const resumo = resumoVigente(dados, competencia);
+  const applied = data.termAtServiceDate?.appliedEventIds ?? [];
+  const currentPrice = data.termAtServiceDate?.currentPrice?.seqId;
+  const summary = termSummary(data, serviceDate);
   return (
-    <section aria-labelledby="titulo-linha" className={estilos.linhaDoTempo}>
-      <h2 id="titulo-linha">Linha do tempo do contrato</h2>
-      {resumo ? (
-        <p className={estilos.vigente}>
-          <strong>{resumo}</strong>
+    <section aria-labelledby="timeline-title" className={styles.timeline}>
+      <h2 id="timeline-title">Linha do tempo do contrato</h2>
+      {summary ? (
+        <p className={styles.inForce}>
+          <strong>{summary}</strong>
         </p>
       ) : (
         <p>Sem boletim de medição: não há competência para destacar.</p>
       )}
-      <ol className={estilos.faixas}>
-        <li>Início do contrato em {formatarData(dados.dtInicio)}</li>
-        <li>Fim original em {formatarData(dados.dtFimOriginal)}</li>
-        {competencia && (
-          <li className={estilos.competencia}>
-            Competência (execução do serviço) em {formatarData(competencia)}
+      <ol className={styles.bands}>
+        <li>Início do contrato em {formatDate(data.startDate)}</li>
+        <li>Fim original em {formatDate(data.originalEndDate)}</li>
+        {serviceDate && (
+          <li className={styles.serviceDate}>
+            Competência (execução do serviço) em {formatDate(serviceDate)}
           </li>
         )}
-        {dados.eventos.map((e) => {
-          const sugerido = e.status === "SUGERIDO";
+        {data.events.map((e) => {
+          const suggested = e.status === "SUGGESTED";
           const classes = [
-            sugerido ? estilos.sugerido : "",
-            aplicados.includes(e.id) && !sugerido ? estilos.aplicado : "",
+            suggested ? styles.suggested : "",
+            applied.includes(e.id) && !suggested ? styles.applied : "",
           ].join(" ");
           return (
             <li key={e.id} className={classes}>
-              {descricao(e)}
-              {sugerido && " (sugerido, não aprovado)"}
-              {e.status === "REJEITADO" && " (rejeitado)"}
-              {aplicados.includes(e.id) && " — vale na competência"}
+              {description(e)}
+              {suggested && " (sugerido, não aprovado)"}
+              {e.status === "REJECTED" && " (rejeitado)"}
+              {applied.includes(e.id) && " — vale na competência"}
             </li>
           );
         })}
-        {dados.precos.map((p) => (
+        {data.prices.map((p) => (
           <li
-            key={p.idSeq}
-            className={p.idSeq === precoVigente ? estilos.aplicado : ""}
+            key={p.seqId}
+            className={p.seqId === currentPrice ? styles.applied : ""}
           >
-            Preço {formatarMoeda(p.vlUnitario)}{" "}
-            {periodo(p.dtInicioVigencia, p.dtFimVigencia)}
-            {p.nrAditivoOrigem && ` (${p.nrAditivoOrigem})`}
-            {p.idSeq === precoVigente && " — vale na competência"}
+            Preço {formatMoney(p.unitPrice)}{" "}
+            {period(p.termStartDate, p.termEndDate)}
+            {p.sourceAddendumNumber && ` (${p.sourceAddendumNumber})`}
+            {p.seqId === currentPrice && " — vale na competência"}
           </li>
         ))}
       </ol>

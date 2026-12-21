@@ -2,287 +2,282 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { formatarDataHora } from "../../lib/formato";
-import type { Decisao } from "../../lib/tipos";
-import estilos from "../cockpit.module.css";
+import { formatDateTime } from "../../lib/format";
+import type { Decision } from "../../lib/types";
+import styles from "../cockpit.module.css";
 
-type Acao = "APROVAR" | "REJEITAR" | "REABRIR";
+type Action = "APPROVE" | "REJECT" | "REOPEN";
 
-export const MOTIVOS: Record<string, string> = {
-  PRECO_NEGOCIADO_FORA_DA_LPU: "Preço negociado fora da LPU",
-  MEDICAO_CORRIGIDA_EM_CAMPO: "Medição corrigida em campo",
-  ADITIVO_NAO_REGISTRADO: "Aditivo não registrado",
-  ERRO_DE_CADASTRO_NA_ORIGEM: "Erro de cadastro na origem",
-  OUTRO: "Outro",
+export const REASONS: Record<string, string> = {
+  PRICE_NEGOTIATED_OUTSIDE_LPU: "Preço negociado fora da LPU",
+  MEASUREMENT_CORRECTED_IN_FIELD: "Medição corrigida em campo",
+  ADDENDUM_NOT_RECORDED: "Aditivo não registrado",
+  SOURCE_RECORD_ERROR: "Erro de cadastro na origem",
+  OTHER: "Outro",
 };
 
-const ACOES: Record<Acao, string> = {
-  APROVAR: "Aprovar",
-  REJEITAR: "Rejeitar",
-  REABRIR: "Reabrir",
+const ACTIONS: Record<Action, string> = {
+  APPROVE: "Aprovar",
+  REJECT: "Rejeitar",
+  REOPEN: "Reabrir",
 };
-const NOMES_HISTORICO: Record<string, string> = {
-  APROVAR: "Aprovada",
-  REJEITAR: "Rejeitada",
-  REABRIR: "Reaberta",
+const HISTORY_NAMES: Record<string, string> = {
+  APPROVE: "Aprovada",
+  REJECT: "Rejeitada",
+  REOPEN: "Reaberta",
 };
-const MINIMO = 10;
-const MAXIMO = 500;
+const MIN = 10;
+const MAX = 500;
 
-function erroLocal(
-  acao: Acao,
-  motivo: string,
-  comentario: string,
+function localError(
+  action: Action,
+  reason: string,
+  comment: string,
 ): string | null {
-  const tamanho = comentario.trim().length;
-  if (acao === "REJEITAR" && !motivo) return "Escolha o motivo da rejeição.";
-  if (acao !== "APROVAR" && tamanho < MINIMO)
-    return `O comentário precisa ter pelo menos ${MINIMO} caracteres.`;
-  if (comentario.length > MAXIMO)
-    return `O comentário pode ter até ${MAXIMO} caracteres.`;
+  const size = comment.trim().length;
+  if (action === "REJECT" && !reason) return "Escolha o motivo da rejeição.";
+  if (action !== "APPROVE" && size < MIN)
+    return `O comentário precisa ter pelo menos ${MIN} caracteres.`;
+  if (comment.length > MAX)
+    return `O comentário pode ter até ${MAX} caracteres.`;
   return null;
 }
 
-async function mensagemDe(resposta: Response): Promise<string> {
-  const corpo: unknown = await resposta.json().catch(() => null);
-  const { message, mensagem } = (corpo ?? {}) as {
-    message?: unknown;
-    mensagem?: unknown;
-  };
-  const texto = Array.isArray(message)
-    ? message.join("; ")
-    : (message ?? mensagem);
-  return typeof texto === "string" && texto
-    ? texto
+async function messageOf(response: Response): Promise<string> {
+  const body: unknown = await response.json().catch(() => null);
+  const { message } = (body ?? {}) as { message?: unknown };
+  const text = Array.isArray(message) ? message.join("; ") : message;
+  return typeof text === "string" && text
+    ? text
     : "Não foi possível registrar a decisão.";
 }
 
-export function AcoesDecisao({
+export function DecisionActions({
   id,
   status,
-  podeDecidir,
+  canDecide,
 }: {
   id: number;
   status: string;
-  podeDecidir: boolean;
+  canDecide: boolean;
 }) {
   const router = useRouter();
   const base = useId();
-  const [acao, setAcao] = useState<Acao | null>(null);
-  const [motivo, setMotivo] = useState("");
-  const [comentario, setComentario] = useState("");
-  const [erro, setErro] = useState<string | null>(null);
-  const [aviso, setAviso] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
-  const [historico, setHistorico] = useState<Decisao[] | null>(null);
-  const [erroHistorico, setErroHistorico] = useState(false);
-  const campoMotivo = useRef<HTMLSelectElement>(null);
-  const campoComentario = useRef<HTMLTextAreaElement>(null);
-  const origem = useRef<HTMLButtonElement | null>(null);
-  const botaoHistorico = useRef<HTMLButtonElement>(null);
+  const [action, setAction] = useState<Action | null>(null);
+  const [reason, setReason] = useState("");
+  const [comment, setComment] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [history, setHistory] = useState<Decision[] | null>(null);
+  const [historyError, setHistoryError] = useState(false);
+  const reasonField = useRef<HTMLSelectElement>(null);
+  const commentField = useRef<HTMLTextAreaElement>(null);
+  const source = useRef<HTMLButtonElement | null>(null);
+  const historyButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (acao === "REJEITAR") campoMotivo.current?.focus();
-    else if (acao) campoComentario.current?.focus();
-  }, [acao]);
+    if (action === "REJECT") reasonField.current?.focus();
+    else if (action) commentField.current?.focus();
+  }, [action]);
 
-  const acoes: Acao[] = !podeDecidir
+  const actions: Action[] = !canDecide
     ? []
-    : status === "ABERTA"
-      ? ["APROVAR", "REJEITAR"]
-      : status === "APROVADA" || status === "REJEITADA"
-        ? ["REABRIR"]
+    : status === "OPEN"
+      ? ["APPROVE", "REJECT"]
+      : status === "APPROVED" || status === "REJECTED"
+        ? ["REOPEN"]
         : [];
 
-  function concluir(mensagem: string | null) {
-    setAcao(null);
-    setHistorico(null);
-    setAviso(mensagem);
-    botaoHistorico.current?.focus();
+  function finish(message: string | null) {
+    setAction(null);
+    setHistory(null);
+    setNotice(message);
+    historyButton.current?.focus();
     router.refresh();
   }
 
-  function abrir(nova: Acao, botao: HTMLButtonElement) {
-    origem.current = botao;
-    setAcao(nova);
-    setMotivo("");
-    setComentario("");
-    setErro(null);
-    setAviso(null);
+  function openForm(chosen: Action, button: HTMLButtonElement) {
+    source.current = button;
+    setAction(chosen);
+    setReason("");
+    setComment("");
+    setError(null);
+    setNotice(null);
   }
 
-  function fechar() {
-    setAcao(null);
-    origem.current?.focus();
+  function close() {
+    setAction(null);
+    source.current?.focus();
   }
 
-  async function enviar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    if (!acao) return;
-    const local = erroLocal(acao, motivo, comentario);
+  async function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!action) return;
+    const local = localError(action, reason, comment);
     if (local) {
-      setErro(local);
+      setError(local);
       return;
     }
-    setEnviando(true);
-    setErro(null);
-    const corpo = {
-      acao,
-      statusEsperado: status,
-      ...(acao === "REJEITAR" && { motivo }),
-      ...(comentario.trim() && { comentario: comentario.trim() }),
+    setSending(true);
+    setError(null);
+    const body = {
+      action,
+      expectedStatus: status,
+      ...(action === "REJECT" && { reason }),
+      ...(comment.trim() && { comment: comment.trim() }),
     };
     try {
-      const resposta = await fetch(`/api/excecoes/${id}/decisoes`, {
+      const response = await fetch(`/api/exceptions/${id}/decisions`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(corpo),
+        body: JSON.stringify(body),
       });
-      if (resposta.status === 201) {
-        concluir("Decisão registrada.");
-      } else if (resposta.status === 409) {
-        concluir(
+      if (response.status === 201) {
+        finish("Decisão registrada.");
+      } else if (response.status === 409) {
+        finish(
           "Este alerta mudou desde que você abriu. A lista foi atualizada.",
         );
-      } else if (resposta.status === 404) {
-        concluir("Este alerta não existe mais. A lista foi atualizada.");
-      } else if (resposta.status === 401) {
-        router.replace("/login?expirou=1");
+      } else if (response.status === 404) {
+        finish("Este alerta não existe mais. A lista foi atualizada.");
+      } else if (response.status === 401) {
+        router.replace("/login?expired=1");
       } else {
-        setErro(await mensagemDe(resposta));
+        setError(await messageOf(response));
       }
     } catch {
-      setErro("Não foi possível registrar a decisão. Tente novamente.");
+      setError("Não foi possível registrar a decisão. Tente novamente.");
     } finally {
-      setEnviando(false);
+      setSending(false);
     }
   }
 
-  async function alternarHistorico() {
-    if (historico) {
-      setHistorico(null);
+  async function toggleHistory() {
+    if (history) {
+      setHistory(null);
       return;
     }
-    setErroHistorico(false);
+    setHistoryError(false);
     try {
-      const resposta = await fetch(`/api/excecoes/${id}/decisoes`);
-      if (resposta.status === 401) {
-        router.replace("/login?expirou=1");
+      const response = await fetch(`/api/exceptions/${id}/decisions`);
+      if (response.status === 401) {
+        router.replace("/login?expired=1");
         return;
       }
-      const corpo = (await resposta.json()) as { decisoes?: Decisao[] };
-      if (!resposta.ok || !Array.isArray(corpo.decisoes)) throw new Error();
-      setHistorico(corpo.decisoes);
+      const body = (await response.json()) as { decisions?: Decision[] };
+      if (!response.ok || !Array.isArray(body.decisions)) throw new Error();
+      setHistory(body.decisions);
     } catch {
-      setErroHistorico(true);
+      setHistoryError(true);
     }
   }
 
   return (
-    <div className={estilos.acoes}>
-      <div className={estilos.botoesAcao}>
-        {acoes.map((a) => (
+    <div className={styles.actions}>
+      <div className={styles.actionButtons}>
+        {actions.map((a) => (
           <button
             key={a}
             type="button"
-            className={estilos.botao}
-            aria-expanded={acao === a}
-            onClick={(e) => abrir(a, e.currentTarget)}
+            className={styles.button}
+            aria-expanded={action === a}
+            onClick={(e) => openForm(a, e.currentTarget)}
           >
-            {ACOES[a]}
+            {ACTIONS[a]}
           </button>
         ))}
         <button
-          ref={botaoHistorico}
+          ref={historyButton}
           type="button"
-          className={estilos.botao}
-          aria-expanded={historico !== null}
-          onClick={alternarHistorico}
+          className={styles.button}
+          aria-expanded={history !== null}
+          onClick={toggleHistory}
         >
           Histórico
         </button>
       </div>
-      <p role="status" className={estilos.aviso}>
-        {aviso}
+      <p role="status" className={styles.notice}>
+        {notice}
       </p>
-      {acao && (
+      {action && (
         <form
-          className={estilos.formDecisao}
-          onSubmit={enviar}
-          aria-label={`${ACOES[acao]} alerta ${id}`}
+          className={styles.decisionForm}
+          onSubmit={send}
+          aria-label={`${ACTIONS[action]} alerta ${id}`}
           noValidate
         >
-          {acao === "REJEITAR" && (
+          {action === "REJECT" && (
             <>
-              <label htmlFor={`${base}-motivo`}>Motivo</label>
+              <label htmlFor={`${base}-reason`}>Motivo</label>
               <select
-                id={`${base}-motivo`}
-                ref={campoMotivo}
-                value={motivo}
-                onChange={(e) => setMotivo(e.target.value)}
+                id={`${base}-reason`}
+                ref={reasonField}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
                 required
               >
                 <option value="">Escolha…</option>
-                {Object.entries(MOTIVOS).map(([valor, texto]) => (
-                  <option key={valor} value={valor}>
-                    {texto}
+                {Object.entries(REASONS).map(([value, text]) => (
+                  <option key={value} value={value}>
+                    {text}
                   </option>
                 ))}
               </select>
             </>
           )}
-          <label htmlFor={`${base}-comentario`}>
+          <label htmlFor={`${base}-comment`}>
             Comentário{" "}
-            {acao === "APROVAR"
+            {action === "APPROVE"
               ? "(opcional)"
-              : `(${MINIMO} a ${MAXIMO} caracteres)`}
+              : `(${MIN} a ${MAX} caracteres)`}
           </label>
           <textarea
-            id={`${base}-comentario`}
-            ref={campoComentario}
-            value={comentario}
-            maxLength={MAXIMO}
+            id={`${base}-comment`}
+            ref={commentField}
+            value={comment}
+            maxLength={MAX}
             rows={3}
-            aria-describedby={`${base}-ajuda`}
-            onChange={(e) => setComentario(e.target.value)}
+            aria-describedby={`${base}-help`}
+            onChange={(e) => setComment(e.target.value)}
           />
-          <p id={`${base}-ajuda`} className={estilos.ajuda}>
-            {comentario.length}/{MAXIMO}. Não escreva dados pessoais (CPF, nome,
+          <p id={`${base}-help`} className={styles.help}>
+            {comment.length}/{MAX}. Não escreva dados pessoais (CPF, nome,
             telefone, e-mail).
           </p>
-          {erro && (
-            <p role="alert" className={estilos.erro}>
-              {erro}
+          {error && (
+            <p role="alert" className={styles.error}>
+              {error}
             </p>
           )}
-          <div className={estilos.botoesAcao}>
-            <button type="submit" className={estilos.botao} disabled={enviando}>
+          <div className={styles.actionButtons}>
+            <button type="submit" className={styles.button} disabled={sending}>
               Confirmar
             </button>
-            <button type="button" className={estilos.botao} onClick={fechar}>
+            <button type="button" className={styles.button} onClick={close}>
               Cancelar
             </button>
           </div>
         </form>
       )}
-      {erroHistorico && (
-        <p role="alert" className={estilos.erro}>
+      {historyError && (
+        <p role="alert" className={styles.error}>
           Não foi possível carregar o histórico.
         </p>
       )}
-      {historico && (
+      {history && (
         <ol
-          className={estilos.historico}
+          className={styles.history}
           aria-label={`Histórico do alerta ${id}`}
         >
-          {historico.length === 0 && <li>Nenhuma decisão registrada.</li>}
-          {historico.map((d, i) => (
+          {history.length === 0 && <li>Nenhuma decisão registrada.</li>}
+          {history.map((d, i) => (
             <li key={i}>
-              <strong>{NOMES_HISTORICO[d.acao] ?? d.acao}</strong> por{" "}
-              {d.decisor ?? "usuário removido"} em{" "}
-              {formatarDataHora(d.dtDecisao)}
-              {d.motivo && <> · {MOTIVOS[d.motivo] ?? d.motivo}</>}
-              {d.comentario && <> · “{d.comentario}”</>}
+              <strong>{HISTORY_NAMES[d.action] ?? d.action}</strong> por{" "}
+              {d.decider ?? "usuário removido"} em{" "}
+              {formatDateTime(d.decidedAt)}
+              {d.reason && <> · {REASONS[d.reason] ?? d.reason}</>}
+              {d.comment && <> · “{d.comment}”</>}
             </li>
           ))}
         </ol>

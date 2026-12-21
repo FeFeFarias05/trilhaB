@@ -1,79 +1,79 @@
-import { indicadores } from "../lib/indicadores";
-import type { Excecao, Sugestao } from "../lib/tipos";
+import { indicators } from "../lib/indicators";
+import type { Exception, Suggestion } from "../lib/types";
 
-const excecao = (parcial: Partial<Excecao>): Excecao => ({
+const exception = (partial: Partial<Exception>): Exception => ({
   id: 1,
-  cdContrato: "C-001",
-  idMovimento: 1,
-  codigo: "E1",
-  gravidade: "MEDIA",
-  sentido: "A_MAIOR",
-  valorCobrado: null,
-  valorDevido: null,
-  diferenca: "0.10",
-  status: "ABERTA",
-  obsoleta: false,
-  memoriaCalculo: null,
-  cdRegional: "Sul",
-  ...parcial,
+  contractCode: "C-001",
+  movementId: 1,
+  code: "E1",
+  severity: "MEDIUM",
+  direction: "ABOVE",
+  chargedAmount: null,
+  dueAmount: null,
+  difference: "0.10",
+  status: "OPEN",
+  obsolete: false,
+  calculationMemo: null,
+  regionCode: "Sul",
+  ...partial,
 });
 
 describe("indicadores", () => {
   it("conta só abertas não obsoletas e soma a maior em centavos exatos", () => {
-    const r = indicadores(
+    const r = indicators(
       {
         ok: true,
-        dados: [
-          excecao({ diferenca: "0.10" }),
-          excecao({ diferenca: "0.20", gravidade: "ALTA" }),
-          excecao({ diferenca: "510.2" }),
-          excecao({ diferenca: "999.00", sentido: "A_MENOR" }),
-          excecao({ diferenca: "50.00", status: "APROVADA" }),
-          excecao({ diferenca: "70.00", obsoleta: true }),
+        data: [
+          exception({ difference: "0.10" }),
+          exception({ difference: "0.20", severity: "HIGH" }),
+          exception({ difference: "510.2" }),
+          exception({ difference: "999.00", direction: "BELOW" }),
+          exception({ difference: "50.00", status: "APPROVED" }),
+          exception({ difference: "70.00", obsolete: true }),
         ],
       },
-      { ok: true, dados: [{} as Sugestao, {} as Sugestao] },
+      { ok: true, data: [{} as Suggestion, {} as Suggestion] },
     );
     expect(r).toEqual({
-      abertas: 4,
-      altas: 1,
-      cobradoAMaior: "510.50",
-      sugestoes: 2,
+      open: 4,
+      high: 1,
+      overcharged: "510.50",
+      suggestions: 2,
     });
   });
 
   it("valor fora do formato de centavos mostra traço em vez de somar errado", () => {
-    const r = indicadores(
+    const r = indicators(
       {
         ok: true,
-        dados: [
-          excecao({ diferenca: "1.00" }),
-          excecao({ diferenca: "0.125" }),
+        data: [
+          exception({ difference: "1.00" }),
+          exception({ difference: "0.125" }),
         ],
       },
-      { ok: true, dados: [] },
+      { ok: true, data: [] },
     );
-    expect(r.cobradoAMaior).toBeNull();
-    expect(r.abertas).toBe(2);
+    expect(r.overcharged).toBeNull();
+    expect(r.open).toBe(2);
   });
 
   it("listas vazias dão zero", () => {
     expect(
-      indicadores({ ok: true, dados: [] }, { ok: true, dados: [] }),
+      indicators({ ok: true, data: [] }, { ok: true, data: [] }),
     ).toEqual({
-      abertas: 0,
-      altas: 0,
-      cobradoAMaior: "0.00",
-      sugestoes: 0,
+      open: 0,
+      high: 0,
+      overcharged: "0.00",
+      suggestions: 0,
     });
   });
 
   it("lista que falhou dá nulo só no cartão dela", () => {
-    expect(indicadores({ ok: false }, { ok: true, dados: [] })).toEqual({
-      abertas: null,
-      altas: null,
-      cobradoAMaior: null,
-      sugestoes: 0,
+    expect(indicators({ ok: false }, { ok: true, data: [] })).toEqual({
+      open: null,
+      high: null,
+      overcharged: null,
+      suggestions: 0,
     });
   });
 });

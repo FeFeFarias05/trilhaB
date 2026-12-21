@@ -1,23 +1,23 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
-  TextDecoder as DecodificadorNode,
-  TextEncoder as CodificadorNode,
+  TextDecoder as NodeTextDecoder,
+  TextEncoder as NodeTextEncoder,
 } from "node:util";
 import { axe } from "jest-axe";
-import { PerguntarContrato } from "../app/componentes/perguntar-contrato";
+import { AskContract } from "../app/components/ask-contract";
 
 const push = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
-Object.assign(globalThis, { TextDecoder: DecodificadorNode });
+Object.assign(globalThis, { TextDecoder: NodeTextDecoder });
 
-const corpoEmPedacos = (pedacos: string[]) => {
-  const fila = pedacos.map((p) => new CodificadorNode().encode(p));
+const chunkedBody = (chunks: string[]) => {
+  const queue = chunks.map((p) => new NodeTextEncoder().encode(p));
   return {
     getReader: () => ({
       read: async () => {
-        const value = fila.shift();
+        const value = queue.shift();
         return value
           ? { done: false, value }
           : { done: true, value: undefined };
@@ -26,11 +26,11 @@ const corpoEmPedacos = (pedacos: string[]) => {
   };
 };
 
-describe("PerguntarContrato", () => {
+describe("AskContract", () => {
   it("pergunta pronta preenche o campo e o bloco não tem violações", async () => {
-    const usuario = userEvent.setup();
-    const { container } = render(<PerguntarContrato cdContrato="C-006" />);
-    await usuario.click(
+    const user = userEvent.setup();
+    const { container } = render(<AskContract contractCode="C-006" />);
+    await user.click(
       screen.getByRole("button", { name: "Até quando o contrato vale?" }),
     );
     expect(screen.getByLabelText("Sua pergunta")).toHaveValue(
@@ -43,22 +43,22 @@ describe("PerguntarContrato", () => {
     global.fetch = jest.fn().mockResolvedValue({
       status: 200,
       ok: true,
-      body: corpoEmPedacos(["Resposta gerada ", "por IA (saldo)"]),
+      body: chunkedBody(["Resposta gerada ", "por IA (saldo)"]),
     });
-    render(<PerguntarContrato cdContrato="C-002" />);
-    const botao = screen.getByRole("button", { name: "Perguntar" });
-    expect(botao).toBeDisabled();
+    render(<AskContract contractCode="C-002" />);
+    const button = screen.getByRole("button", { name: "Perguntar" });
+    expect(button).toBeDisabled();
     await userEvent.type(
       screen.getByLabelText("Sua pergunta"),
       "  Qual o saldo?  ",
     );
     expect(screen.getByText("13 de 500 caracteres")).toBeInTheDocument();
-    await userEvent.click(botao);
+    await userEvent.click(button);
     expect(
       await screen.findByText("Resposta gerada por IA (saldo)"),
     ).toBeInTheDocument();
     expect(global.fetch).toHaveBeenCalledWith(
-      "/api/contratos/C-002/perguntar",
+      "/api/contracts/C-002/ask",
       expect.objectContaining({
         method: "POST",
         body: JSON.stringify({ question: "Qual o saldo?" }),
@@ -72,42 +72,42 @@ describe("PerguntarContrato", () => {
   it.each([
     [429, "Limite de 20 perguntas por minuto"],
     [502, "não está disponível agora"],
-  ])("erro %i aparece como alerta", async (status, texto) => {
+  ])("erro %i aparece como alerta", async (status, text) => {
     global.fetch = jest
       .fn()
       .mockResolvedValue({ status, ok: false, body: null });
-    render(<PerguntarContrato cdContrato="C-002" />);
+    render(<AskContract contractCode="C-002" />);
     await userEvent.type(
       screen.getByLabelText("Sua pergunta"),
       "Qual o saldo?",
     );
     await userEvent.click(screen.getByRole("button", { name: "Perguntar" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(texto);
+    expect(await screen.findByRole("alert")).toHaveTextContent(text);
   });
 
   it("401 manda para o login", async () => {
     global.fetch = jest
       .fn()
       .mockResolvedValue({ status: 401, ok: false, body: null });
-    render(<PerguntarContrato cdContrato="C-002" />);
+    render(<AskContract contractCode="C-002" />);
     await userEvent.type(
       screen.getByLabelText("Sua pergunta"),
       "Qual o saldo?",
     );
     await userEvent.click(screen.getByRole("button", { name: "Perguntar" }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/login?expirou=1"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/login?expired=1"));
   });
 
   it("Parar cancela o envio sem mostrar erro", async () => {
     global.fetch = jest.fn(
       (_url: RequestInfo | URL, init?: RequestInit) =>
-        new Promise((_, rejeitar) =>
+        new Promise((_, reject) =>
           init?.signal?.addEventListener("abort", () =>
-            rejeitar(new Error("abortado")),
+            reject(new Error("abortado")),
           ),
         ),
     );
-    render(<PerguntarContrato cdContrato="C-002" />);
+    render(<AskContract contractCode="C-002" />);
     await userEvent.type(
       screen.getByLabelText("Sua pergunta"),
       "Qual o saldo?",

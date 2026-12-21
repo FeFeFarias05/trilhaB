@@ -4,212 +4,212 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import {
-  formatarData,
-  formatarDataHora,
-  formatarMoeda,
-} from "../../lib/formato";
-import type { FalhaExtracao, Resultado, Sugestao } from "../../lib/tipos";
-import estilos from "../cockpit.module.css";
+  formatDate,
+  formatDateTime,
+  formatMoney,
+} from "../../lib/format";
+import type { ExtractionFailure, Result, Suggestion } from "../../lib/types";
+import styles from "../cockpit.module.css";
 
-type Situacao = "PENDENTE" | "DECIDIDA";
-type Acao = "APROVAR" | "REJEITAR" | "REABRIR";
+type SuggestionState = "PENDING" | "DECIDED";
+type Action = "APPROVE" | "REJECT" | "REOPEN";
 
-const TIPOS: Record<string, string> = {
-  SUSPENSAO: "Suspensão",
-  PRORROGACAO: "Prorrogação",
-  ENCERRAMENTO_ANTECIPADO: "Encerramento antecipado",
-  ADITIVO_FINANCEIRO: "Aditivo de valor",
+const EVENT_TYPES: Record<string, string> = {
+  SUSPENSION: "Suspensão",
+  EXTENSION: "Prorrogação",
+  EARLY_TERMINATION: "Encerramento antecipado",
+  FINANCIAL_ADDENDUM: "Aditivo de valor",
 };
 
-export const MOTIVOS_SUGESTAO: Record<string, string> = {
-  DATA_ERRADA: "Data errada",
-  TIPO_ERRADO: "Tipo errado",
-  NAO_E_EVENTO: "Não é um evento",
-  TRECHO_NAO_SUSTENTA: "O trecho não sustenta a sugestão",
-  OUTRO: "Outro",
+export const SUGGESTION_REASONS: Record<string, string> = {
+  WRONG_DATE: "Data errada",
+  WRONG_TYPE: "Tipo errado",
+  NOT_AN_EVENT: "Não é um evento",
+  EXCERPT_DOES_NOT_SUPPORT: "O trecho não sustenta a sugestão",
+  OTHER: "Outro",
 };
 
 const STATUS: Record<string, string> = {
-  APROVADO: "Aprovada",
-  REJEITADO: "Rejeitada",
+  APPROVED: "Aprovada",
+  REJECTED: "Rejeitada",
 };
-const ACOES: Record<Acao, string> = {
-  APROVAR: "Aprovar",
-  REJEITAR: "Rejeitar",
-  REABRIR: "Reabrir",
+const ACTIONS: Record<Action, string> = {
+  APPROVE: "Aprovar",
+  REJECT: "Rejeitar",
+  REOPEN: "Reabrir",
 };
-const MINIMO = 10;
-const MAXIMO = 500;
+const MIN = 10;
+const MAX = 500;
 
-export function descrever(s: Sugestao): string {
-  const tipo = TIPOS[s.tipo] ?? s.tipo;
-  if (s.tipo === "SUSPENSAO")
-    return `${tipo} de ${formatarData(s.dtInicio)} a ${formatarData(s.dtFim)}`;
-  if (s.tipo === "PRORROGACAO") return `${tipo} até ${formatarData(s.dtFim)}`;
-  if (s.tipo === "ENCERRAMENTO_ANTECIPADO")
-    return `${tipo} em ${formatarData(s.dtFim)}`;
-  return `${tipo} de ${formatarMoeda(s.valor)}`;
+export function describeSuggestion(s: Suggestion): string {
+  const type = EVENT_TYPES[s.type] ?? s.type;
+  if (s.type === "SUSPENSION")
+    return `${type} de ${formatDate(s.startDate)} a ${formatDate(s.endDate)}`;
+  if (s.type === "EXTENSION") return `${type} até ${formatDate(s.endDate)}`;
+  if (s.type === "EARLY_TERMINATION")
+    return `${type} em ${formatDate(s.endDate)}`;
+  return `${type} de ${formatMoney(s.amount)}`;
 }
 
-export function origemLegivel(origem: string | null): string {
-  if (!origem) return "Origem não registrada";
-  return origem.startsWith("mock")
+export function readableSource(source: string | null): string {
+  if (!source) return "Origem não registrada";
+  return source.startsWith("mock")
     ? "Leitor de padrões, sem IA"
-    : `Gemini (${origem})`;
+    : `Gemini (${source})`;
 }
 
-function consequencia(acao: Acao, s: Sugestao): string | null {
-  const tipo = (TIPOS[s.tipo] ?? s.tipo).toLowerCase();
-  if (acao === "APROVAR")
-    return `Aprovar faz a ${tipo} valer no cálculo e refaz a auditoria do contrato ${s.cdContrato}.`;
-  if (acao === "REABRIR" && s.status === "APROVADO") {
-    return `Reabrir uma sugestão aprovada tira o evento do cálculo e refaz a auditoria do contrato ${s.cdContrato}.`;
+function consequence(action: Action, s: Suggestion): string | null {
+  const type = (EVENT_TYPES[s.type] ?? s.type).toLowerCase();
+  if (action === "APPROVE")
+    return `Aprovar faz a ${type} valer no cálculo e refaz a auditoria do contrato ${s.contractCode}.`;
+  if (action === "REOPEN" && s.status === "APPROVED") {
+    return `Reabrir uma sugestão aprovada tira o evento do cálculo e refaz a auditoria do contrato ${s.contractCode}.`;
   }
   return null;
 }
 
-function sucesso(acao: Acao, s: Sugestao): string {
-  if (acao === "APROVAR")
-    return `Aprovada. A auditoria do ${s.cdContrato} foi refeita.`;
-  if (acao === "REJEITAR") return "Rejeitada.";
-  return s.status === "APROVADO"
-    ? `Reaberta. Ela voltou para Esperando decisão, e a auditoria do ${s.cdContrato} foi refeita.`
+function success(action: Action, s: Suggestion): string {
+  if (action === "APPROVE")
+    return `Aprovada. A auditoria do ${s.contractCode} foi refeita.`;
+  if (action === "REJECT") return "Rejeitada.";
+  return s.status === "APPROVED"
+    ? `Reaberta. Ela voltou para Esperando decisão, e a auditoria do ${s.contractCode} foi refeita.`
     : "Reaberta. Ela voltou para Esperando decisão.";
 }
 
-function erroLocal(
-  acao: Acao,
-  motivo: string,
-  comentario: string,
+function localError(
+  action: Action,
+  reason: string,
+  comment: string,
 ): string | null {
-  const tamanho = comentario.trim().length;
-  if (acao === "REJEITAR" && !motivo) return "Escolha o motivo da rejeição.";
-  if (acao === "REABRIR" && tamanho < MINIMO)
-    return `A justificativa precisa ter pelo menos ${MINIMO} caracteres.`;
-  if (comentario.length > MAXIMO)
-    return `O comentário pode ter até ${MAXIMO} caracteres.`;
+  const size = comment.trim().length;
+  if (action === "REJECT" && !reason) return "Escolha o motivo da rejeição.";
+  if (action === "REOPEN" && size < MIN)
+    return `A justificativa precisa ter pelo menos ${MIN} caracteres.`;
+  if (comment.length > MAX)
+    return `O comentário pode ter até ${MAX} caracteres.`;
   return null;
 }
 
-async function enviar(url: string, corpo: unknown): Promise<Response | null> {
+async function send(url: string, body: unknown): Promise<Response | null> {
   try {
     return await fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(corpo),
+      body: JSON.stringify(body),
     });
   } catch {
     return null;
   }
 }
 
-function FormularioDecisao({
-  sugestao,
-  acao,
-  aoFechar,
-  aoConcluir,
+function DecisionForm({
+  suggestion,
+  action,
+  onClose,
+  onDone,
 }: {
-  sugestao: Sugestao;
-  acao: Acao;
-  aoFechar: () => void;
-  aoConcluir: (mensagem: string) => void;
+  suggestion: Suggestion;
+  action: Action;
+  onClose: () => void;
+  onDone: (message: string) => void;
 }) {
   const router = useRouter();
   const base = useId();
-  const [motivo, setMotivo] = useState("");
-  const [comentario, setComentario] = useState("");
-  const [erro, setErro] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
-  const campoMotivo = useRef<HTMLSelectElement>(null);
-  const campoComentario = useRef<HTMLTextAreaElement>(null);
-  const aviso = consequencia(acao, sugestao);
+  const [reason, setReason] = useState("");
+  const [comment, setComment] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const reasonField = useRef<HTMLSelectElement>(null);
+  const commentField = useRef<HTMLTextAreaElement>(null);
+  const notice = consequence(action, suggestion);
 
   useEffect(
     () =>
-      (acao === "REJEITAR" ? campoMotivo : campoComentario).current?.focus(),
-    [acao],
+      (action === "REJECT" ? reasonField : commentField).current?.focus(),
+    [action],
   );
 
-  async function confirmar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    const local = erroLocal(acao, motivo, comentario);
+  async function confirm(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const local = localError(action, reason, comment);
     if (local) {
-      setErro(local);
+      setError(local);
       return;
     }
-    setEnviando(true);
-    setErro(null);
-    const resposta = await enviar(`/api/sugestoes/${sugestao.id}/decisao`, {
-      acao,
-      ...(acao === "REJEITAR" && { motivo }),
-      ...(comentario.trim() && { comentario: comentario.trim() }),
+    setSending(true);
+    setError(null);
+    const response = await send(`/api/suggestions/${suggestion.id}/decision`, {
+      action,
+      ...(action === "REJECT" && { reason }),
+      ...(comment.trim() && { comment: comment.trim() }),
     });
-    setEnviando(false);
-    if (resposta?.status === 401) router.replace("/login?expirou=1");
-    else if (resposta?.status === 201) aoConcluir(sucesso(acao, sugestao));
-    else if (resposta?.status === 409)
-      aoConcluir(
+    setSending(false);
+    if (response?.status === 401) router.replace("/login?expired=1");
+    else if (response?.status === 201) onDone(success(action, suggestion));
+    else if (response?.status === 409)
+      onDone(
         "Outra pessoa já decidiu esta sugestão. A lista foi atualizada.",
       );
-    else if (resposta?.status === 404)
-      aoConcluir("Esta sugestão não existe mais. A lista foi atualizada.");
-    else setErro("Não foi possível registrar a decisão. Tente novamente.");
+    else if (response?.status === 404)
+      onDone("Esta sugestão não existe mais. A lista foi atualizada.");
+    else setError("Não foi possível registrar a decisão. Tente novamente.");
   }
 
   return (
     <form
-      className={estilos.formDecisao}
-      onSubmit={confirmar}
-      aria-label={`${ACOES[acao]} sugestão ${sugestao.id}`}
+      className={styles.decisionForm}
+      onSubmit={confirm}
+      aria-label={`${ACTIONS[action]} sugestão ${suggestion.id}`}
       noValidate
     >
-      {aviso && <p className={estilos.aviso}>{aviso}</p>}
-      {acao === "REJEITAR" && (
+      {notice && <p className={styles.notice}>{notice}</p>}
+      {action === "REJECT" && (
         <>
-          <label htmlFor={`${base}-motivo`}>Motivo</label>
+          <label htmlFor={`${base}-reason`}>Motivo</label>
           <select
-            id={`${base}-motivo`}
-            ref={campoMotivo}
-            value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
+            id={`${base}-reason`}
+            ref={reasonField}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
           >
             <option value="">Escolha…</option>
-            {Object.entries(MOTIVOS_SUGESTAO).map(([valor, texto]) => (
-              <option key={valor} value={valor}>
-                {texto}
+            {Object.entries(SUGGESTION_REASONS).map(([value, text]) => (
+              <option key={value} value={value}>
+                {text}
               </option>
             ))}
           </select>
         </>
       )}
-      <label htmlFor={`${base}-comentario`}>
-        {acao === "REABRIR"
-          ? `Justificativa (${MINIMO} a ${MAXIMO} caracteres)`
+      <label htmlFor={`${base}-comment`}>
+        {action === "REOPEN"
+          ? `Justificativa (${MIN} a ${MAX} caracteres)`
           : "Comentário (opcional)"}
       </label>
       <textarea
-        id={`${base}-comentario`}
-        ref={campoComentario}
-        value={comentario}
-        maxLength={MAXIMO}
+        id={`${base}-comment`}
+        ref={commentField}
+        value={comment}
+        maxLength={MAX}
         rows={3}
-        aria-describedby={`${base}-ajuda`}
-        onChange={(e) => setComentario(e.target.value)}
+        aria-describedby={`${base}-help`}
+        onChange={(e) => setComment(e.target.value)}
       />
-      <p id={`${base}-ajuda`} className={estilos.ajuda}>
-        {comentario.length}/{MAXIMO}. Não escreva dados pessoais (CPF, nome,
+      <p id={`${base}-help`} className={styles.help}>
+        {comment.length}/{MAX}. Não escreva dados pessoais (CPF, nome,
         telefone, e-mail).
       </p>
-      {erro && (
-        <p role="alert" className={estilos.erro}>
-          {erro}
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
         </p>
       )}
-      <div className={estilos.botoesAcao}>
-        <button type="submit" className={estilos.botao} disabled={enviando}>
+      <div className={styles.actionButtons}>
+        <button type="submit" className={styles.button} disabled={sending}>
           Confirmar
         </button>
-        <button type="button" className={estilos.botao} onClick={aoFechar}>
+        <button type="button" className={styles.button} onClick={onClose}>
           Cancelar
         </button>
       </div>
@@ -217,80 +217,80 @@ function FormularioDecisao({
   );
 }
 
-function CartaoSugestao({
-  sugestao,
-  podeDecidir,
-  aoConcluir,
+function SuggestionCard({
+  suggestion,
+  canDecide,
+  onDone,
 }: {
-  sugestao: Sugestao;
-  podeDecidir: boolean;
-  aoConcluir: (mensagem: string) => void;
+  suggestion: Suggestion;
+  canDecide: boolean;
+  onDone: (message: string) => void;
 }) {
-  const [acao, setAcao] = useState<Acao | null>(null);
-  const origem = useRef<HTMLButtonElement | null>(null);
-  const decidida = sugestao.status !== "SUGERIDO";
-  const acoes: Acao[] = !podeDecidir
+  const [action, setAction] = useState<Action | null>(null);
+  const source = useRef<HTMLButtonElement | null>(null);
+  const decided = suggestion.status !== "SUGGESTED";
+  const actions: Action[] = !canDecide
     ? []
-    : decidida
-      ? ["REABRIR"]
-      : ["APROVAR", "REJEITAR"];
+    : decided
+      ? ["REOPEN"]
+      : ["APPROVE", "REJECT"];
 
   return (
-    <li className={estilos.cartaoSugestao}>
-      <h3 id={`sugestao-${sugestao.id}`} className={estilos.tituloSugestao}>
-        {descrever(sugestao)}
+    <li className={styles.suggestionCard}>
+      <h3 id={`suggestion-${suggestion.id}`} className={styles.suggestionTitle}>
+        {describeSuggestion(suggestion)}
       </h3>
-      <p className={estilos.ajuda}>
-        Contrato {sugestao.cdContrato} · Regional {sugestao.cdRegional} ·{" "}
-        {origemLegivel(sugestao.origemExtracao)}
+      <p className={styles.help}>
+        Contrato {suggestion.contractCode} · Regional {suggestion.regionCode} ·{" "}
+        {readableSource(suggestion.extractionSource)}
       </p>
-      {sugestao.trechoLiteral && (
-        <figure className={estilos.trecho}>
-          <blockquote>{sugestao.trechoLiteral}</blockquote>
-          {sugestao.nmArquivo && <figcaption>{sugestao.nmArquivo}</figcaption>}
+      {suggestion.literalExcerpt && (
+        <figure className={styles.excerpt}>
+          <blockquote>{suggestion.literalExcerpt}</blockquote>
+          {suggestion.fileName && <figcaption>{suggestion.fileName}</figcaption>}
         </figure>
       )}
-      {decidida && (
+      {decided && (
         <p>
-          <strong>{STATUS[sugestao.status] ?? sugestao.status}</strong> por{" "}
-          {sugestao.decididoPor ?? "usuário removido"}
-          {sugestao.dtDecisao && ` em ${formatarDataHora(sugestao.dtDecisao)}`}
-          {sugestao.motivoRejeicao &&
-            ` · ${MOTIVOS_SUGESTAO[sugestao.motivoRejeicao] ?? sugestao.motivoRejeicao}`}
-          {sugestao.comentarioDecisao && ` · “${sugestao.comentarioDecisao}”`}
+          <strong>{STATUS[suggestion.status] ?? suggestion.status}</strong> por{" "}
+          {suggestion.decidedBy ?? "usuário removido"}
+          {suggestion.decidedAt && ` em ${formatDateTime(suggestion.decidedAt)}`}
+          {suggestion.rejectionReason &&
+            ` · ${SUGGESTION_REASONS[suggestion.rejectionReason] ?? suggestion.rejectionReason}`}
+          {suggestion.decisionComment && ` · “${suggestion.decisionComment}”`}
         </p>
       )}
-      {acoes.length > 0 && (
-        <div className={estilos.botoesAcao}>
-          {acoes.map((a) => (
+      {actions.length > 0 && (
+        <div className={styles.actionButtons}>
+          {actions.map((a) => (
             <button
               key={a}
               type="button"
-              className={estilos.botao}
-              aria-expanded={acao === a}
-              aria-describedby={`sugestao-${sugestao.id}`}
+              className={styles.button}
+              aria-expanded={action === a}
+              aria-describedby={`suggestion-${suggestion.id}`}
               onClick={(e) => {
-                origem.current = e.currentTarget;
-                setAcao(a);
+                source.current = e.currentTarget;
+                setAction(a);
               }}
             >
-              {ACOES[a]}
+              {ACTIONS[a]}
             </button>
           ))}
         </div>
       )}
-      {acao && (
-        <FormularioDecisao
-          key={acao}
-          sugestao={sugestao}
-          acao={acao}
-          aoFechar={() => {
-            setAcao(null);
-            origem.current?.focus();
+      {action && (
+        <DecisionForm
+          key={action}
+          suggestion={suggestion}
+          action={action}
+          onClose={() => {
+            setAction(null);
+            source.current?.focus();
           }}
-          aoConcluir={(mensagem) => {
-            setAcao(null);
-            aoConcluir(mensagem);
+          onDone={(message) => {
+            setAction(null);
+            onDone(message);
           }}
         />
       )}
@@ -298,81 +298,81 @@ function CartaoSugestao({
   );
 }
 
-export function Sugestoes({
-  situacao,
-  sugestoes,
-  falhas,
-  podeDecidir,
+export function Suggestions({
+  state,
+  suggestions,
+  failures,
+  canDecide,
 }: {
-  situacao: Situacao;
-  sugestoes: Resultado<Sugestao>;
-  falhas: Resultado<FalhaExtracao>;
-  podeDecidir: boolean;
+  state: SuggestionState;
+  suggestions: Result<Suggestion>;
+  failures: Result<ExtractionFailure>;
+  canDecide: boolean;
 }) {
   const router = useRouter();
-  const [mensagem, setMensagem] = useState<string | null>(null);
-  const [erroFalha, setErroFalha] = useState<string | null>(null);
-  const [pedindo, setPedindo] = useState<string | null>(null);
-  const regiaoMensagem = useRef<HTMLParagraphElement>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [failureError, setFailureError] = useState<string | null>(null);
+  const [requesting, setRequesting] = useState<string | null>(null);
+  const messageRegion = useRef<HTMLParagraphElement>(null);
 
-  function concluir(texto: string) {
-    setMensagem(texto);
-    regiaoMensagem.current?.focus();
+  function finish(text: string) {
+    setMessage(text);
+    messageRegion.current?.focus();
     router.refresh();
   }
 
-  async function tentarDeNovo(falha: FalhaExtracao) {
-    setErroFalha(null);
-    setPedindo(falha.idAnexo);
-    const resposta = await enviar(
-      `/api/extracao/${falha.idAnexo}/tentar-de-novo`,
+  async function retry(failure: ExtractionFailure) {
+    setFailureError(null);
+    setRequesting(failure.attachmentId);
+    const response = await send(
+      `/api/extraction/${failure.attachmentId}/retry`,
       {},
     );
-    setPedindo(null);
-    if (resposta?.status === 401) router.replace("/login?expirou=1");
-    else if (resposta?.ok) {
-      concluir(`O documento ${falha.nmArquivo} voltou para a fila de leitura.`);
-    } else if (resposta?.status === 409) {
-      concluir(
-        `Outra pessoa já pediu nova leitura de ${falha.nmArquivo}. A lista foi atualizada.`,
+    setRequesting(null);
+    if (response?.status === 401) router.replace("/login?expired=1");
+    else if (response?.ok) {
+      finish(`O documento ${failure.fileName} voltou para a fila de leitura.`);
+    } else if (response?.status === 409) {
+      finish(
+        `Outra pessoa já pediu nova leitura de ${failure.fileName}. A lista foi atualizada.`,
       );
-    } else if (resposta?.status === 404) {
-      concluir(
-        `O documento ${falha.nmArquivo} não existe mais. A lista foi atualizada.`,
+    } else if (response?.status === 404) {
+      finish(
+        `O documento ${failure.fileName} não existe mais. A lista foi atualizada.`,
       );
     } else
-      setErroFalha("Não foi possível pedir uma nova leitura. Tente novamente.");
+      setFailureError("Não foi possível pedir uma nova leitura. Tente novamente.");
   }
 
-  const lista = falhas.ok ? falhas.dados : [];
+  const list = failures.ok ? failures.data : [];
 
   return (
     <div>
-      {lista.length > 0 && (
+      {list.length > 0 && (
         <div
           role="region"
           aria-label="Documentos com falha"
-          className={estilos.faixaFalhas}
+          className={styles.failureBand}
         >
           <p>
             <strong>
-              {lista.length === 1
+              {list.length === 1
                 ? "1 documento não pôde ser lido pela IA."
-                : `${lista.length} documentos não puderam ser lidos pela IA.`}
+                : `${list.length} documentos não puderam ser lidos pela IA.`}
             </strong>
           </p>
           <ul>
-            {lista.map((f) => (
-              <li key={f.idAnexo}>
-                {f.nmArquivo} (contrato {f.cdContrato}, {f.tentativas}{" "}
+            {list.map((f) => (
+              <li key={f.attachmentId}>
+                {f.fileName} (contrato {f.contractCode}, {f.attempts}{" "}
                 tentativas){" "}
-                {podeDecidir && (
+                {canDecide && (
                   <button
                     type="button"
-                    className={estilos.botao}
-                    aria-label={`Tentar de novo: ${f.nmArquivo}`}
-                    disabled={pedindo === f.idAnexo}
-                    onClick={() => tentarDeNovo(f)}
+                    className={styles.button}
+                    aria-label={`Tentar de novo: ${f.fileName}`}
+                    disabled={requesting === f.attachmentId}
+                    onClick={() => retry(f)}
                   >
                     Tentar de novo
                   </button>
@@ -380,56 +380,56 @@ export function Sugestoes({
               </li>
             ))}
           </ul>
-          {erroFalha && (
-            <p role="alert" className={estilos.erro}>
-              {erroFalha}
+          {failureError && (
+            <p role="alert" className={styles.error}>
+              {failureError}
             </p>
           )}
         </div>
       )}
-      <nav aria-label="Situação das sugestões" className={estilos.abas}>
+      <nav aria-label="Situação das sugestões" className={styles.tabs}>
         <Link
-          href="/?aba=sugestoes"
-          className={estilos.aba}
-          aria-current={situacao === "PENDENTE" ? "page" : undefined}
+          href="/?tab=suggestions"
+          className={styles.tab}
+          aria-current={state === "PENDING" ? "page" : undefined}
         >
           Esperando decisão
         </Link>
         <Link
-          href="/?aba=sugestoes&situacao=DECIDIDA"
-          className={estilos.aba}
-          aria-current={situacao === "DECIDIDA" ? "page" : undefined}
+          href="/?tab=suggestions&state=DECIDED"
+          className={styles.tab}
+          aria-current={state === "DECIDED" ? "page" : undefined}
         >
           Já decididas
         </Link>
       </nav>
       <p
         role="status"
-        ref={regiaoMensagem}
+        ref={messageRegion}
         tabIndex={-1}
-        className={estilos.aviso}
+        className={styles.notice}
       >
-        {mensagem}
+        {message}
       </p>
-      {!sugestoes.ok ? (
-        <p role="alert" className={estilos.erro}>
+      {!suggestions.ok ? (
+        <p role="alert" className={styles.error}>
           Não foi possível carregar as sugestões agora. Tente novamente em
           instantes.
         </p>
-      ) : sugestoes.dados.length === 0 ? (
-        <p className={estilos.vazio}>
-          {situacao === "PENDENTE"
+      ) : suggestions.data.length === 0 ? (
+        <p className={styles.empty}>
+          {state === "PENDING"
             ? "Nenhuma sugestão esperando decisão."
             : "Nenhuma sugestão decidida ainda."}
         </p>
       ) : (
-        <ul className={estilos.listaSugestoes}>
-          {sugestoes.dados.map((s) => (
-            <CartaoSugestao
+        <ul className={styles.suggestionList}>
+          {suggestions.data.map((s) => (
+            <SuggestionCard
               key={s.id}
-              sugestao={s}
-              podeDecidir={podeDecidir}
-              aoConcluir={concluir}
+              suggestion={s}
+              canDecide={canDecide}
+              onDone={finish}
             />
           ))}
         </ul>

@@ -4,7 +4,7 @@
   min-height: 100vh;
 }
 
-.lateral {
+.sidebar {
   position: sticky;
   top: 0;
   display: flex;
@@ -12,32 +12,32 @@
   gap: 1.5rem;
   height: 100vh;
   padding: 1.5rem 1rem;
-  border-right: 1px solid var(--borda);
-  background: var(--superficie);
+  border-right: 1px solid var(--border);
+  background: var(--surface);
 }
 
-.marca {
+.brand {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  color: var(--texto);
+  color: var(--text);
   font-weight: 700;
   text-decoration: none;
   line-height: 1.2;
 }
 
-.submarca {
+.subBrand {
   display: block;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--texto-suave);
+  color: var(--text-muted);
 }
 
-.botaoMenu {
+.menuButton {
   display: none;
 }
 
-.painelMenu {
+.menuPanel {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -53,46 +53,46 @@
   list-style: none;
 }
 
-.itemMenu {
+.menuItem {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
-  border-radius: var(--raio-p);
-  color: var(--texto-suave);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
   font-weight: 500;
   text-decoration: none;
 }
 
-.itemMenu:hover {
-  background: var(--superficie-2);
-  color: var(--texto);
+.menuItem:hover {
+  background: var(--surface-2);
+  color: var(--text);
 }
 
-.itemMenu[aria-current="page"] {
-  background: var(--azul);
-  color: var(--texto);
+.menuItem[aria-current="page"] {
+  background: var(--blue);
+  color: var(--text);
   font-weight: 600;
 }
 
-.rotuloMenu {
+.menuLabel {
   flex: 1;
 }
 
-.contador {
+.counter {
   min-width: 1.75rem;
   padding: 0.0625rem 0.5rem;
   border-radius: 999px;
-  background: var(--superficie);
-  border: 1px solid var(--borda);
-  color: var(--texto);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
   font-size: 0.8125rem;
   font-weight: 600;
   text-align: center;
 }
 
-.oculto {
+.srOnly {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -101,20 +101,20 @@
   white-space: nowrap;
 }
 
-.usuario {
+.user {
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: 0.5rem 0.75rem;
   padding: 0.75rem;
-  border-top: 1px solid var(--borda);
+  border-top: 1px solid var(--border);
 }
 
-.usuario form {
+.user form {
   grid-column: 1 / -1;
 }
 
-.usuario .botao {
+.user .button {
   width: 100%;
 }
 
@@ -124,18 +124,18 @@
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 50%;
-  background: var(--texto);
+  background: var(--text);
   color: #ffffff;
   font-size: 0.8125rem;
   font-weight: 700;
 }
 
-.quem {
+.who {
   font-size: 0.875rem;
   font-weight: 500;
 }
 
-.conteudo {
+.content {
   display: grid;
   align-content: start;
   gap: 1.5rem;
@@ -143,100 +143,100 @@
   padding: 2rem clamp(1rem, 3vw, 2.5rem);
 }
 
-.conteudo:focus {
+.content:focus {
   outline: none;
 }
 
-.saudacao h1 {
+.greeting h1 {
   margin: 0.25rem 0 0.25rem;
   font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
-.saudacao p {
+.greeting p {
   margin: 0;
-  color: var(--texto-suave);
+  color: var(--text-muted);
 }
 
-.painel,
-.coluna,
-.assistente,
-.linhaDoTempo {
+.panel,
+.column,
+.assistant,
+.timeline {
   min-width: 0;
   padding: 1.25rem;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-  background: var(--superficie);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
-.topoPainel {
+.panelTop {
   margin-bottom: 1rem;
 }
 
-.topoPainel h2,
-.coluna > h2,
-.assistente > h2,
-.linhaDoTempo > h2,
-.decisao > h2 {
+.panelTop h2,
+.column > h2,
+.assistant > h2,
+.timeline > h2,
+.decision > h2 {
   margin: 0 0 0.25rem;
   font-size: 1.125rem;
   font-weight: 600;
 }
 
-.origem {
+.source {
   margin: 0 0 1rem;
   font-size: 0.875rem;
-  color: var(--texto-suave);
+  color: var(--text-muted);
 }
 
-.botao,
-.botaoLink {
+.button,
+.linkButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 2.75rem;
   padding: 0.625rem 1.25rem;
-  border: 1.5px solid var(--texto);
+  border: 1.5px solid var(--text);
   border-radius: 0.25rem;
-  background: var(--superficie);
-  color: var(--texto);
+  background: var(--surface);
+  color: var(--text);
   font-size: 0.8125rem;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
 }
 
-.botao:hover,
-.botaoLink:hover {
-  background: var(--superficie-2);
+.button:hover,
+.linkButton:hover {
+  background: var(--surface-2);
 }
 
-.botao[type="submit"] {
-  border-color: var(--azul);
-  background: var(--azul);
-  color: var(--texto);
+.button[type="submit"] {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--text);
 }
 
-.botao[type="submit"]:hover {
-  border-color: var(--texto);
+.button[type="submit"]:hover {
+  border-color: var(--text);
 }
 
-.usuario .botao[type="submit"] {
-  border-color: var(--texto);
-  background: var(--superficie);
-  color: var(--texto);
+.user .button[type="submit"] {
+  border-color: var(--text);
+  background: var(--surface);
+  color: var(--text);
 }
 
-.botao:disabled,
-.botao[type="submit"]:disabled {
-  border-color: var(--borda);
-  background: var(--superficie-2);
-  color: var(--texto-suave);
+.button:disabled,
+.button[type="submit"]:disabled {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
   cursor: not-allowed;
 }
 
-.voltar {
+.back {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -245,47 +245,47 @@
   font-weight: 500;
 }
 
-.selos {
+.badges {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.seloNeutro {
+.neutralBadge {
   display: inline-block;
   padding: 0.125rem 0.625rem;
   border-radius: 999px;
-  background: var(--borda);
+  background: var(--border);
   font-size: 0.8125rem;
   font-weight: 500;
 }
 
-.cabecalhoAlerta h1 {
+.alertHeader h1 {
   margin: 0.75rem 0 0.25rem;
   font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2rem);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
-.valoresAlerta {
+.alertValues {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
   margin: 1.25rem 0;
 }
 
-.valoresAlerta div {
+.alertValues div {
   padding: 0.875rem 1rem;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-p);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
-.valoresAlerta dt {
+.alertValues dt {
   font-size: 0.875rem;
-  color: var(--texto-suave);
+  color: var(--text-muted);
 }
 
-.valoresAlerta dd {
+.alertValues dd {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 600;
@@ -293,22 +293,22 @@
   overflow-wrap: anywhere;
 }
 
-.decisao {
+.decision {
   padding-top: 1rem;
-  border-top: 1px solid var(--borda);
+  border-top: 1px solid var(--border);
 }
 
-.figura {
+.figure {
   margin: 0;
 }
 
-.figura figcaption {
+.figure figcaption {
   margin-top: 0.5rem;
   font-size: 0.875rem;
-  color: var(--texto-suave);
+  color: var(--text-muted);
 }
 
-.sugestoesPergunta {
+.questionSuggestions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -316,7 +316,7 @@
   margin-bottom: 0.75rem;
 }
 
-.sugestoesPergunta ul {
+.questionSuggestions ul {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -325,22 +325,22 @@
   list-style: none;
 }
 
-.pilula {
+.pill {
   min-height: 2.25rem;
   padding: 0.375rem 0.875rem;
-  border: 1px solid var(--borda-forte);
+  border: 1px solid var(--border-strong);
   border-radius: 0.25rem;
-  background: var(--superficie);
-  color: var(--texto);
+  background: var(--surface);
+  color: var(--text);
   font-size: 0.875rem;
   cursor: pointer;
 }
 
-.pilula:hover {
-  border-color: var(--texto);
+.pill:hover {
+  border-color: var(--text);
 }
 
-.faixaIndicadores {
+.indicatorBand {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1rem;
@@ -349,32 +349,32 @@
   list-style: none;
 }
 
-.indicador {
+.indicator {
   display: grid;
   gap: 0.25rem;
   padding: 1.125rem 1.25rem;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-  background: var(--superficie);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
-.iconeIndicador {
+.indicatorIcon {
   display: block;
   margin-bottom: 0.5rem;
-  color: var(--texto-suave);
+  color: var(--text-muted);
 }
 
-.apoioIndicador {
+.indicatorHint {
   font-size: 0.8125rem;
-  color: var(--texto-suave);
+  color: var(--text-muted);
 }
 
-.rotuloIndicador {
+.indicatorLabel {
   font-size: 0.875rem;
-  color: var(--texto-suave);
+  color: var(--text-muted);
 }
 
-.valorIndicador {
+.indicatorValue {
   white-space: nowrap;
   font-size: clamp(1.375rem, 0.9rem + 1vw, 2rem);
   font-weight: 700;
@@ -382,84 +382,84 @@
   font-variant-numeric: tabular-nums;
 }
 
-.abas {
+.tabs {
   display: flex;
   gap: 0.25rem;
   margin: 1.25rem 0 1rem;
-  border-bottom: 1px solid var(--borda);
+  border-bottom: 1px solid var(--border);
 }
 
-.aba {
+.tab {
   margin-bottom: -1px;
   padding: 0.625rem 1rem;
   border-bottom: 3px solid transparent;
-  color: var(--texto-suave);
+  color: var(--text-muted);
   font-weight: 500;
   text-decoration: none;
 }
 
-.aba:hover {
-  color: var(--texto);
+.tab:hover {
+  color: var(--text);
 }
 
-.aba[aria-current="page"] {
-  border-bottom-color: var(--texto);
-  color: var(--texto);
+.tab[aria-current="page"] {
+  border-bottom-color: var(--text);
+  color: var(--text);
   font-weight: 600;
 }
 
-.rolagem {
+.scroller {
   overflow-x: auto;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-p);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
-.tabela {
+.table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9375rem;
 }
 
-.tabela caption {
+.table caption {
   padding: 0.875rem 1rem;
-  border-bottom: 1px solid var(--borda);
+  border-bottom: 1px solid var(--border);
   text-align: left;
   font-weight: 600;
 }
 
-.tabela thead th {
-  color: var(--texto-suave);
+.table thead th {
+  color: var(--text-muted);
   font-size: 0.875rem;
   font-weight: 500;
 }
 
-.tabela th,
-.tabela td {
+.table th,
+.table td {
   padding: 0.75rem 1rem;
-  border-top: 1px solid var(--borda);
+  border-top: 1px solid var(--border);
   text-align: left;
   vertical-align: middle;
 }
 
-.tabela thead th {
+.table thead th {
   border-top: 0;
-  background: var(--superficie-2);
+  background: var(--surface-2);
 }
 
-.tabela tbody tr:hover {
-  background: var(--superficie-2);
+.table tbody tr:hover {
+  background: var(--surface-2);
 }
 
-.nomeExcecao {
+.exceptionName {
   font-weight: 500;
 }
 
-.tabela .numero {
+.table .numeric {
   text-align: right;
   white-space: nowrap;
 }
 
-.selo {
+.badge {
   display: inline-block;
   padding: 0.125rem 0.625rem;
   border-radius: 999px;
@@ -467,141 +467,141 @@
   font-weight: 600;
 }
 
-.alta {
-  background: var(--texto);
+.high {
+  background: var(--text);
   color: #ffffff;
 }
 
-.media {
-  background: var(--azul);
-  color: var(--texto);
+.medium {
+  background: var(--blue);
+  color: var(--text);
 }
 
-.baixa {
-  background: var(--borda);
-  color: var(--texto);
+.low {
+  background: var(--border);
+  color: var(--text);
 }
 
-.memoria summary {
+.memo summary {
   cursor: pointer;
-  color: var(--texto);
+  color: var(--text);
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
   white-space: nowrap;
 }
 
-.memoria dl {
+.memo dl {
   display: grid;
   grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
   gap: 0.25rem 0.75rem;
   margin: 0.5rem 0;
 }
 
-.par {
+.pair {
   display: contents;
 }
 
-.memoria dt {
+.memo dt {
   font-weight: 600;
 }
 
-.memoria dd {
+.memo dd {
   margin: 0;
 }
 
-.memoria dt,
-.memoria dd,
-.memoria li {
+.memo dt,
+.memo dd,
+.memo li {
   overflow-wrap: anywhere;
 }
 
-.memoria ol {
+.memo ol {
   margin: 0.5rem 0;
   padding-left: 1.25rem;
 }
 
-.vazio,
-.erro {
+.empty,
+.error {
   margin: 0;
   padding: 1rem;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-p);
-  background: var(--superficie-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
 }
 
-.erro {
-  border: 1px solid var(--texto);
+.error {
+  border: 1px solid var(--text);
   border-left-width: 4px;
-  background: var(--superficie);
-  color: var(--texto);
+  background: var(--surface);
+  color: var(--text);
 }
 
-.erro::before {
+.error::before {
   content: "Erro: ";
   font-weight: 700;
 }
 
-.acoes {
+.actions {
   display: grid;
   gap: 0.5rem;
   min-width: 14rem;
 }
 
-.botoesAcao {
+.actionButtons {
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem;
 }
 
-.formDecisao {
+.decisionForm {
   display: grid;
   gap: 0.375rem;
   padding: 0.75rem;
-  border: 1px solid var(--borda);
+  border: 1px solid var(--border);
   border-radius: 0.375rem;
 }
 
-.formDecisao select,
-.formDecisao textarea {
+.decisionForm select,
+.decisionForm textarea {
   font: inherit;
   padding: 0.375rem;
 }
 
-.ajuda {
+.help {
   margin: 0;
   font-size: 0.875rem;
-  color: var(--texto-suave);
+  color: var(--text-muted);
 }
 
-.aviso {
+.notice {
   margin: 0;
-  color: var(--texto);
+  color: var(--text);
 }
 
-.historico {
+.history {
   margin: 0;
   padding-left: 1.25rem;
   font-size: 0.875rem;
 }
 
-.obsoleta {
+.obsolete {
   display: block;
   margin-top: 0.25rem;
   font-size: 0.875rem;
-  color: var(--texto-suave);
+  color: var(--text-muted);
 }
 
-.vigente {
+.inForce {
   margin: 0.75rem 0 1rem;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--borda);
-  border-left: 4px solid var(--azul);
-  border-radius: var(--raio-p);
-  background: var(--superficie-2);
-  color: var(--texto);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--blue);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
 }
-.faixas {
+.bands {
   position: relative;
   display: grid;
   gap: 0;
@@ -609,76 +609,76 @@
   padding: 0;
   list-style: none;
 }
-.faixas li {
+.bands li {
   position: relative;
   padding: 0.375rem 0 0.875rem 2rem;
 }
-.faixas li::before {
+.bands li::before {
   content: "";
   position: absolute;
   left: 0.3125rem;
   top: 0.5rem;
   width: 0.75rem;
   height: 0.75rem;
-  border: 2px solid var(--borda-forte);
+  border: 2px solid var(--border-strong);
   border-radius: 50%;
-  background: var(--superficie);
+  background: var(--surface);
 }
-.faixas li::after {
+.bands li::after {
   content: "";
   position: absolute;
   left: 0.6875rem;
   top: 1.375rem;
   bottom: 0;
   width: 2px;
-  background: var(--borda);
+  background: var(--border);
 }
-.faixas li:last-child::after {
+.bands li:last-child::after {
   display: none;
 }
-.competencia {
+.serviceDate {
   font-weight: 700;
 }
-.faixas .competencia::before {
-  border-color: var(--texto);
-  background: var(--verde);
+.bands .serviceDate::before {
+  border-color: var(--text);
+  background: var(--green);
 }
-.aplicado {
+.applied {
   font-weight: 600;
 }
-.faixas .aplicado::before {
-  border-color: var(--texto);
-  background: var(--azul);
+.bands .applied::before {
+  border-color: var(--text);
+  background: var(--blue);
 }
-.sugerido {
-  color: var(--texto-suave);
+.suggested {
+  color: var(--text-muted);
   font-style: italic;
 }
-.faixas .sugerido::before {
-  border-color: var(--borda-forte);
-  background: var(--superficie-2);
+.bands .suggested::before {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
 }
-.colunas {
+.columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   gap: 1.25rem;
   align-items: start;
 }
-.clausula {
+.clause {
   margin: 0;
   padding: 0.75rem 1rem;
-  border-left: 3px solid var(--texto);
-  border-radius: 0 var(--raio-p) var(--raio-p) 0;
-  background: var(--superficie-2);
+  border-left: 3px solid var(--text);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface-2);
   white-space: pre-wrap;
 }
-.minuta {
+.draft {
   white-space: pre-wrap;
   font-family: inherit;
   margin: 0 0 0.75rem;
 }
 
-.listaSugestoes {
+.suggestionList {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -686,62 +686,62 @@
   gap: 1rem;
 }
 
-.cartaoSugestao {
+.suggestionCard {
   display: grid;
   gap: 0.5rem;
   padding: 1rem 1.25rem;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-p);
-  background: var(--superficie);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
 }
 
-.tituloSugestao {
+.suggestionTitle {
   margin: 0;
   font-size: 1.05rem;
 }
 
-.trecho {
+.excerpt {
   margin: 0;
   padding: 0.5rem 0.75rem;
-  border-left: 3px solid var(--texto);
-  background: var(--superficie-2);
+  border-left: 3px solid var(--text);
+  background: var(--surface-2);
 }
 
-.trecho blockquote {
+.excerpt blockquote {
   margin: 0;
   white-space: pre-wrap;
 }
 
-.trecho figcaption {
+.excerpt figcaption {
   margin-top: 0.25rem;
   font-size: 0.875rem;
-  color: var(--texto-suave);
+  color: var(--text-muted);
 }
 
-.faixaFalhas {
+.failureBand {
   margin: 1rem 0;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--borda);
-  border-left: 4px solid var(--texto);
-  border-radius: var(--raio-p);
-  background: var(--superficie-2);
-  color: var(--texto);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--text);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
 }
 
-.faixaFalhas ul {
+.failureBand ul {
   margin: 0.5rem 0 0;
   padding-left: 1.25rem;
 }
 
-.formDecisao textarea,
-.formDecisao select {
-  border: 1px solid var(--borda-forte);
-  border-radius: var(--raio-p);
+.decisionForm textarea,
+.decisionForm select {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   padding: 0.5rem 0.75rem;
 }
 
 @media (max-width: 1280px) {
-  .faixaIndicadores {
+  .indicatorBand {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -751,14 +751,14 @@
     grid-template-columns: 1fr;
   }
 
-  .conteudo {
+  .content {
     padding: 1.25rem 0.75rem;
   }
 
-  .lateral {
+  .sidebar {
     position: static;
     border-right: 0;
-    border-bottom: 1px solid var(--borda);
+    border-bottom: 1px solid var(--border);
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
@@ -767,32 +767,32 @@
     padding: 0.75rem 1rem;
   }
 
-  .botaoMenu {
+  .menuButton {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
     padding: 0.5rem 1rem;
-    border: 1.5px solid var(--texto);
+    border: 1.5px solid var(--text);
     border-radius: 0.25rem;
-    background: var(--superficie);
-    color: var(--texto);
+    background: var(--surface);
+    color: var(--text);
     font-size: 0.8125rem;
     font-weight: 700;
     cursor: pointer;
   }
 
-  .painelMenu {
+  .menuPanel {
     display: none;
     flex-basis: 100%;
   }
 
-  .painelMenu[data-aberto="true"] {
+  .menuPanel[data-open="true"] {
     display: flex;
   }
 }
 
 @media (max-width: 700px) {
-  .tabelaCartoes thead {
+  .cardTable thead {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -800,24 +800,24 @@
     clip: rect(0 0 0 0);
   }
 
-  .tabelaCartoes,
-  .tabelaCartoes tbody,
-  .tabelaCartoes tr,
-  .tabelaCartoes td {
+  .cardTable,
+  .cardTable tbody,
+  .cardTable tr,
+  .cardTable td {
     display: block;
     width: 100%;
   }
 
-  .tabelaCartoes tr {
+  .cardTable tr {
     padding: 0.75rem 1rem;
-    border-top: 1px solid var(--borda);
+    border-top: 1px solid var(--border);
   }
 
-  .tabelaCartoes tr:first-child {
+  .cardTable tr:first-child {
     border-top: 0;
   }
 
-  .tabelaCartoes td {
+  .cardTable td {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
@@ -826,50 +826,50 @@
     text-align: right;
   }
 
-  .tabelaCartoes td[data-rotulo]::before {
-    content: attr(data-rotulo);
-    color: var(--texto-suave);
+  .cardTable td[data-label]::before {
+    content: attr(data-label);
+    color: var(--text-muted);
     font-size: 0.875rem;
     text-align: left;
   }
 
-  .tabelaCartoes td:last-child {
+  .cardTable td:last-child {
     justify-content: stretch;
     padding-top: 0.5rem;
   }
 
-  .tabelaCartoes td:last-child .botaoLink {
+  .cardTable td:last-child .linkButton {
     width: 100%;
   }
 
-  .valoresAlerta {
+  .alertValues {
     grid-template-columns: 1fr;
   }
 
-  .faixaIndicadores {
+  .indicatorBand {
     grid-template-columns: 1fr;
   }
 
-  .indicador {
+  .indicator {
     padding: 0.875rem 1rem;
   }
 
-  .memoria dl {
+  .memo dl {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .iconeIndicador {
+  .indicatorIcon {
     display: none;
   }
 
-  .apoioIndicador {
+  .indicatorHint {
     display: none;
   }
 
-  .painel,
-  .coluna,
-  .assistente,
-  .linhaDoTempo {
+  .panel,
+  .column,
+  .assistant,
+  .timeline {
     padding: 1rem;
   }
 }

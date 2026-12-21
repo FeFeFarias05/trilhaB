@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
-import { bffUrl, cookieSeguro } from "../../../lib/config";
-import { ipDoCliente } from "../../../lib/ip";
-import { mesmaOrigem } from "../../../lib/origem";
-import { COOKIE_TOKEN, DURACAO_SESSAO_SEGUNDOS } from "../../../lib/sessao";
+import { bffUrl, secureCookie } from "../../../lib/config";
+import { clientIp } from "../../../lib/ip";
+import { sameOrigin } from "../../../lib/origin";
+import { COOKIE_TOKEN, SESSION_DURATION_SECONDS } from "../../../lib/session";
 
-const resposta = (mensagem: string, status: number) =>
-  NextResponse.json({ mensagem }, { status });
+const errorResponse = (message: string, status: number) =>
+  NextResponse.json({ message }, { status });
 
 export async function POST(request: Request): Promise<NextResponse> {
-  if (!mesmaOrigem(request.headers))
-    return resposta("requisição recusada", 403);
+  if (!sameOrigin(request.headers))
+    return errorResponse("requisição recusada", 403);
   const base = bffUrl();
   if (
     !request.headers
@@ -17,23 +17,23 @@ export async function POST(request: Request): Promise<NextResponse> {
       ?.toLowerCase()
       .startsWith("application/json")
   ) {
-    return resposta("requisição inválida", 415);
+    return errorResponse("requisição inválida", 415);
   }
-  const corpo: unknown = await request.json().catch(() => null);
-  const { email, senha } = (corpo ?? {}) as {
+  const body: unknown = await request.json().catch(() => null);
+  const { email, password } = (body ?? {}) as {
     email?: unknown;
-    senha?: unknown;
+    password?: unknown;
   };
-  if (typeof email !== "string" || typeof senha !== "string") {
-    return resposta("requisição inválida", 400);
+  if (typeof email !== "string" || typeof password !== "string") {
+    return errorResponse("requisição inválida", 400);
   }
-  if (email.length > 254 || senha.length > 128)
-    return resposta("requisição inválida", 400);
+  if (email.length > 254 || password.length > 128)
+    return errorResponse("requisição inválida", 400);
 
   const headers: Record<string, string> = {
     "content-type": "application/json",
   };
-  const ip = ipDoCliente(request.headers);
+  const ip = clientIp(request.headers);
   if (ip) headers["x-forwarded-for"] = ip;
 
   let bff: Response;
@@ -41,31 +41,31 @@ export async function POST(request: Request): Promise<NextResponse> {
     bff = await fetch(`${base}/auth/login`, {
       method: "POST",
       headers,
-      body: JSON.stringify({ email, senha }),
+      body: JSON.stringify({ email, password }),
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
   } catch {
-    return resposta("serviço indisponível", 502);
+    return errorResponse("serviço indisponível", 502);
   }
 
   if (bff.status === 401 || bff.status === 400)
-    return resposta("credenciais inválidas", 401);
-  if (bff.status === 429) return resposta("muitas tentativas", 429);
-  if (!bff.ok) return resposta("serviço indisponível", 502);
+    return errorResponse("credenciais inválidas", 401);
+  if (bff.status === 429) return errorResponse("muitas tentativas", 429);
+  if (!bff.ok) return errorResponse("serviço indisponível", 502);
 
-  const dados: unknown = await bff.json().catch(() => null);
-  const token = (dados as { accessToken?: unknown } | null)?.accessToken;
+  const data: unknown = await bff.json().catch(() => null);
+  const token = (data as { accessToken?: unknown } | null)?.accessToken;
   if (typeof token !== "string" || !token)
-    return resposta("serviço indisponível", 502);
+    return errorResponse("serviço indisponível", 502);
 
-  const sucesso = NextResponse.json({ ok: true });
-  sucesso.cookies.set(COOKIE_TOKEN, token, {
+  const success = NextResponse.json({ ok: true });
+  success.cookies.set(COOKIE_TOKEN, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: cookieSeguro(),
+    secure: secureCookie(),
     path: "/",
-    maxAge: DURACAO_SESSAO_SEGUNDOS,
+    maxAge: SESSION_DURATION_SECONDS,
   });
-  return sucesso;
+  return success;
 }

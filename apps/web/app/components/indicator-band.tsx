@@ -1,48 +1,48 @@
-import { formatarMoeda } from "../../lib/formato";
-import type { Indicadores } from "../../lib/indicadores";
-import estilos from "../cockpit.module.css";
-import { Icone, type NomeIcone } from "./icone";
+import { formatMoney } from "../../lib/format";
+import type { Indicators } from "../../lib/indicators";
+import styles from "../cockpit.module.css";
+import { Icon, type IconName } from "./icons";
 
-const numero = (valor: number | null): string =>
-  valor === null ? "—" : String(valor);
+const numeric = (value: number | null): string =>
+  value === null ? "—" : String(value);
 
-export function FaixaIndicadores({ valores }: { valores: Indicadores }) {
-  const cartoes: [string, string, string, NomeIcone][] = [
+export function IndicatorBand({ values }: { values: Indicators }) {
+  const cards: [string, string, string, IconName][] = [
     [
       "Alertas abertos",
-      numero(valores.abertas),
+      numeric(values.open),
       "Esperando decisão do auditor",
-      "alerta",
+      "alert",
     ],
     [
       "Gravidade alta",
-      numero(valores.altas),
+      numeric(values.high),
       "Entre os alertas abertos",
-      "alerta",
+      "alert",
     ],
     [
       "Cobrado a maior",
-      formatarMoeda(valores.cobradoAMaior),
+      formatMoney(values.overcharged),
       "Soma das diferenças a maior em aberto",
-      "moeda",
+      "money",
     ],
     [
       "Sugestões da IA esperando",
-      numero(valores.sugestoes),
+      numeric(values.suggestions),
       "Só valem depois de aprovadas",
-      "ia",
+      "ai",
     ],
   ];
   return (
-    <ul className={estilos.faixaIndicadores} aria-label="Resumo">
-      {cartoes.map(([rotulo, valor, apoio, icone]) => (
-        <li key={rotulo} className={estilos.indicador}>
-          <span className={estilos.iconeIndicador}>
-            <Icone nome={icone} />
+    <ul className={styles.indicatorBand} aria-label="Resumo">
+      {cards.map(([label, value, hint, icon]) => (
+        <li key={label} className={styles.indicator}>
+          <span className={styles.indicatorIcon}>
+            <Icon name={icon} />
           </span>
-          <span className={estilos.rotuloIndicador}>{rotulo}</span>
-          <span className={estilos.valorIndicador}>{valor}</span>
-          <span className={estilos.apoioIndicador}>{apoio}</span>
+          <span className={styles.indicatorLabel}>{label}</span>
+          <span className={styles.indicatorValue}>{value}</span>
+          <span className={styles.indicatorHint}>{hint}</span>
         </li>
       ))}
     </ul>

@@ -1,23 +1,23 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { buscarWorkspace } from "../../../lib/bff";
-import { formatarMoeda } from "../../../lib/formato";
-import { nomeExcecao } from "../../../lib/nomes-excecao";
-import { COOKIE_TOKEN, lerSessao } from "../../../lib/sessao";
-import { AcoesDecisao } from "../../componentes/acoes-decisao";
-import { Estrutura } from "../../componentes/estrutura";
-import { Icone } from "../../componentes/icone";
+import { fetchWorkspace } from "../../../lib/bff";
+import { formatMoney } from "../../../lib/format";
+import { exceptionName } from "../../../lib/exception-names";
+import { COOKIE_TOKEN, readSession } from "../../../lib/session";
+import { DecisionActions } from "../../components/decision-actions";
+import { Shell } from "../../components/shell";
+import { Icon } from "../../components/icons";
 import {
-  diferencaComSentido,
-  Gravidade,
+  differenceWithDirection,
+  Severity,
   STATUS,
-} from "../../componentes/lista-excecoes";
-import { LinhaDoTempo } from "../../componentes/linha-do-tempo";
-import { MemoriaDeCalculo } from "../../componentes/memoria-calculo";
-import { Minuta } from "../../componentes/minuta";
-import { PerguntarContrato } from "../../componentes/perguntar-contrato";
-import estilos from "../../cockpit.module.css";
+} from "../../components/exception-list";
+import { Timeline } from "../../components/timeline";
+import { CalculationMemoPanel } from "../../components/calculation-memo";
+import { Draft } from "../../components/draft";
+import { AskContract } from "../../components/ask-contract";
+import styles from "../../cockpit.module.css";
 
 const ID = /^[1-9]\d{0,9}$/;
 
@@ -27,15 +27,15 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const workspace = ID.test(id) ? await buscarWorkspace(id) : null;
+  const workspace = ID.test(id) ? await fetchWorkspace(id) : null;
   return {
     title: workspace
-      ? `${nomeExcecao(workspace.excecao.codigo)} · ${workspace.excecao.cdContrato}`
+      ? `${exceptionName(workspace.exception.code)} · ${workspace.exception.contractCode}`
       : "Alerta",
   };
 }
 
-export default async function PaginaExcecao({
+export default async function ExceptionPage({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -43,113 +43,113 @@ export default async function PaginaExcecao({
   const { id } = await params;
   if (!ID.test(id)) notFound();
   const token = (await cookies()).get(COOKIE_TOKEN)?.value;
-  const sessao = token ? lerSessao(token) : null;
-  if (!sessao) redirect("/login?expirou=1");
-  const workspace = await buscarWorkspace(id);
+  const session = token ? readSession(token) : null;
+  if (!session) redirect("/login?expired=1");
+  const workspace = await fetchWorkspace(id);
 
   return (
-    <Estrutura sessao={sessao} ativa="excecoes">
-      <Link href="/" className={estilos.voltar}>
-        <Icone nome="voltar" />
+    <Shell session={session} active="exceptions">
+      <Link href="/" className={styles.back}>
+        <Icon name="back" />
         Voltar para as exceções
       </Link>
       {!workspace ? (
-        <p role="alert" className={estilos.erro}>
+        <p role="alert" className={styles.error}>
           Não foi possível carregar o alerta agora. Tente novamente em
           instantes.
         </p>
       ) : (
         <>
           <section
-            aria-labelledby="titulo-alerta"
-            className={`${estilos.painel} ${estilos.cabecalhoAlerta}`}
+            aria-labelledby="alert-title"
+            className={`${styles.panel} ${styles.alertHeader}`}
           >
-            <div className={estilos.selos}>
-              <Gravidade valor={workspace.excecao.gravidade} />
-              <span className={estilos.seloNeutro}>
-                {STATUS[workspace.excecao.status] ?? workspace.excecao.status}
+            <div className={styles.badges}>
+              <Severity amount={workspace.exception.severity} />
+              <span className={styles.neutralBadge}>
+                {STATUS[workspace.exception.status] ?? workspace.exception.status}
               </span>
-              <span className={estilos.seloNeutro}>
-                Contrato {workspace.excecao.cdContrato}
+              <span className={styles.neutralBadge}>
+                Contrato {workspace.exception.contractCode}
               </span>
             </div>
-            <h1 id="titulo-alerta">{nomeExcecao(workspace.excecao.codigo)}</h1>
-            {workspace.excecao.obsoleta && (
-              <p className={estilos.ajuda}>
+            <h1 id="alert-title">{exceptionName(workspace.exception.code)}</h1>
+            {workspace.exception.obsolete && (
+              <p className={styles.help}>
                 Não detectada na última auditoria.
               </p>
             )}
-            <dl className={estilos.valoresAlerta}>
+            <dl className={styles.alertValues}>
               <div>
                 <dt>Valor cobrado</dt>
-                <dd>{formatarMoeda(workspace.excecao.valorCobrado)}</dd>
+                <dd>{formatMoney(workspace.exception.chargedAmount)}</dd>
               </div>
               <div>
                 <dt>Valor devido</dt>
-                <dd>{formatarMoeda(workspace.excecao.valorDevido)}</dd>
+                <dd>{formatMoney(workspace.exception.dueAmount)}</dd>
               </div>
               <div>
                 <dt>Diferença</dt>
-                <dd>{diferencaComSentido(workspace.excecao)}</dd>
+                <dd>{differenceWithDirection(workspace.exception)}</dd>
               </div>
             </dl>
-            <div className={estilos.decisao}>
+            <div className={styles.decision}>
               <h2>Decisão do auditor</h2>
-              <AcoesDecisao
-                id={workspace.excecao.id}
-                status={workspace.excecao.status}
-                podeDecidir={sessao.papel === "AUDITOR"}
+              <DecisionActions
+                id={workspace.exception.id}
+                status={workspace.exception.status}
+                canDecide={session.role === "AUDITOR"}
               />
             </div>
           </section>
-          <LinhaDoTempo
-            dados={workspace.linhaDoTempo}
-            competencia={workspace.competencia}
+          <Timeline
+            data={workspace.timeline}
+            serviceDate={workspace.serviceDate}
           />
-          <div className={estilos.colunas}>
+          <div className={styles.columns}>
             <section
-              className={estilos.coluna}
-              aria-labelledby="titulo-memoria"
+              className={styles.column}
+              aria-labelledby="memo-title"
             >
-              <h2 id="titulo-memoria">Memória de cálculo</h2>
-              <p className={estilos.origem}>
+              <h2 id="memo-title">Memória de cálculo</h2>
+              <p className={styles.source}>
                 Calculado pelo sistema a partir das tabelas de origem, sem IA.
               </p>
-              <MemoriaDeCalculo
-                memoria={workspace.excecao.memoriaCalculo}
-                aberta
+              <CalculationMemoPanel
+                memo={workspace.exception.calculationMemo}
+                expanded
               />
             </section>
             <section
-              className={estilos.coluna}
-              aria-labelledby="titulo-clausula"
+              className={styles.column}
+              aria-labelledby="clause-title"
             >
-              <h2 id="titulo-clausula">Cláusula</h2>
-              <p className={estilos.origem}>
+              <h2 id="clause-title">Cláusula</h2>
+              <p className={styles.source}>
                 Texto literal do documento do contrato.
               </p>
-              {workspace.clausula ? (
-                <figure className={estilos.figura}>
-                  <blockquote className={estilos.clausula}>
-                    {workspace.clausula.texto}
+              {workspace.clause ? (
+                <figure className={styles.figure}>
+                  <blockquote className={styles.clause}>
+                    {workspace.clause.text}
                   </blockquote>
-                  {workspace.clausula.nmArquivo && (
+                  {workspace.clause.fileName && (
                     <figcaption>
-                      Fonte: {workspace.clausula.nmArquivo}
+                      Fonte: {workspace.clause.fileName}
                     </figcaption>
                   )}
                 </figure>
               ) : (
                 <p>
-                  Sem cláusula: {workspace.semClausula ?? "não identificada"}.
+                  Sem cláusula: {workspace.noClauseReason ?? "não identificada"}.
                 </p>
               )}
             </section>
-            <Minuta id={workspace.excecao.id} />
+            <Draft id={workspace.exception.id} />
           </div>
-          <PerguntarContrato cdContrato={workspace.excecao.cdContrato} />
+          <AskContract contractCode={workspace.exception.contractCode} />
         </>
       )}
-    </Estrutura>
+    </Shell>
   );
 }

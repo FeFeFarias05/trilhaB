@@ -1,110 +1,110 @@
-export interface MemoriaCalculo {
-  regra: string;
-  entradas: Record<string, string>;
-  passos: string[];
-  resultado: string;
+export interface CalculationMemo {
+  rule: string;
+  inputs: Record<string, string>;
+  steps: string[];
+  result: string;
 }
 
-export interface Excecao {
+export interface Exception {
   id: number;
-  cdContrato: string;
-  idMovimento: number;
-  codigo: string;
-  gravidade: string;
-  sentido: string | null;
-  valorCobrado: string | null;
-  valorDevido: string | null;
-  diferenca: string | null;
+  contractCode: string;
+  movementId: number;
+  code: string;
+  severity: string;
+  direction: string | null;
+  chargedAmount: string | null;
+  dueAmount: string | null;
+  difference: string | null;
   status: string;
-  obsoleta: boolean;
-  memoriaCalculo: unknown;
-  cdRegional: string;
+  obsolete: boolean;
+  calculationMemo: unknown;
+  regionCode: string;
 }
 
-export interface Pendencia {
+export interface PendingItem {
   id: number;
-  cdContrato: string;
-  idMovimento: number;
-  nrDocMiro: string;
-  linha: number;
-  idBoletimRef: string | null;
-  motivo: string;
-  cdRegional: string;
+  contractCode: string;
+  movementId: number;
+  miroDocNumber: string;
+  line: number;
+  measurementRefId: string | null;
+  reason: string;
+  regionCode: string;
 }
 
-export type Resultado<T> = { ok: true; dados: T[] } | { ok: false };
+export type Result<T> = { ok: true; data: T[] } | { ok: false };
 
-export interface Decisao {
-  acao: string;
-  motivo: string | null;
-  comentario: string | null;
-  decisor: string | null;
-  dtDecisao: string;
+export interface Decision {
+  action: string;
+  reason: string | null;
+  comment: string | null;
+  decider: string | null;
+  decidedAt: string;
 }
 
-export interface EventoLinhaDoTempo {
+export interface TimelineEvent {
   id: number;
-  tipo: string;
-  origem: string;
+  type: string;
+  source: string;
   status: string;
-  dtInicio: string | null;
-  dtFim: string | null;
-  valor: string | null;
-  trechoLiteral: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  amount: string | null;
+  literalExcerpt: string | null;
 }
 
-export interface PrecoLinhaDoTempo {
-  idSeq: number;
-  vlUnitario: string | null;
-  dtInicioVigencia: string | null;
-  dtFimVigencia: string | null;
-  nrAditivoOrigem: string | null;
+export interface TimelinePrice {
+  seqId: number;
+  unitPrice: string | null;
+  termStartDate: string | null;
+  termEndDate: string | null;
+  sourceAddendumNumber: string | null;
 }
 
-export interface LinhaDoTempo {
-  dtInicio: string;
-  dtFimOriginal: string;
-  eventos: EventoLinhaDoTempo[];
-  precos: PrecoLinhaDoTempo[];
-  vigenteNaCompetencia: {
-    fimEfetivo: string | null;
-    dataCorte: string | null;
-    suspenso: boolean;
-    idEventosAplicados: number[];
-    precoVigente: PrecoLinhaDoTempo | null;
+export interface Timeline {
+  startDate: string;
+  originalEndDate: string;
+  events: TimelineEvent[];
+  prices: TimelinePrice[];
+  termAtServiceDate: {
+    effectiveEnd: string | null;
+    cutoffDate: string | null;
+    suspended: boolean;
+    appliedEventIds: number[];
+    currentPrice: TimelinePrice | null;
   } | null;
 }
 
 export interface Workspace {
-  excecao: Excecao;
-  competencia: string | null;
-  linhaDoTempo: LinhaDoTempo;
-  clausula: { tipo: string; texto: string; nmArquivo: string | null } | null;
-  semClausula: string | null;
+  exception: Exception;
+  serviceDate: string | null;
+  timeline: Timeline;
+  clause: { type: string; text: string; fileName: string | null } | null;
+  noClauseReason: string | null;
 }
 
-export interface Sugestao {
+export interface Suggestion {
   id: number;
-  cdContrato: string;
-  cdRegional: string;
-  tipo: string;
-  dtInicio: string | null;
-  dtFim: string | null;
-  valor: string | null;
-  trechoLiteral: string | null;
-  nmArquivo: string | null;
-  origemExtracao: string | null;
+  contractCode: string;
+  regionCode: string;
+  type: string;
+  startDate: string | null;
+  endDate: string | null;
+  amount: string | null;
+  literalExcerpt: string | null;
+  fileName: string | null;
+  extractionSource: string | null;
   status: string;
-  decididoPor: string | null;
-  dtDecisao: string | null;
-  motivoRejeicao: string | null;
-  comentarioDecisao: string | null;
+  decidedBy: string | null;
+  decidedAt: string | null;
+  rejectionReason: string | null;
+  decisionComment: string | null;
 }
 
-export interface FalhaExtracao {
-  idAnexo: string;
-  cdContrato: string;
-  cdRegional: string;
-  nmArquivo: string;
-  tentativas: number;
+export interface ExtractionFailure {
+  attachmentId: string;
+  contractCode: string;
+  regionCode: string;
+  fileName: string;
+  attempts: number;
 }

@@ -1,4 +1,4 @@
-export const NOMES_EXCECAO: Record<string, string> = {
+export const EXCEPTION_NAMES: Record<string, string> = {
   E1: "Preço diferente da LPU vigente",
   E2: "Serviço fora da vigência",
   E3: "Saldo do contrato estourado",
@@ -9,5 +9,5 @@ export const NOMES_EXCECAO: Record<string, string> = {
   E8: "Faturamento residual fora do prazo",
 };
 
-export const nomeExcecao = (codigo: string): string =>
-  NOMES_EXCECAO[codigo] ? `${codigo} · ${NOMES_EXCECAO[codigo]}` : codigo;
+export const exceptionName = (code: string): string =>
+  EXCEPTION_NAMES[code] ? `${code} · ${EXCEPTION_NAMES[code]}` : code;

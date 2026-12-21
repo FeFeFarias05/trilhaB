@@ -1,91 +1,91 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { Sessao } from "../../lib/sessao";
-import estilos from "../cockpit.module.css";
-import { Icone, type NomeIcone } from "./icone";
-import { PainelMenu } from "./painel-menu";
-import { Sair } from "./sair";
+import type { Session } from "../../lib/session";
+import styles from "../cockpit.module.css";
+import { Icon, type IconName } from "./icons";
+import { MenuPanel } from "./menu-panel";
+import { LogoutButton } from "./logout-button";
 
-export type Aba = "excecoes" | "pendencias" | "sugestoes";
+export type Tab = "exceptions" | "pending-items" | "suggestions";
 
-export type Contadores = Partial<Record<Aba, number | null>>;
+export type Counters = Partial<Record<Tab, number | null>>;
 
-const SECOES: {
-  aba: Aba;
-  rotulo: string;
+const SECTIONS: {
+  tab: Tab;
+  label: string;
   href: string;
-  icone: NomeIcone;
-  unidade: string;
+  icon: IconName;
+  unit: string;
 }[] = [
   {
-    aba: "excecoes",
-    rotulo: "Exceções",
+    tab: "exceptions",
+    label: "Exceções",
     href: "/",
-    icone: "alerta",
-    unidade: "abertas",
+    icon: "alert",
+    unit: "abertas",
   },
   {
-    aba: "pendencias",
-    rotulo: "Pendências",
-    href: "/?aba=pendencias",
-    icone: "pendencia",
-    unidade: "na lista",
+    tab: "pending-items",
+    label: "Pendências",
+    href: "/?tab=pending-items",
+    icon: "pendingItem",
+    unit: "na lista",
   },
   {
-    aba: "sugestoes",
-    rotulo: "Sugestões da IA",
-    href: "/?aba=sugestoes",
-    icone: "ia",
-    unidade: "esperando decisão",
+    tab: "suggestions",
+    label: "Sugestões da IA",
+    href: "/?tab=suggestions",
+    icon: "ai",
+    unit: "esperando decisão",
   },
 ];
 
-export function descreverSessao({ papel, regional }: Sessao): string {
-  const nome = papel === "AUDITOR" ? "Auditor" : "Gestor";
-  return `${nome} · ${regional ? `Regional ${regional}` : "Todas as regionais"}`;
+export function describeSession({ role, region }: Session): string {
+  const name = role === "AUDITOR" ? "Auditor" : "Gestor";
+  return `${name} · ${region ? `Regional ${region}` : "Todas as regionais"}`;
 }
 
-const iniciais = ({ papel, regional }: Sessao): string =>
-  `${papel[0]}${regional?.[0] ?? "G"}`.toUpperCase();
+const initials = ({ region }: Session): string =>
+  region ? `A${region[0]}`.toUpperCase() : "GG";
 
-export function Estrutura({
-  sessao,
-  ativa,
-  contadores = {},
+export function Shell({
+  session,
+  active,
+  counters = {},
   children,
 }: {
-  sessao: Sessao;
-  ativa: Aba | null;
-  contadores?: Contadores;
+  session: Session;
+  active: Tab | null;
+  counters?: Counters;
   children: ReactNode;
 }) {
   return (
-    <div className={estilos.app}>
-      <header className={estilos.lateral}>
-        <Link href="/" className={estilos.marca}>
+    <div className={styles.app}>
+      <header className={styles.sidebar}>
+        <Link href="/" className={styles.brand}>
           <span>
             Auditoria Contratual
-            <span className={estilos.submarca}>Cockpit do auditor</span>
+            <span className={styles.subBrand}>Cockpit do auditor</span>
           </span>
         </Link>
-        <PainelMenu>
-          <nav aria-label="Seções" className={estilos.menu}>
+        <MenuPanel>
+          <nav aria-label="Seções" className={styles.menu}>
             <ul>
-              {SECOES.map(({ aba, rotulo, href, icone, unidade }) => {
-                const total = contadores[aba];
+              {SECTIONS.map(({ tab, label, href, icon, unit }) => {
+                const total = counters[tab];
                 return (
-                  <li key={aba}>
+                  <li key={tab}>
                     <Link
                       href={href}
-                      className={estilos.itemMenu}
-                      aria-current={ativa === aba ? "page" : undefined}
+                      className={styles.menuItem}
+                      aria-current={active === tab ? "page" : undefined}
                     >
-                      <Icone nome={icone} />
-                      <span className={estilos.rotuloMenu}>{rotulo}</span>
+                      <Icon name={icon} />
+                      <span className={styles.menuLabel}>{label}</span>
                       {typeof total === "number" && (
-                        <span className={estilos.contador}>
+                        <span className={styles.counter}>
                           {total}
-                          <span className={estilos.oculto}> {unidade}</span>
+                          <span className={styles.srOnly}> {unit}</span>
                         </span>
                       )}
                     </Link>
@@ -94,16 +94,16 @@ export function Estrutura({
               })}
             </ul>
           </nav>
-          <div className={estilos.usuario}>
-            <span className={estilos.avatar} aria-hidden="true">
-              {iniciais(sessao)}
+          <div className={styles.user}>
+            <span className={styles.avatar} aria-hidden="true">
+              {initials(session)}
             </span>
-            <span className={estilos.quem}>{descreverSessao(sessao)}</span>
-            <Sair />
+            <span className={styles.who}>{describeSession(session)}</span>
+            <LogoutButton />
           </div>
-        </PainelMenu>
+        </MenuPanel>
       </header>
-      <main id="conteudo" tabIndex={-1} className={estilos.conteudo}>
+      <main id="content" tabIndex={-1} className={styles.content}>
         {children}
       </main>
     </div>

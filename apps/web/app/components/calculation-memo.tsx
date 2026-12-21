@@ -1,51 +1,51 @@
-import type { MemoriaCalculo } from "../../lib/tipos";
-import estilos from "../cockpit.module.css";
+import type { CalculationMemo } from "../../lib/types";
+import styles from "../cockpit.module.css";
 
-function ehMemoria(valor: unknown): valor is MemoriaCalculo {
-  if (typeof valor !== "object" || valor === null) return false;
-  const { regra, entradas, passos, resultado } = valor as Record<
+function isMemo(value: unknown): value is CalculationMemo {
+  if (typeof value !== "object" || value === null) return false;
+  const { rule, inputs, steps, result } = value as Record<
     string,
     unknown
   >;
   return (
-    typeof regra === "string" &&
-    typeof resultado === "string" &&
-    typeof entradas === "object" &&
-    entradas !== null &&
-    Array.isArray(passos)
+    typeof rule === "string" &&
+    typeof result === "string" &&
+    typeof inputs === "object" &&
+    inputs !== null &&
+    Array.isArray(steps)
   );
 }
 
-export function MemoriaDeCalculo({
-  memoria,
-  aberta = false,
+export function CalculationMemoPanel({
+  memo,
+  expanded = false,
 }: {
-  memoria: unknown;
-  aberta?: boolean;
+  memo: unknown;
+  expanded?: boolean;
 }) {
   return (
-    <details className={estilos.memoria} open={aberta}>
+    <details className={styles.memo} open={expanded}>
       <summary>Memória de cálculo</summary>
-      {ehMemoria(memoria) ? (
+      {isMemo(memo) ? (
         <>
           <p>
-            <strong>Regra:</strong> <span>{memoria.regra}</span>
+            <strong>Regra:</strong> <span>{memo.rule}</span>
           </p>
           <dl aria-label="Entradas">
-            {Object.entries(memoria.entradas).map(([nome, valor]) => (
-              <div key={nome} className={estilos.par}>
-                <dt>{nome}</dt>
-                <dd>{String(valor)}</dd>
+            {Object.entries(memo.inputs).map(([name, value]) => (
+              <div key={name} className={styles.pair}>
+                <dt>{name}</dt>
+                <dd>{String(value)}</dd>
               </div>
             ))}
           </dl>
           <ol aria-label="Passos">
-            {memoria.passos.map((passo, indice) => (
-              <li key={indice}>{String(passo)}</li>
+            {memo.steps.map((step, index) => (
+              <li key={index}>{String(step)}</li>
             ))}
           </ol>
           <p>
-            <strong>Resultado:</strong> <span>{memoria.resultado}</span>
+            <strong>Resultado:</strong> <span>{memo.result}</span>
           </p>
         </>
       ) : (

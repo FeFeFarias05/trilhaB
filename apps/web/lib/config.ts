@@ -8,7 +8,7 @@ export function bffUrl(): string {
   return url.replace(/\/+$/, "");
 }
 
-export function cookieSeguro(): boolean {
+export function secureCookie(): boolean {
   return (
     process.env.NODE_ENV === "production" &&
     process.env.COOKIE_SECURE !== "false"

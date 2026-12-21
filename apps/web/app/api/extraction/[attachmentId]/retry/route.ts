@@ -1,12 +1,12 @@
 import type { NextResponse } from "next/server";
-import { repassarPost, resposta } from "../../../../../lib/proxy";
+import { forwardPost, errorResponse } from "../../../../../lib/proxy";
 
 export async function POST(
   request: Request,
-  { params }: { params: Promise<{ idAnexo: string }> },
+  { params }: { params: Promise<{ attachmentId: string }> },
 ): Promise<NextResponse> {
-  const { idAnexo } = await params;
-  if (!/^[A-Za-z0-9-]{1,60}$/.test(idAnexo))
-    return resposta("requisição inválida", 400);
-  return repassarPost(request, `/extraction/documents/${idAnexo}/retry`);
+  const { attachmentId } = await params;
+  if (!/^[A-Za-z0-9-]{1,60}$/.test(attachmentId))
+    return errorResponse("requisição inválida", 400);
+  return forwardPost(request, `/extraction/documents/${attachmentId}/retry`);
 }

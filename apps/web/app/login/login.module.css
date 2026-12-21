@@ -1,75 +1,75 @@
-.pagina {
+.page {
   min-height: 100vh;
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: var(--fundo);
+  background: var(--background);
 }
 
-.cartao {
+.card {
   width: 100%;
   max-width: 26rem;
   padding: 2rem;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-  background: var(--superficie);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
-.titulo {
+.title {
   margin: 0 0 1rem;
   font-size: 1.5rem;
 }
 
-.campo {
+.field {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   margin-bottom: 1rem;
 }
 
-.campo input {
+.field input {
   padding: 0.5rem 0.75rem;
   min-height: 2.75rem;
-  border: 1px solid var(--borda-forte);
-  border-radius: var(--raio-p);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
   font: inherit;
 }
 
-.botao {
+.button {
   width: 100%;
   min-height: 2.75rem;
   padding: 0.625rem 1rem;
-  border: 1.5px solid var(--azul);
+  border: 1.5px solid var(--blue);
   border-radius: 0.25rem;
-  background: var(--azul);
-  color: var(--texto);
+  background: var(--blue);
+  color: var(--text);
   font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
 }
 
-.botao:disabled {
-  border-color: var(--borda-forte);
-  background: var(--superficie-2);
-  color: var(--texto-suave);
+.button:disabled {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-muted);
   cursor: not-allowed;
 }
 
-.erro,
-.aviso {
+.error,
+.notice {
   margin: 0 0 1rem;
   padding: 0.75rem;
-  border-radius: var(--raio-p);
+  border-radius: var(--radius-sm);
 }
 
-.erro,
-.aviso {
-  border: 1px solid var(--texto);
+.error,
+.notice {
+  border: 1px solid var(--text);
   border-left-width: 4px;
-  color: var(--texto);
+  color: var(--text);
 }
 
-.erro::before {
+.error::before {
   content: "Erro: ";
   font-weight: 700;
 }

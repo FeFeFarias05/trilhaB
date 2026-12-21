@@ -1,26 +1,26 @@
-import type { Pendencia, Resultado } from "../../lib/tipos";
-import estilos from "../cockpit.module.css";
+import type { PendingItem, Result } from "../../lib/types";
+import styles from "../cockpit.module.css";
 
-const MOTIVOS: Record<string, string> = {
-  SEM_PRECO_VIGENTE: "Sem preço vigente na data de execução do serviço",
+const REASONS: Record<string, string> = {
+  NO_PRICE_IN_FORCE: "Sem preço vigente na data de execução do serviço",
 };
 
-export function ListaPendencias({
-  resultado,
+export function PendingItemList({
+  result,
 }: {
-  resultado: Resultado<Pendencia>;
+  result: Result<PendingItem>;
 }) {
-  if (!resultado.ok) {
+  if (!result.ok) {
     return (
-      <p role="alert" className={estilos.erro}>
+      <p role="alert" className={styles.error}>
         Não foi possível carregar as pendências agora. Tente novamente em
         instantes.
       </p>
     );
   }
-  if (resultado.dados.length === 0) {
+  if (result.data.length === 0) {
     return (
-      <p className={estilos.vazio}>
+      <p className={styles.empty}>
         Nenhuma pendência na sua regional: todas as faturas têm boletim e preço
         vigente para serem auditadas.
       </p>
@@ -28,12 +28,12 @@ export function ListaPendencias({
   }
   return (
     <div
-      className={estilos.rolagem}
+      className={styles.scroller}
       role="region"
       aria-label="Lista de pendências"
       tabIndex={0}
     >
-      <table className={estilos.tabela}>
+      <table className={styles.table}>
         <thead>
           <tr>
             <th scope="col">Contrato</th>
@@ -43,12 +43,12 @@ export function ListaPendencias({
           </tr>
         </thead>
         <tbody>
-          {resultado.dados.map((pendencia) => (
-            <tr key={pendencia.id}>
-              <td>{pendencia.cdContrato}</td>
-              <td>{pendencia.cdRegional}</td>
-              <td>{pendencia.nrDocMiro}</td>
-              <td>{MOTIVOS[pendencia.motivo] ?? pendencia.motivo}</td>
+          {result.data.map((pendingItem) => (
+            <tr key={pendingItem.id}>
+              <td>{pendingItem.contractCode}</td>
+              <td>{pendingItem.regionCode}</td>
+              <td>{pendingItem.miroDocNumber}</td>
+              <td>{REASONS[pendingItem.reason] ?? pendingItem.reason}</td>
             </tr>
           ))}
         </tbody>

@@ -2,86 +2,86 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import estilos from "../cockpit.module.css";
+import styles from "../cockpit.module.css";
 
-type Estado = "carregando" | "pronta" | "erro" | "limite";
+type DraftState = "loading" | "ready" | "error" | "limit";
 
-export function Minuta({ id }: { id: number }) {
+export function Draft({ id }: { id: number }) {
   const router = useRouter();
-  const [texto, setTexto] = useState("");
-  const [estado, setEstado] = useState<Estado>("carregando");
-  const [copia, setCopia] = useState<
+  const [text, setText] = useState("");
+  const [state, setState] = useState<DraftState>("loading");
+  const [copyLabel, setCopyLabel] = useState<
     "Copiar" | "Copiada" | "Não foi possível copiar"
   >("Copiar");
 
   useEffect(() => {
-    const controle = new AbortController();
+    const controller = new AbortController();
     (async () => {
-      const resposta = await fetch(`/api/excecoes/${id}/minuta`, {
-        signal: controle.signal,
+      const response = await fetch(`/api/exceptions/${id}/draft`, {
+        signal: controller.signal,
       });
-      if (resposta.status === 401) {
-        router.push("/login?expirou=1");
+      if (response.status === 401) {
+        router.push("/login?expired=1");
         return;
       }
-      if (resposta.status === 429) {
-        setEstado("limite");
+      if (response.status === 429) {
+        setState("limit");
         return;
       }
-      if (!resposta.ok || !resposta.body) throw new Error();
-      const leitor = resposta.body.getReader();
-      const decodificador = new TextDecoder();
+      if (!response.ok || !response.body) throw new Error();
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
       for (
-        let parte = await leitor.read();
-        !parte.done;
-        parte = await leitor.read()
+        let part = await reader.read();
+        !part.done;
+        part = await reader.read()
       ) {
-        const pedaco = decodificador.decode(parte.value, { stream: true });
-        setTexto((atual) => atual + pedaco);
+        const chunk = decoder.decode(part.value, { stream: true });
+        setText((current) => current + chunk);
       }
-      const resto = decodificador.decode();
-      if (resto) setTexto((atual) => atual + resto);
-      setEstado("pronta");
+      const rest = decoder.decode();
+      if (rest) setText((current) => current + rest);
+      setState("ready");
     })().catch(() => {
-      if (!controle.signal.aborted) setEstado("erro");
+      if (!controller.signal.aborted) setState("error");
     });
-    return () => controle.abort();
+    return () => controller.abort();
   }, [id, router]);
 
-  async function copiar() {
+  async function copy() {
     try {
-      await navigator.clipboard.writeText(texto);
-      setCopia("Copiada");
+      await navigator.clipboard.writeText(text);
+      setCopyLabel("Copiada");
     } catch {
-      setCopia("Não foi possível copiar");
+      setCopyLabel("Não foi possível copiar");
     }
   }
 
   return (
-    <section className={estilos.coluna} aria-labelledby="titulo-minuta">
-      <h2 id="titulo-minuta">Minuta de notificação</h2>
-      <p className={estilos.origem}>
+    <section className={styles.column} aria-labelledby="draft-title">
+      <h2 id="draft-title">Minuta de notificação</h2>
+      <p className={styles.source}>
         Gerada por IA a partir do cálculo e da cláusula. Revise antes de enviar.
       </p>
-      <div aria-live="polite" aria-busy={estado === "carregando"}>
-        {estado === "carregando" && texto === "" && <p>Gerando minuta…</p>}
-        {texto && <pre className={estilos.minuta}>{texto}</pre>}
-        {estado === "limite" && (
-          <p role="alert" className={estilos.erro}>
+      <div aria-live="polite" aria-busy={state === "loading"}>
+        {state === "loading" && text === "" && <p>Gerando minuta…</p>}
+        {text && <pre className={styles.draft}>{text}</pre>}
+        {state === "limit" && (
+          <p role="alert" className={styles.error}>
             Limite de 20 minutas por minuto atingido. Aguarde um minuto e
             recarregue a página.
           </p>
         )}
-        {estado === "erro" && (
-          <p role="alert" className={estilos.erro}>
+        {state === "error" && (
+          <p role="alert" className={styles.error}>
             Não foi possível gerar a minuta agora. Recarregue a página para
             tentar de novo.
           </p>
         )}
       </div>
-      {estado === "pronta" && (
-        <button type="button" className={estilos.botao} onClick={copiar}>
-          {copia}
+      {state === "ready" && (
+        <button type="button" className={styles.button} onClick={copy}>
+          {copyLabel}
         </button>
       )}
     </section>

@@ -2,144 +2,144 @@
 
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import estilos from "../cockpit.module.css";
+import styles from "../cockpit.module.css";
 
-const MINIMO = 3;
-const MAXIMO = 500;
+const MIN = 3;
+const MAX = 500;
 
-const ERROS: Record<number, string> = {
+const ERRORS: Record<number, string> = {
   400: "A pergunta precisa ter de 3 a 500 caracteres.",
   404: "Contrato não encontrado.",
   429: "Limite de 20 perguntas por minuto atingido. Aguarde um minuto.",
 };
 
-const PERGUNTAS_PRONTAS = [
+const READY_QUESTIONS = [
   "Qual é o saldo disponível do contrato?",
   "Até quando o contrato vale?",
   "Quais aditivos foram aprovados?",
 ];
 
-export function PerguntarContrato({ cdContrato }: { cdContrato: string }) {
+export function AskContract({ contractCode }: { contractCode: string }) {
   const router = useRouter();
-  const [pergunta, setPergunta] = useState("");
-  const [resposta, setResposta] = useState("");
-  const [erro, setErro] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
-  const controle = useRef<AbortController | null>(null);
+  const [question, setQuestion] = useState("");
+  const [response, setResponse] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const controller = useRef<AbortController | null>(null);
 
-  useEffect(() => () => controle.current?.abort(), []);
+  useEffect(() => () => controller.current?.abort(), []);
 
-  const tamanho = pergunta.trim().length;
-  const valida = tamanho >= MINIMO && tamanho <= MAXIMO;
+  const size = question.trim().length;
+  const valid = size >= MIN && size <= MAX;
 
-  async function perguntar(evento: FormEvent) {
-    evento.preventDefault();
-    if (!valida || enviando) return;
-    const atual = new AbortController();
-    controle.current = atual;
-    setEnviando(true);
-    setErro(null);
-    setResposta("");
+  async function ask(event: FormEvent) {
+    event.preventDefault();
+    if (!valid || sending) return;
+    const current = new AbortController();
+    controller.current = current;
+    setSending(true);
+    setError(null);
+    setResponse("");
     try {
-      const res = await fetch(`/api/contratos/${cdContrato}/perguntar`, {
+      const res = await fetch(`/api/contracts/${contractCode}/ask`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question: pergunta.trim() }),
-        signal: atual.signal,
+        body: JSON.stringify({ question: question.trim() }),
+        signal: current.signal,
       });
       if (res.status === 401) {
-        router.push("/login?expirou=1");
+        router.push("/login?expired=1");
         return;
       }
       if (!res.ok || !res.body) {
-        setErro(
-          ERROS[res.status] ??
+        setError(
+          ERRORS[res.status] ??
             "O assistente não está disponível agora. Tente de novo em instantes.",
         );
         return;
       }
-      const leitor = res.body.getReader();
-      const decodificador = new TextDecoder();
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
       for (
-        let parte = await leitor.read();
-        !parte.done;
-        parte = await leitor.read()
+        let part = await reader.read();
+        !part.done;
+        part = await reader.read()
       ) {
-        const pedaco = decodificador.decode(parte.value, { stream: true });
-        setResposta((anterior) => anterior + pedaco);
+        const chunk = decoder.decode(part.value, { stream: true });
+        setResponse((previous) => previous + chunk);
       }
-      const resto = decodificador.decode();
-      if (resto) setResposta((anterior) => anterior + resto);
+      const rest = decoder.decode();
+      if (rest) setResponse((previous) => previous + rest);
     } catch {
-      if (!atual.signal.aborted)
-        setErro("A resposta foi interrompida. Tente de novo.");
+      if (!current.signal.aborted)
+        setError("A resposta foi interrompida. Tente de novo.");
     } finally {
-      setEnviando(false);
-      controle.current = null;
+      setSending(false);
+      controller.current = null;
     }
   }
 
   return (
-    <section className={estilos.assistente} aria-labelledby="titulo-assistente">
-      <h2 id="titulo-assistente">Perguntar sobre o contrato {cdContrato}</h2>
-      <p className={estilos.origem}>
+    <section className={styles.assistant} aria-labelledby="assistant-title">
+      <h2 id="assistant-title">Perguntar sobre o contrato {contractCode}</h2>
+      <p className={styles.source}>
         Respostas geradas por IA só com os dados deste contrato, citando a
         origem de cada informação.
       </p>
-      <div className={estilos.sugestoesPergunta}>
-        <span id="perguntas-prontas" className={estilos.ajuda}>
+      <div className={styles.questionSuggestions}>
+        <span id="ready-questions" className={styles.help}>
           Perguntas prontas:
         </span>
-        <ul aria-labelledby="perguntas-prontas">
-          {PERGUNTAS_PRONTAS.map((texto) => (
-            <li key={texto}>
+        <ul aria-labelledby="ready-questions">
+          {READY_QUESTIONS.map((text) => (
+            <li key={text}>
               <button
                 type="button"
-                className={estilos.pilula}
-                onClick={() => setPergunta(texto)}
+                className={styles.pill}
+                onClick={() => setQuestion(text)}
               >
-                {texto}
+                {text}
               </button>
             </li>
           ))}
         </ul>
       </div>
-      <form onSubmit={perguntar} className={estilos.formDecisao}>
-        <label htmlFor="pergunta-contrato">Sua pergunta</label>
+      <form onSubmit={ask} className={styles.decisionForm}>
+        <label htmlFor="contract-question">Sua pergunta</label>
         <textarea
-          id="pergunta-contrato"
-          value={pergunta}
-          maxLength={MAXIMO}
+          id="contract-question"
+          value={question}
+          maxLength={MAX}
           rows={3}
-          aria-describedby="contador-pergunta"
-          onChange={(e) => setPergunta(e.target.value)}
+          aria-describedby="question-counter"
+          onChange={(e) => setQuestion(e.target.value)}
         />
-        <p id="contador-pergunta">{`${tamanho} de ${MAXIMO} caracteres`}</p>
+        <p id="question-counter">{`${size} de ${MAX} caracteres`}</p>
         <div>
           <button
             type="submit"
-            className={estilos.botao}
-            disabled={!valida || enviando}
+            className={styles.button}
+            disabled={!valid || sending}
           >
             Perguntar
           </button>
-          {enviando && (
+          {sending && (
             <button
               type="button"
-              className={estilos.botao}
-              onClick={() => controle.current?.abort()}
+              className={styles.button}
+              onClick={() => controller.current?.abort()}
             >
               Parar
             </button>
           )}
         </div>
       </form>
-      <div aria-live="polite" aria-busy={enviando}>
-        {resposta && <pre className={estilos.minuta}>{resposta}</pre>}
+      <div aria-live="polite" aria-busy={sending}>
+        {response && <pre className={styles.draft}>{response}</pre>}
       </div>
-      {erro && (
-        <p role="alert" className={estilos.erro}>
-          {erro}
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
         </p>
       )}
     </section>

@@ -1,4 +1,4 @@
-import { formatarMoeda } from "../lib/formato";
+import { formatMoney } from "../lib/format";
 
 describe("formatarMoeda", () => {
   it.each([
@@ -9,15 +9,15 @@ describe("formatarMoeda", () => {
     ["12.30", "R$ 12,30"],
     ["-1500.25", "-R$ 1.500,25"],
     ["9007199254740993.12", "R$ 9.007.199.254.740.993,12"],
-  ])("formata %s", (entrada, saida) => {
-    expect(formatarMoeda(entrada)).toBe(saida);
+  ])("formata %s", (input, expected) => {
+    expect(formatMoney(input)).toBe(expected);
   });
 
   it("mostra travessao para nulo", () => {
-    expect(formatarMoeda(null)).toBe("—");
+    expect(formatMoney(null)).toBe("—");
   });
 
   it("devolve o texto original quando nao e decimal", () => {
-    expect(formatarMoeda("abc")).toBe("abc");
+    expect(formatMoney("abc")).toBe("abc");
   });
 });

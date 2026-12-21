@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Sair } from "../app/componentes/sair";
+import { LogoutButton } from "../app/components/logout-button";
 
 const replace = jest.fn();
 const refresh = jest.fn();
@@ -13,7 +13,7 @@ describe("Sair", () => {
   it("chama o logout e vai para /login", async () => {
     const fetchMock = jest.fn().mockResolvedValue({ status: 204 });
     global.fetch = fetchMock;
-    render(<Sair />);
+    render(<LogoutButton />);
     await userEvent.click(screen.getByRole("button", { name: "Sair" }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/login"));
     expect(fetchMock).toHaveBeenCalledWith("/api/logout", { method: "POST" });
@@ -21,7 +21,7 @@ describe("Sair", () => {
 
   it("vai para /login mesmo quando o fetch falha", async () => {
     global.fetch = jest.fn().mockRejectedValue(new Error("rede"));
-    render(<Sair />);
+    render(<LogoutButton />);
     await userEvent.click(screen.getByRole("button", { name: "Sair" }));
     await waitFor(() => expect(replace).toHaveBeenCalledWith("/login"));
   });

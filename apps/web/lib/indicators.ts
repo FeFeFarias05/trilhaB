@@ -1,52 +1,52 @@
-import type { Excecao, Resultado, Sugestao } from "./tipos";
+import type { Exception, Result, Suggestion } from "./types";
 
-export interface Indicadores {
-  abertas: number | null;
-  altas: number | null;
-  cobradoAMaior: string | null;
-  sugestoes: number | null;
+export interface Indicators {
+  open: number | null;
+  high: number | null;
+  overcharged: string | null;
+  suggestions: number | null;
 }
 
 const DECIMAL = /^(\d+)(?:\.(\d{1,2}))?$/;
 
-const centavos = (valor: string | null): bigint | null => {
-  const partes = valor === null ? null : DECIMAL.exec(valor);
-  if (!partes) return null;
+const cents = (value: string | null): bigint | null => {
+  const parts = value === null ? null : DECIMAL.exec(value);
+  if (!parts) return null;
   return (
-    BigInt(partes[1]) * BigInt(100) + BigInt((partes[2] ?? "").padEnd(2, "0"))
+    BigInt(parts[1]) * BigInt(100) + BigInt((parts[2] ?? "").padEnd(2, "0"))
   );
 };
 
-const reais = (total: bigint): string =>
+const brl = (total: bigint): string =>
   `${total / BigInt(100)}.${String(total % BigInt(100)).padStart(2, "0")}`;
 
-const somar = (valores: (string | null)[]): string | null => {
+const sum = (values: (string | null)[]): string | null => {
   let total = BigInt(0);
-  for (const valor of valores) {
-    const parcela = centavos(valor);
-    if (parcela === null) return null;
-    total += parcela;
+  for (const value of values) {
+    const part = cents(value);
+    if (part === null) return null;
+    total += part;
   }
-  return reais(total);
+  return brl(total);
 };
 
-export function indicadores(
-  excecoes: Resultado<Excecao>,
-  sugestoes: Resultado<Sugestao>,
-): Indicadores {
-  const abertas = excecoes.ok
-    ? excecoes.dados.filter((e) => e.status === "ABERTA" && !e.obsoleta)
+export function indicators(
+  exceptions: Result<Exception>,
+  suggestions: Result<Suggestion>,
+): Indicators {
+  const open = exceptions.ok
+    ? exceptions.data.filter((e) => e.status === "OPEN" && !e.obsolete)
     : null;
   return {
-    abertas: abertas?.length ?? null,
-    altas: abertas?.filter((e) => e.gravidade === "ALTA").length ?? null,
-    cobradoAMaior: abertas
-      ? somar(
-          abertas
-            .filter((e) => e.sentido === "A_MAIOR")
-            .map((e) => e.diferenca),
+    open: open?.length ?? null,
+    high: open?.filter((e) => e.severity === "HIGH").length ?? null,
+    overcharged: open
+      ? sum(
+          open
+            .filter((e) => e.direction === "ABOVE")
+            .map((e) => e.difference),
         )
       : null,
-    sugestoes: sugestoes.ok ? sugestoes.dados.length : null,
+    suggestions: suggestions.ok ? suggestions.data.length : null,
   };
 }
