@@ -25,3 +25,13 @@ model User {
   @@map("users")
   @@schema("bff")
 }
+
+model RateLimit {
+  key         String
+  windowStart DateTime @map("window_start") @db.Timestamptz
+  hits        Int
+
+  @@id([key, windowStart])
+  @@map("rate_limit")
+  @@schema("bff")
+}

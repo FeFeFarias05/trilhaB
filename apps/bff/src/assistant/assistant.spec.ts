@@ -1,3 +1,4 @@
+import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler';
 import {
   Global,
   INestApplication,
@@ -98,7 +99,10 @@ describe('assistant /contracts/:id/ask', () => {
       ],
       controllers: [AssistantController],
       providers: [AssistantService],
-    }).compile();
+    })
+      .overrideProvider(ThrottlerStorage)
+      .useValue(new ThrottlerStorageService())
+      .compile();
     app = testModule.createNestApplication();
     app.useGlobalPipes(
       new ValidationPipe({

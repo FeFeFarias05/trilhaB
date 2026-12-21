@@ -4,6 +4,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { EnvVars } from '../config/env.validation';
+import { PrismaService } from '../prisma/prisma.service';
+import { PostgresThrottlerStorage } from '../throttler/postgres-throttler-storage';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import {
@@ -35,7 +37,13 @@ import { RoleGuard } from './role.guard';
         },
       }),
     }),
-    ThrottlerModule.forRoot([{ ttl: 60000, limit: 10 }]),
+    ThrottlerModule.forRootAsync({
+      inject: [PrismaService],
+      useFactory: (prisma: PrismaService) => ({
+        throttlers: [{ ttl: 60000, limit: 10 }],
+        storage: new PostgresThrottlerStorage(prisma),
+      }),
+    }),
   ],
   controllers: [AuthController],
   providers: [

@@ -42,6 +42,8 @@ Principais decisões da trilhaB (BFF NestJS e cockpit Next.js), com o motivo de 
 
 **Limite de 20 chamadas por minuto por usuário** na minuta e no assistente: cada chamada custa uma requisição paga, e uso normal nunca chega a isso (OWASP API4).
 
+**Limite compartilhado no Postgres.** Os limites (20/min por usuário na IA, 10/min no login) contam numa tabela do BFF somada de forma atômica, então valem para todas as instâncias juntas; se o banco falhar, o pedido é negado. A janela é fixa de 1 minuto, então na virada do minuto podem passar até o dobro do limite. Redis (Memorystore) é o padrão de mercado para esse contador e uma boa opção. Não foi usado por custo (a partir de ~US$ 35/mês mais conector de rede), já que o Postgres atende este volume.
+
 **Sugestões da IA com aprovação humana.** A aba "Sugestões da IA" mostra os eventos extraídos pela trilhaA com o trecho citado. O auditor aprova, rejeita com motivo ou reabre com justificativa; nada entra no cálculo sem aprovação.
 
 ## Riscos conhecidos
