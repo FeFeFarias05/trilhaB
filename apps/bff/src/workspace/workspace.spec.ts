@@ -1,3 +1,4 @@
+import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler';
 import {
   Global,
   INestApplication,
@@ -93,7 +94,10 @@ describe('workspace e minuta no BFF', () => {
       ],
       controllers: [WorkspaceController],
       providers: [DraftService],
-    }).compile();
+    })
+      .overrideProvider(ThrottlerStorage)
+      .useValue(new ThrottlerStorageService())
+      .compile();
     app = testModule.createNestApplication();
     app.useGlobalPipes(
       new ValidationPipe({

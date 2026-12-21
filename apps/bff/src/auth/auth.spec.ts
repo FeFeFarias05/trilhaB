@@ -1,3 +1,4 @@
+import { ThrottlerStorage, ThrottlerStorageService } from '@nestjs/throttler';
 import {
   Controller,
   Get,
@@ -150,7 +151,10 @@ async function createApp(): Promise<{ app: INestApplication; base: string }> {
         useValue: { isReachable: () => Promise.resolve(true) },
       },
     ],
-  }).compile();
+  })
+    .overrideProvider(ThrottlerStorage)
+    .useValue(new ThrottlerStorageService())
+    .compile();
   const app = testModule.createNestApplication();
   app.useGlobalPipes(
     new ValidationPipe({
