@@ -47,6 +47,6 @@ O `docker-compose.yml` deste repo constrói a trilhaA a partir da pasta irmã `.
 ## Qualidade e segurança
 
 - Antes de abrir merge para `develop`: rodar os agentes `code-reviewer` e `security-privacy-reviewer`.
-- Consultar as skills `owasp`, `lgpd` e `revisor` ao tocar em autenticação, dados pessoais, IA ou cálculo.
+- Consultar as skills `owasp`, `lgpd` e `revisor` ao tocar em autenticação, dados pessoais, IA ou cálculo, e a skill `acessibilidade` ao tocar em qualquer tela do cockpit.
 - Acessibilidade básica no cockpit: foco visível, contraste, navegação por teclado.
 - Segredos só em `.env`, nunca versionados.
