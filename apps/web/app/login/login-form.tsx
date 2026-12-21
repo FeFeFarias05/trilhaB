@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { Icon } from "../components/icons";
 import styles from "./login.module.css";
 
 const MESSAGES: Record<number, string> = {
@@ -44,7 +45,17 @@ export function LoginForm({ expired = false }: { expired?: boolean }) {
 
   return (
     <form onSubmit={signIn} className={styles.card}>
+      <div className={styles.brand}>
+        <span className={styles.mark}>
+          <Icon name="alert" />
+        </span>
+        <span className={styles.brandText}>
+          Auditoria Contratual
+          <span className={styles.subBrand}>Cockpit do auditor</span>
+        </span>
+      </div>
       <h1 className={styles.title}>Entrar no cockpit</h1>
+      <p className={styles.lead}>Acesse com seu e-mail e senha.</p>
       {expired && (
         <p role="status" className={styles.notice}>
           Sua sessão expirou. Entre novamente.
@@ -78,6 +89,10 @@ export function LoginForm({ expired = false }: { expired?: boolean }) {
       <button type="submit" className={styles.button} disabled={sending}>
         {sending ? "Entrando..." : "Entrar"}
       </button>
+      <p className={styles.help}>
+        Ambiente de demonstração: use um dos usuários de teste descritos no
+        README.
+      </p>
     </form>
   );
 }
