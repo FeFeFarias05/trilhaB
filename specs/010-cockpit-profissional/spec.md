@@ -1,6 +1,6 @@
 # Spec 010 — Cockpit profissional, responsivo e acessível
 
-Status: rascunho, aguardando decisões e aprovação.
+Status: rascunho com as decisões, aguardando aprovação.
 
 ## Por quê
 
@@ -43,7 +43,7 @@ A Fernanda achou o cockpit simples demais, pouco responsivo e pouco acessível, 
 
 - 2026-12-20 — Navegação: "Menu lateral" (no celular vira menu que abre por botão).
 - 2026-12-20 — Cores: "Azul atual, estilo novo" (azul da marca; fundo cinza claro, painéis brancos arredondados, sombras suaves).
-- (pendente) Lista de exceções: quais colunas ficam visíveis.
+- 2026-12-20 — Lista de exceções: "6 colunas, resto no alerta": Gravidade, Exceção (código + nome), Contrato, Diferença (com a maior/a menor), Status e Abrir; Regional só para o GESTOR; valores, memória de cálculo e botões de decisão ficam na página do alerta.
 
 ## Fora do escopo
 
