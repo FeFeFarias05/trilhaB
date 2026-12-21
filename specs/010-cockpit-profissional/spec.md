@@ -33,7 +33,7 @@ A Fernanda achou o cockpit simples demais, pouco responsivo e pouco acessível, 
 
 ## Decisões da Fernanda
 
-- (pendente) Navegação: menu lateral ou pílulas no topo.
+- 2026-12-20 — Navegação: "Menu lateral" (no celular vira menu que abre por botão).
 - (pendente) Cores: manter azul e verde atuais ou adotar a cor de destaque das referências.
 - (pendente) Lista de exceções: quais colunas ficam visíveis.
 
