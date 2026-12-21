@@ -55,8 +55,16 @@ function formatPercent(value: string): string {
   return `${trimmed.replace(".", ",")}%`;
 }
 
+const MAX_MEMO_DECIMALS = 4;
+
+function limitDecimals(value: string): string {
+  const dot = value.indexOf(".");
+  if (dot === -1 || !DECIMAL.test(value)) return value;
+  return value.slice(0, dot + 1 + MAX_MEMO_DECIMALS);
+}
+
 export function formatMemoInput(key: string, value: string): string {
-  if (MONEY_KEYS.has(key)) return formatMoney(value);
+  if (MONEY_KEYS.has(key)) return formatMoney(limitDecimals(value));
   if (DATE_KEYS.has(key)) return formatDate(value);
   if (PERCENT_KEYS.has(key)) return formatPercent(value);
   return value;
