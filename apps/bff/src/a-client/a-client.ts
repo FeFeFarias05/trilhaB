@@ -6,252 +6,253 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { EnvVars } from '../config/env.validation';
-import { DecidirDto } from '../decisoes/decidir.dto';
+import { DecideDto } from '../decisions/decide.dto';
 import {
-  ContextoA,
-  DecisaoA,
-  ExcecaoA,
-  FalhaExtracaoA,
-  FiltrosA,
-  HistoricoA,
-  PendenciaA,
-  ResultadoDecisaoA,
-  SugestaoA,
+  ContextA,
+  DecisionA,
+  ExceptionA,
+  ExtractionFailureA,
+  FiltersA,
+  HistoryA,
+  PendingItemA,
+  DecisionResultA,
+  SuggestionA,
   WorkspaceA,
-} from './tipos';
-import { DecidirSugestaoDto } from '../sugestoes/decidir-sugestao.dto';
+} from './types';
+import { DecideSuggestionDto } from '../suggestions/decide-suggestion.dto';
 
 const TIMEOUT_MS = 5000;
 
-type Campos = Record<string, 'string' | 'number' | 'boolean'>;
+type Fields = Record<string, 'string' | 'number' | 'boolean'>;
 
-const STATUS_REPASSADOS = [400, 404, 409];
+const FORWARDED_STATUSES = [400, 404, 409];
 
-const CAMPOS_EXCECAO: Campos = {
+const EXCEPTION_FIELDS: Fields = {
   id: 'number',
-  cdContrato: 'string',
-  idMovimento: 'number',
-  codigo: 'string',
-  cdRegional: 'string',
-  obsoleta: 'boolean',
+  contractCode: 'string',
+  movementId: 'number',
+  code: 'string',
+  regionCode: 'string',
+  obsolete: 'boolean',
 };
 
-const texto = (v: unknown): v is string => typeof v === 'string';
-const textoOuNulo = (v: unknown): v is string | null => v === null || texto(v);
+const text = (v: unknown): v is string => typeof v === 'string';
+const textOrNull = (v: unknown): v is string | null => v === null || text(v);
 
-function decisaoDe(valor: unknown): DecisaoA | null {
-  if (typeof valor !== 'object' || valor === null) return null;
-  const { acao, motivo, comentario, decisor, dtDecisao } = valor as Record<
+function decisionOf(value: unknown): DecisionA | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { action, reason, comment, decider, decidedAt } = value as Record<
     string,
     unknown
   >;
   if (
-    !texto(acao) ||
-    !textoOuNulo(motivo) ||
-    !textoOuNulo(comentario) ||
-    !texto(decisor) ||
-    !texto(dtDecisao)
+    !text(action) ||
+    !textOrNull(reason) ||
+    !textOrNull(comment) ||
+    !text(decider) ||
+    !text(decidedAt)
   ) {
     return null;
   }
-  return { acao, motivo, comentario, decisor, dtDecisao };
+  return { action, reason, comment, decider, decidedAt };
 }
 
-function cabecalhoDe(
-  valor: unknown,
-): { id: number; cdRegional: string; status: string } | null {
-  if (typeof valor !== 'object' || valor === null) return null;
-  const { id, cdRegional, status } = valor as Record<string, unknown>;
-  if (typeof id !== 'number' || !texto(cdRegional) || !texto(status))
-    return null;
-  return { id, cdRegional, status };
+function headerOf(
+  value: unknown,
+): { id: number; regionCode: string; status: string } | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { id, regionCode, status } = value as Record<string, unknown>;
+  if (typeof id !== 'number' || !text(regionCode) || !text(status)) return null;
+  return { id, regionCode, status };
 }
 
-function resultadoDecisaoDe(valor: unknown): ResultadoDecisaoA | null {
-  const cabecalho = cabecalhoDe(valor);
-  const decisao = decisaoDe((valor as { decisao?: unknown } | null)?.decisao);
-  return cabecalho && decisao ? { ...cabecalho, decisao } : null;
+function decisionResultOf(value: unknown): DecisionResultA | null {
+  const header = headerOf(value);
+  const decision = decisionOf(
+    (value as { decision?: unknown } | null)?.decision,
+  );
+  return header && decision ? { ...header, decision } : null;
 }
 
-function historicoDe(valor: unknown): HistoricoA | null {
-  const cabecalho = cabecalhoDe(valor);
-  const lista = (valor as { decisoes?: unknown } | null)?.decisoes;
-  if (!cabecalho || !Array.isArray(lista)) return null;
-  const decisoes = lista.map(decisaoDe);
-  return decisoes.every((d): d is DecisaoA => d !== null)
-    ? { ...cabecalho, decisoes }
+function historyOf(value: unknown): HistoryA | null {
+  const header = headerOf(value);
+  const list = (value as { decisions?: unknown } | null)?.decisions;
+  if (!header || !Array.isArray(list)) return null;
+  const decisions = list.map(decisionOf);
+  return decisions.every((d): d is DecisionA => d !== null)
+    ? { ...header, decisions }
     : null;
 }
 
-const listaDeObjetos = (v: unknown): v is Record<string, unknown>[] =>
+const isObjectList = (v: unknown): v is Record<string, unknown>[] =>
   Array.isArray(v) && v.every((i) => typeof i === 'object' && i !== null);
 
-function contextoDe(valor: unknown): ContextoA | null {
-  if (typeof valor !== 'object' || valor === null) return null;
-  const { contrato, eventos, precos, clausulas, excecoes, truncado } =
-    valor as Record<string, unknown>;
-  const c = contrato as Record<string, unknown> | null;
+function contextOf(value: unknown): ContextA | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { contract, events, prices, clauses, exceptions, truncated } =
+    value as Record<string, unknown>;
+  const c = contract as Record<string, unknown> | null;
   if (
     typeof c !== 'object' ||
     c === null ||
-    !texto(c.cdContrato) ||
-    !texto(c.cdRegional) ||
-    !listaDeObjetos(eventos) ||
-    !listaDeObjetos(precos) ||
-    !listaDeObjetos(clausulas) ||
-    !listaDeObjetos(excecoes) ||
-    !Array.isArray(truncado) ||
-    !truncado.every(texto)
+    !text(c.contractCode) ||
+    !text(c.regionCode) ||
+    !isObjectList(events) ||
+    !isObjectList(prices) ||
+    !isObjectList(clauses) ||
+    !isObjectList(exceptions) ||
+    !Array.isArray(truncated) ||
+    !truncated.every(text)
   ) {
     return null;
   }
-  return valor as ContextoA;
+  return value as ContextA;
 }
 
-function workspaceDe(valor: unknown): WorkspaceA | null {
-  if (typeof valor !== 'object' || valor === null) return null;
-  const { excecao, competencia, linhaDoTempo, clausula, semClausula } =
-    valor as Record<string, unknown>;
-  const clausulaValida =
-    clausula === null ||
-    (typeof clausula === 'object' &&
-      texto((clausula as Record<string, unknown>).tipo) &&
-      texto((clausula as Record<string, unknown>).texto) &&
-      textoOuNulo((clausula as Record<string, unknown>).nmArquivo));
+function workspaceOf(value: unknown): WorkspaceA | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { exception, serviceDate, timeline, clause, noClauseReason } =
+    value as Record<string, unknown>;
+  const validClause =
+    clause === null ||
+    (typeof clause === 'object' &&
+      text((clause as Record<string, unknown>).type) &&
+      text((clause as Record<string, unknown>).text) &&
+      textOrNull((clause as Record<string, unknown>).fileName));
   if (
-    !formaValida(excecao, CAMPOS_EXCECAO) ||
-    !textoOuNulo(competencia) ||
-    !linhaValida(linhaDoTempo) ||
-    !clausulaValida ||
-    !textoOuNulo(semClausula)
+    !hasShape(exception, EXCEPTION_FIELDS) ||
+    !textOrNull(serviceDate) ||
+    !validTimeline(timeline) ||
+    !validClause ||
+    !textOrNull(noClauseReason)
   ) {
     return null;
   }
-  const linha = linhaDoTempo as { eventos: Record<string, unknown>[] };
+  const line = timeline as { events: Record<string, unknown>[] };
   return {
-    ...(valor as WorkspaceA),
-    linhaDoTempo: {
-      ...linha,
-      eventos: linha.eventos.map((e) =>
+    ...(value as WorkspaceA),
+    timeline: {
+      ...line,
+      events: line.events.map((e) =>
         Object.fromEntries(
-          Object.entries(e).filter(([campo]) => campo !== 'trechoLiteral'),
+          Object.entries(e).filter(([field]) => field !== 'literalExcerpt'),
         ),
       ),
     },
   };
 }
 
-function linhaValida(valor: unknown): boolean {
-  if (typeof valor !== 'object' || valor === null) return false;
-  const { dtInicio, dtFimOriginal, eventos, precos } = valor as Record<
+function validTimeline(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) return false;
+  const { startDate, originalEndDate, events, prices } = value as Record<
     string,
     unknown
   >;
   return (
-    texto(dtInicio) &&
-    texto(dtFimOriginal) &&
-    Array.isArray(eventos) &&
-    eventos.every((e) => typeof e === 'object' && e !== null) &&
-    Array.isArray(precos)
+    text(startDate) &&
+    text(originalEndDate) &&
+    Array.isArray(events) &&
+    events.every((e) => typeof e === 'object' && e !== null) &&
+    Array.isArray(prices)
   );
 }
 
-function sugestaoDe(valor: unknown): SugestaoA | null {
-  if (typeof valor !== 'object' || valor === null) return null;
-  const s = valor as Record<string, unknown>;
-  const valido =
+function suggestionOf(value: unknown): SuggestionA | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const s = value as Record<string, unknown>;
+  const valid =
     typeof s.id === 'number' &&
-    texto(s.cdContrato) &&
-    texto(s.cdRegional) &&
-    texto(s.tipo) &&
-    texto(s.status) &&
-    textoOuNulo(s.dtInicio) &&
-    textoOuNulo(s.dtFim) &&
-    textoOuNulo(s.valor) &&
-    textoOuNulo(s.trechoLiteral) &&
-    textoOuNulo(s.nmArquivo) &&
-    textoOuNulo(s.origemExtracao) &&
-    textoOuNulo(s.decididoPor) &&
-    textoOuNulo(s.dtDecisao) &&
-    textoOuNulo(s.motivoRejeicao) &&
-    textoOuNulo(s.comentarioDecisao);
-  return valido
+    text(s.contractCode) &&
+    text(s.regionCode) &&
+    text(s.type) &&
+    text(s.status) &&
+    textOrNull(s.startDate) &&
+    textOrNull(s.endDate) &&
+    textOrNull(s.amount) &&
+    textOrNull(s.literalExcerpt) &&
+    textOrNull(s.fileName) &&
+    textOrNull(s.extractionSource) &&
+    textOrNull(s.decidedBy) &&
+    textOrNull(s.decidedAt) &&
+    textOrNull(s.rejectionReason) &&
+    textOrNull(s.decisionComment);
+  return valid
     ? {
         id: s.id as number,
-        cdContrato: s.cdContrato as string,
-        cdRegional: s.cdRegional as string,
-        tipo: s.tipo as string,
-        dtInicio: s.dtInicio as string | null,
-        dtFim: s.dtFim as string | null,
-        valor: s.valor as string | null,
-        trechoLiteral: s.trechoLiteral as string | null,
-        nmArquivo: s.nmArquivo as string | null,
-        origemExtracao: s.origemExtracao as string | null,
+        contractCode: s.contractCode as string,
+        regionCode: s.regionCode as string,
+        type: s.type as string,
+        startDate: s.startDate as string | null,
+        endDate: s.endDate as string | null,
+        amount: s.amount as string | null,
+        literalExcerpt: s.literalExcerpt as string | null,
+        fileName: s.fileName as string | null,
+        extractionSource: s.extractionSource as string | null,
         status: s.status as string,
-        decididoPor: s.decididoPor as string | null,
-        dtDecisao: s.dtDecisao as string | null,
-        motivoRejeicao: s.motivoRejeicao as string | null,
-        comentarioDecisao: s.comentarioDecisao as string | null,
+        decidedBy: s.decidedBy as string | null,
+        decidedAt: s.decidedAt as string | null,
+        rejectionReason: s.rejectionReason as string | null,
+        decisionComment: s.decisionComment as string | null,
       }
     : null;
 }
 
-function falhaDe(valor: unknown): FalhaExtracaoA | null {
-  if (typeof valor !== 'object' || valor === null) return null;
-  const f = valor as Record<string, unknown>;
-  return texto(f.idAnexo) &&
-    texto(f.cdContrato) &&
-    texto(f.cdRegional) &&
-    texto(f.nmArquivo) &&
-    typeof f.tentativas === 'number'
+function failureOf(value: unknown): ExtractionFailureA | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const f = value as Record<string, unknown>;
+  return text(f.attachmentId) &&
+    text(f.contractCode) &&
+    text(f.regionCode) &&
+    text(f.fileName) &&
+    typeof f.attempts === 'number'
     ? {
-        idAnexo: f.idAnexo,
-        cdContrato: f.cdContrato,
-        cdRegional: f.cdRegional,
-        nmArquivo: f.nmArquivo,
-        tentativas: f.tentativas,
+        attachmentId: f.attachmentId,
+        contractCode: f.contractCode,
+        regionCode: f.regionCode,
+        fileName: f.fileName,
+        attempts: f.attempts,
       }
     : null;
 }
 
-const listaDe =
+const listOf =
   <T>(converter: (v: unknown) => T | null) =>
-  (valor: unknown): T[] | null => {
-    if (!Array.isArray(valor)) return null;
-    const itens = valor.map(converter);
-    return itens.every((i): i is T => i !== null) ? itens : null;
+  (value: unknown): T[] | null => {
+    if (!Array.isArray(value)) return null;
+    const items = value.map(converter);
+    return items.every((i): i is T => i !== null) ? items : null;
   };
 
-const CAMPOS_PENDENCIA: Campos = {
+const PENDING_ITEM_FIELDS: Fields = {
   id: 'number',
-  cdContrato: 'string',
-  idMovimento: 'number',
-  nrDocMiro: 'string',
-  motivo: 'string',
-  cdRegional: 'string',
+  contractCode: 'string',
+  movementId: 'number',
+  miroDocNumber: 'string',
+  reason: 'string',
+  regionCode: 'string',
 };
 
-const formaValida = (item: unknown, campos: Campos): boolean =>
+const hasShape = (item: unknown, fields: Fields): boolean =>
   typeof item === 'object' &&
   item !== null &&
-  Object.entries(campos).every(([campo, tipo]) => {
-    const valor = (item as Record<string, unknown>)[campo];
-    return typeof valor === tipo && valor !== null;
+  Object.entries(fields).every(([field, type]) => {
+    const value = (item as Record<string, unknown>)[field];
+    return typeof value === type && value !== null;
   });
 
-const mensagemDe = (corpo: unknown): string | string[] | null => {
-  const mensagem =
-    typeof corpo === 'object' && corpo !== null
-      ? (corpo as Record<string, unknown>).message
+const messageOf = (body: unknown): string | string[] | null => {
+  const message =
+    typeof body === 'object' && body !== null
+      ? (body as Record<string, unknown>).message
       : undefined;
-  if (typeof mensagem === 'string') return mensagem;
-  if (Array.isArray(mensagem) && mensagem.every((m) => typeof m === 'string')) {
-    return mensagem;
+  if (typeof message === 'string') return message;
+  if (Array.isArray(message) && message.every((m) => typeof m === 'string')) {
+    return message;
   }
   return null;
 };
 
-export const MENSAGEM_INDISPONIVEL = 'serviço de auditoria indisponível';
+export const UNAVAILABLE_MESSAGE = 'serviço de auditoria indisponível';
 
 @Injectable()
 export class AClient {
@@ -259,129 +260,134 @@ export class AClient {
 
   constructor(private readonly config: ConfigService<EnvVars, true>) {}
 
-  listarExcecoes(token: string, filtros: FiltrosA): Promise<ExcecaoA[]> {
-    return this.obter<ExcecaoA>('excecoes', token, filtros, CAMPOS_EXCECAO);
-  }
-
-  listarPendencias(token: string, filtros: FiltrosA): Promise<PendenciaA[]> {
-    return this.obter<PendenciaA>(
-      'pendencias',
+  listExceptions(token: string, filters: FiltersA): Promise<ExceptionA[]> {
+    return this.fetchList<ExceptionA>(
+      'exceptions',
       token,
-      filtros,
-      CAMPOS_PENDENCIA,
+      filters,
+      EXCEPTION_FIELDS,
     );
   }
 
-  decidir(
+  listPendingItems(token: string, filters: FiltersA): Promise<PendingItemA[]> {
+    return this.fetchList<PendingItemA>(
+      'pending-items',
+      token,
+      filters,
+      PENDING_ITEM_FIELDS,
+    );
+  }
+
+  decide(
     token: string,
     id: number,
-    pedido: DecidirDto,
-  ): Promise<ResultadoDecisaoA> {
-    return this.enviar<ResultadoDecisaoA>(
-      `excecoes/${id}/decisoes`,
+    request: DecideDto,
+  ): Promise<DecisionResultA> {
+    return this.send<DecisionResultA>(
+      `exceptions/${id}/decisions`,
       token,
-      { method: 'POST', body: JSON.stringify(pedido) },
-      resultadoDecisaoDe,
+      { method: 'POST', body: JSON.stringify(request) },
+      decisionResultOf,
     );
   }
 
   workspace(token: string, id: number): Promise<WorkspaceA> {
-    return this.enviar<WorkspaceA>(
-      `excecoes/${id}/workspace`,
+    return this.send<WorkspaceA>(
+      `exceptions/${id}/workspace`,
       token,
       { method: 'GET' },
-      workspaceDe,
+      workspaceOf,
     );
   }
 
-  contextoContrato(token: string, cdContrato: string): Promise<ContextoA> {
-    return this.enviar(
-      `contratos/${encodeURIComponent(cdContrato)}/contexto`,
+  contractContext(token: string, contractCode: string): Promise<ContextA> {
+    return this.send(
+      `contracts/${encodeURIComponent(contractCode)}/context`,
       token,
       { method: 'GET' },
-      contextoDe,
+      contextOf,
     );
   }
 
-  listarSugestoes(
+  listSuggestions(
     token: string,
-    situacao: 'PENDENTE' | 'DECIDIDA' = 'PENDENTE',
-  ): Promise<SugestaoA[]> {
-    return this.enviar(
-      `sugestoes?situacao=${situacao}`,
+    state: 'PENDING' | 'DECIDED' = 'PENDING',
+  ): Promise<SuggestionA[]> {
+    return this.send(
+      `suggestions?state=${state}`,
       token,
       { method: 'GET' },
-      listaDe(sugestaoDe),
+      listOf(suggestionOf),
     );
   }
 
-  decidirSugestao(
+  decideSuggestion(
     token: string,
     id: number,
-    pedido: DecidirSugestaoDto,
-  ): Promise<SugestaoA> {
-    return this.enviar(
-      `sugestoes/${id}/decisao`,
+    request: DecideSuggestionDto,
+  ): Promise<SuggestionA> {
+    return this.send(
+      `suggestions/${id}/decision`,
       token,
-      { method: 'POST', body: JSON.stringify(pedido) },
-      sugestaoDe,
+      { method: 'POST', body: JSON.stringify(request) },
+      suggestionOf,
     );
   }
 
-  historicoSugestao(token: string, id: number): Promise<HistoricoA> {
-    return this.enviar(
-      `sugestoes/${id}/decisoes`,
-      token,
-      { method: 'GET' },
-      historicoDe,
-    );
-  }
-
-  listarFalhasExtracao(token: string): Promise<FalhaExtracaoA[]> {
-    return this.enviar(
-      'extracao/falhas',
+  suggestionHistory(token: string, id: number): Promise<HistoryA> {
+    return this.send(
+      `suggestions/${id}/decisions`,
       token,
       { method: 'GET' },
-      listaDe(falhaDe),
+      historyOf,
     );
   }
 
-  tentarExtracaoDeNovo(
+  listExtractionFailures(token: string): Promise<ExtractionFailureA[]> {
+    return this.send(
+      'extraction/failures',
+      token,
+      { method: 'GET' },
+      listOf(failureOf),
+    );
+  }
+
+  retryExtraction(
     token: string,
-    idAnexo: string,
-  ): Promise<{ idAnexo: string; status: string }> {
-    return this.enviar(
-      `extracao/documentos/${encodeURIComponent(idAnexo)}/tentar-de-novo`,
+    attachmentId: string,
+  ): Promise<{ attachmentId: string; status: string }> {
+    return this.send(
+      `extraction/documents/${encodeURIComponent(attachmentId)}/retry`,
       token,
       { method: 'POST', body: '{}' },
       (v) => {
-        const r = v as { idAnexo?: unknown; status?: unknown } | null;
-        return texto(r?.idAnexo) && texto(r?.status)
-          ? { idAnexo: r.idAnexo, status: r.status }
+        const r = v as { attachmentId?: unknown; status?: unknown } | null;
+        return text(r?.attachmentId) && text(r?.status)
+          ? { attachmentId: r.attachmentId, status: r.status }
           : null;
       },
     );
   }
 
-  historico(token: string, id: number): Promise<HistoricoA> {
-    return this.enviar<HistoricoA>(
-      `excecoes/${id}/decisoes`,
+  history(token: string, id: number): Promise<HistoryA> {
+    return this.send<HistoryA>(
+      `exceptions/${id}/decisions`,
       token,
       { method: 'GET' },
-      historicoDe,
+      historyOf,
     );
   }
 
-  private async enviar<T>(
-    caminho: string,
+  private async send<T>(
+    path: string,
     token: string,
     init: { method: 'GET' | 'POST'; body?: string },
-    converter: (corpo: unknown) => T | null,
+    converter: (body: unknown) => T | null,
   ): Promise<T> {
-    const url = `${this.config.get('A_API_URL', { infer: true }).replace(/\/+$/, '')}/${caminho}`;
-    let resposta: Response;
+    const url = `${this.config.get('A_API_URL', { infer: true }).replace(/\/+$/, '')}/${path}`;
+    let response: Response;
     try {
-      resposta = await fetch(url, {
+      response = await fetch(url, {
         ...init,
         headers: {
           authorization: `Bearer ${token}`,
@@ -394,54 +400,52 @@ export class AClient {
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
     } catch {
-      throw new BadGatewayException(MENSAGEM_INDISPONIVEL);
+      throw new BadGatewayException(UNAVAILABLE_MESSAGE);
     }
-    if (STATUS_REPASSADOS.includes(resposta.status)) {
-      const mensagem = mensagemDe(await resposta.json().catch(() => null));
+    if (FORWARDED_STATUSES.includes(response.status)) {
+      const message = messageOf(await response.json().catch(() => null));
       throw new HttpException(
         {
-          statusCode: resposta.status,
-          message: mensagem ?? 'requisição recusada',
+          statusCode: response.status,
+          message: message ?? 'requisição recusada',
         },
-        resposta.status,
+        response.status,
       );
     }
     try {
-      if (!resposta.ok) {
-        this.logger.warn(
-          `${init.method} decisoes respondeu ${resposta.status}`,
-        );
-        await resposta.body?.cancel();
+      if (!response.ok) {
+        this.logger.warn(`${init.method} ${path} responded ${response.status}`);
+        await response.body?.cancel();
         throw new Error();
       }
-      const convertido = converter(await resposta.json());
-      if (convertido === null) {
+      const converted = converter(await response.json());
+      if (converted === null) {
         throw new Error();
       }
-      return convertido;
+      return converted;
     } catch {
-      throw new BadGatewayException(MENSAGEM_INDISPONIVEL);
+      throw new BadGatewayException(UNAVAILABLE_MESSAGE);
     }
   }
 
-  private async obter<T>(
-    caminho: string,
+  private async fetchList<T>(
+    path: string,
     token: string,
-    filtros: FiltrosA,
-    campos: Campos,
+    filters: FiltersA,
+    fields: Fields,
   ): Promise<T[]> {
     const url = new URL(
-      `${this.config.get('A_API_URL', { infer: true }).replace(/\/+$/, '')}/${caminho}`,
+      `${this.config.get('A_API_URL', { infer: true }).replace(/\/+$/, '')}/${path}`,
     );
-    for (const [chave, valor] of Object.entries<string | undefined>({
-      ...filtros,
+    for (const [key, value] of Object.entries<string | undefined>({
+      ...filters,
     })) {
-      if (valor !== undefined) {
-        url.searchParams.set(chave, valor);
+      if (value !== undefined) {
+        url.searchParams.set(key, value);
       }
     }
     try {
-      const resposta = await fetch(url, {
+      const response = await fetch(url, {
         headers: {
           authorization: `Bearer ${token}`,
           accept: 'application/json',
@@ -449,21 +453,21 @@ export class AClient {
         redirect: 'error',
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-      if (!resposta.ok) {
-        this.logger.warn(`${caminho} respondeu ${resposta.status}`);
-        await resposta.body?.cancel();
+      if (!response.ok) {
+        this.logger.warn(`${path} responded ${response.status}`);
+        await response.body?.cancel();
         throw new Error();
       }
-      const corpo = (await resposta.json()) as unknown;
+      const body = (await response.json()) as unknown;
       if (
-        !Array.isArray(corpo) ||
-        !corpo.every((item) => formaValida(item, campos))
+        !Array.isArray(body) ||
+        !body.every((item) => hasShape(item, fields))
       ) {
         throw new Error();
       }
-      return corpo as T[];
+      return body as T[];
     } catch {
-      throw new BadGatewayException(MENSAGEM_INDISPONIVEL);
+      throw new BadGatewayException(UNAVAILABLE_MESSAGE);
     }
   }
 }

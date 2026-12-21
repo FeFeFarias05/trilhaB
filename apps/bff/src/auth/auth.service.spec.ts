@@ -12,7 +12,7 @@ jest.mock('bcryptjs', () => ({
 describe('AuthService', () => {
   it('compara com o hash falso quando o e-mail não existe', async () => {
     const prisma = {
-      usuario: { findUnique: jest.fn().mockResolvedValue(null) },
+      user: { findUnique: jest.fn().mockResolvedValue(null) },
     } as unknown as PrismaService;
     const service = new AuthService(prisma, {} as JwtService);
     await expect(

@@ -1,36 +1,30 @@
-import { AssistenteController } from './assistente/assistente.controller';
-import { AssistenteService } from './assistente/assistente.service';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { AClientModule } from './a-client/a-client.module';
+import { AssistantModule } from './assistant/assistant.module';
 import { AuthModule } from './auth/auth.module';
-import { ContratosModule } from './contratos/contratos.module';
 import { validateEnv } from './config/env.validation';
-import { DecisoesController } from './decisoes/decisoes.controller';
-import { SugestoesController } from './sugestoes/sugestoes.controller';
-import { MinutaService } from './workspace/minuta.service';
-import { WorkspaceController } from './workspace/workspace.controller';
-import { ExcecoesController } from './excecoes/excecoes.controller';
-import { HealthController } from './health/health.controller';
-import { UpstreamService } from './health/upstream.service';
+import { ContractsModule } from './contracts/contracts.module';
+import { DecisionsModule } from './decisions/decisions.module';
+import { ExceptionsModule } from './exceptions/exceptions.module';
+import { ExtractionModule } from './extraction/extraction.module';
+import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { SuggestionsModule } from './suggestions/suggestions.module';
+import { WorkspaceModule } from './workspace/workspace.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ validate: validateEnv, isGlobal: true }),
     PrismaModule,
     AuthModule,
-    AClientModule,
-    ContratosModule,
+    HealthModule,
+    ExceptionsModule,
+    DecisionsModule,
+    WorkspaceModule,
+    ContractsModule,
+    SuggestionsModule,
+    ExtractionModule,
+    AssistantModule,
   ],
-  controllers: [
-    HealthController,
-    ExcecoesController,
-    DecisoesController,
-    WorkspaceController,
-    SugestoesController,
-    AssistenteController,
-  ],
-  providers: [UpstreamService, MinutaService, AssistenteService],
 })
 export class AppModule {}

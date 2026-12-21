@@ -1,12 +1,12 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
-import { Publico } from '../auth/decorators';
+import { Public } from '../auth/decorators';
 import { UpstreamService } from './upstream.service';
 
 @Controller('health')
 export class HealthController {
   constructor(private readonly upstream: UpstreamService) {}
 
-  @Publico()
+  @Public()
   @Get()
   async check(): Promise<{ status: 'ok' }> {
     const reachable = await this.upstream.isReachable().catch(() => false);

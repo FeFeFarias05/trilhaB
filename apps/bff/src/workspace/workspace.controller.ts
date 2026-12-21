@@ -10,35 +10,35 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
-import { AClient, MENSAGEM_INDISPONIVEL } from '../a-client/a-client';
-import { WorkspaceA } from '../a-client/tipos';
-import { Papeis, Usuario } from '../auth/decorators';
-import type { UsuarioAutenticado } from '../auth/usuario-autenticado';
-import { MINUTA_INTERROMPIDA } from './minuta';
-import { LimitePorUsuarioGuard } from '../ia/limite-por-usuario.guard';
-import { MinutaService } from './minuta.service';
-import { transmitir } from '../ia/transmitir';
-import { tokenDe } from '../auth/escopo';
+import { AClient, UNAVAILABLE_MESSAGE } from '../a-client/a-client';
+import { WorkspaceA } from '../a-client/types';
+import { Roles, CurrentUser } from '../auth/decorators';
+import type { AuthenticatedUser } from '../auth/authenticated-user';
+import { DRAFT_INTERRUPTED } from './draft';
+import { PerUserLimitGuard } from '../ai/per-user-limit.guard';
+import { DraftService } from './draft.service';
+import { streamResponse } from '../ai/stream-response';
+import { tokenOf } from '../auth/scope';
 
 @Controller('exceptions/:id')
-@Papeis('AUDITOR', 'GESTOR')
+@Roles('AUDITOR', 'MANAGER')
 export class WorkspaceController {
   constructor(
     private readonly a: AClient,
-    private readonly minuta: MinutaService,
+    private readonly draftService: DraftService,
   ) {}
 
-  private async buscar(
+  private async lookup(
     id: number,
-    usuario: UsuarioAutenticado,
+    user: AuthenticatedUser,
     authorization: string,
   ): Promise<WorkspaceA> {
-    const workspace = await this.a.workspace(tokenDe(authorization), id);
+    const workspace = await this.a.workspace(tokenOf(authorization), id);
     if (
-      usuario.papel === 'AUDITOR' &&
-      workspace.excecao.cdRegional !== usuario.regional
+      user.role === 'AUDITOR' &&
+      workspace.exception.regionCode !== user.region
     ) {
-      throw new BadGatewayException(MENSAGEM_INDISPONIVEL);
+      throw new BadGatewayException(UNAVAILABLE_MESSAGE);
     }
     return workspace;
   }
@@ -46,27 +46,27 @@ export class WorkspaceController {
   @Get('workspace')
   workspace(
     @Param('id', ParseIntPipe) id: number,
-    @Usuario() usuario: UsuarioAutenticado,
+    @CurrentUser() user: AuthenticatedUser,
     @Headers('authorization') authorization: string,
   ): Promise<WorkspaceA> {
-    return this.buscar(id, usuario, authorization);
+    return this.lookup(id, user, authorization);
   }
 
   @Get('draft')
-  @UseGuards(LimitePorUsuarioGuard)
+  @UseGuards(PerUserLimitGuard)
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   async draft(
     @Param('id', ParseIntPipe) id: number,
-    @Usuario() usuario: UsuarioAutenticado,
+    @CurrentUser() user: AuthenticatedUser,
     @Headers('authorization') authorization: string,
     @Res() res: Response,
   ): Promise<void> {
-    const workspace = await this.buscar(id, usuario, authorization);
-    await transmitir(
+    const workspace = await this.lookup(id, user, authorization);
+    await streamResponse(
       res,
-      (sinal) => this.minuta.gerar(workspace, sinal),
+      (signal) => this.draftService.generate(workspace, signal),
       'minuta indisponível',
-      MINUTA_INTERROMPIDA,
+      DRAFT_INTERRUPTED,
     );
   }
 }

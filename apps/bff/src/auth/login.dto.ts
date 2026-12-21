@@ -1,6 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
-import { SenhaAte72Bytes } from '../common/validadores';
+import { PasswordUpTo72Bytes } from '../common/validators';
 
 export class LoginDto {
   @Transform(({ value }: { value: unknown }) =>
@@ -12,6 +12,6 @@ export class LoginDto {
 
   @IsString()
   @IsNotEmpty()
-  @SenhaAte72Bytes()
-  senha!: string;
+  @PasswordUpTo72Bytes()
+  password!: string;
 }

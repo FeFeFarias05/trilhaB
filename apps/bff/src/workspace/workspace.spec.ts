@@ -12,12 +12,12 @@ import { AClientModule } from '../a-client/a-client.module';
 import { AuthModule } from '../auth/auth.module';
 import { validateEnv } from '../config/env.validation';
 import { PrismaService } from '../prisma/prisma.service';
-import { AVISO_RASCUNHO } from './minuta';
-import { IaIndisponivel } from '../ia/fluxo-da-ia';
-import { MinutaService } from './minuta.service';
+import { DRAFT_NOTICE } from './draft';
+import { AiUnavailable } from '../ai/ai-flow';
+import { DraftService } from './draft.service';
 import { WorkspaceController } from './workspace.controller';
 
-const SEGREDO = 'segredo-de-teste-com-mais-de-32-caracteres!';
+const SECRET = 'segredo-de-teste-com-mais-de-32-caracteres!';
 const API = 'http://a-api:3001';
 
 @Global()
@@ -25,78 +25,76 @@ const API = 'http://a-api:3001';
   providers: [{ provide: PrismaService, useValue: {} }],
   exports: [PrismaService],
 })
-class PrismaFalsoModule {}
+class FakePrismaModule {}
 
-const workspace = (cdRegional = 'Sul') => ({
-  excecao: {
+const workspace = (regionCode = 'Sul') => ({
+  exception: {
     id: 7,
-    cdContrato: 'C-002',
-    cdRegional,
-    idMovimento: 70,
-    codigo: 'E1',
-    gravidade: 'MEDIA',
-    sentido: 'A_MAIOR',
-    valorCobrado: '1100.00',
-    valorDevido: '1000.00',
-    diferenca: '100.00',
-    status: 'ABERTA',
-    obsoleta: false,
-    memoriaCalculo: { passos: ['passo'] },
+    contractCode: 'C-002',
+    regionCode,
+    movementId: 70,
+    code: 'E1',
+    severity: 'MEDIUM',
+    direction: 'ABOVE',
+    chargedAmount: '1100.00',
+    dueAmount: '1000.00',
+    difference: '100.00',
+    status: 'OPEN',
+    obsolete: false,
+    calculationMemo: { steps: ['passo'] },
   },
-  competencia: '2026-04-10',
-  linhaDoTempo: {
-    dtInicio: '2026-01-01',
-    dtFimOriginal: '2026-12-31',
-    eventos: [{ id: 1, tipo: 'SUSPENSAO' }],
-    precos: [],
+  serviceDate: '2026-04-10',
+  timeline: {
+    startDate: '2026-01-01',
+    originalEndDate: '2026-12-31',
+    events: [{ id: 1, type: 'SUSPENSION' }],
+    prices: [],
   },
-  clausula: { tipo: 'PRECO', texto: 'Cláusula 3ª', nmArquivo: 'c.pdf' },
-  semClausula: null,
+  clause: { type: 'PRICE', text: 'Cláusula 3ª', fileName: 'c.pdf' },
+  noClauseReason: null,
 });
 
 describe('workspace e minuta no BFF', () => {
   let app: INestApplication;
   let base: string;
   let jwt: JwtService;
-  let resposta: () => Promise<Response>;
-  const caminhos: string[] = [];
+  let response: () => Promise<Response>;
+  const paths: string[] = [];
   const fetchReal = globalThis.fetch;
 
   beforeAll(async () => {
     Object.assign(process.env, {
       A_API_URL: API,
-      JWT_SECRET: SEGREDO,
+      JWT_SECRET: SECRET,
       SEED_ENABLED: 'false',
       GEMINI_MODE: 'mock',
       DATABASE_URL: 'postgresql://u:p@db:5432/d?schema=bff',
     });
-    for (const nivel of ['log', 'error', 'warn', 'debug', 'verbose'] as const) {
-      jest.spyOn(Logger.prototype, nivel).mockImplementation(() => undefined);
+    for (const level of ['log', 'error', 'warn', 'debug', 'verbose'] as const) {
+      jest.spyOn(Logger.prototype, level).mockImplementation(() => undefined);
     }
     jest.spyOn(Logger, 'error').mockImplementation(() => undefined);
-    jest.spyOn(globalThis, 'fetch').mockImplementation((entrada, init) => {
-      const url = new URL(
-        entrada instanceof Request ? entrada.url : String(entrada),
-      );
-      if (url.origin !== API) return fetchReal(entrada, init);
-      caminhos.push(url.pathname);
-      return resposta();
+    jest.spyOn(globalThis, 'fetch').mockImplementation((input, init) => {
+      const url = new URL(input instanceof Request ? input.url : String(input));
+      if (url.origin !== API) return fetchReal(input, init);
+      paths.push(url.pathname);
+      return response();
     });
-    const modulo = await Test.createTestingModule({
+    const testModule = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({
           isGlobal: true,
           ignoreEnvFile: true,
           validate: validateEnv,
         }),
-        PrismaFalsoModule,
+        FakePrismaModule,
         AuthModule,
         AClientModule,
       ],
       controllers: [WorkspaceController],
-      providers: [MinutaService],
+      providers: [DraftService],
     }).compile();
-    app = modulo.createNestApplication();
+    app = testModule.createNestApplication();
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -106,7 +104,7 @@ describe('workspace e minuta no BFF', () => {
     );
     await app.listen(0);
     base = await app.getUrl();
-    jwt = modulo.get(JwtService);
+    jwt = testModule.get(JwtService);
   });
 
   afterAll(async () => {
@@ -115,68 +113,74 @@ describe('workspace e minuta no BFF', () => {
   });
 
   beforeEach(() => {
-    caminhos.length = 0;
-    resposta = () => Promise.resolve(Response.json(workspace()));
+    paths.length = 0;
+    response = () => Promise.resolve(Response.json(workspace()));
   });
 
-  const token = (papel: 'AUDITOR' | 'GESTOR', regional?: string) =>
-    jwt.signAsync({ sub: 'u1', papel, ...(regional && { regional }) });
+  const token = (role: 'AUDITOR' | 'MANAGER', region?: string) =>
+    jwt.signAsync({ sub: 'u1', role, ...(region && { region }) });
 
-  const obter = (caminho: string, t?: string) =>
-    fetchReal(`${base}${caminho}`, {
+  const fetchList = (path: string, t?: string) =>
+    fetchReal(`${base}${path}`, {
       headers: t ? { authorization: `Bearer ${t}` } : {},
     });
 
   it('workspace: auditor recebe o que a trilhaA devolveu', async () => {
-    const res = await obter(
+    const res = await fetchList(
       '/exceptions/7/workspace',
       await token('AUDITOR', 'Sul'),
     );
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(workspace());
-    expect(caminhos).toEqual(['/excecoes/7/workspace']);
+    expect(paths).toEqual(['/exceptions/7/workspace']);
   });
 
   it('workspace de outra regional vira 502 para auditor e passa para gestor', async () => {
-    resposta = () => Promise.resolve(Response.json(workspace('Nordeste')));
+    response = () => Promise.resolve(Response.json(workspace('Nordeste')));
     expect(
-      (await obter('/exceptions/7/workspace', await token('AUDITOR', 'Sul')))
-        .status,
+      (
+        await fetchList(
+          '/exceptions/7/workspace',
+          await token('AUDITOR', 'Sul'),
+        )
+      ).status,
     ).toBe(502);
     expect(
-      (await obter('/exceptions/7/workspace', await token('GESTOR'))).status,
+      (await fetchList('/exceptions/7/workspace', await token('MANAGER')))
+        .status,
     ).toBe(200);
   });
 
   it.each([
-    ['sem exceção', { ...workspace(), excecao: null }],
-    ['cláusula sem texto', { ...workspace(), clausula: { tipo: 'PRECO' } }],
-    ['competência numérica', { ...workspace(), competencia: 5 }],
+    ['sem exceção', { ...workspace(), exception: null }],
+    ['cláusula sem texto', { ...workspace(), clause: { type: 'PRICE' } }],
+    ['competência numérica', { ...workspace(), serviceDate: 5 }],
     [
       'linha do tempo sem eventos',
-      { ...workspace(), linhaDoTempo: { dtInicio: '2026-01-01' } },
+      { ...workspace(), timeline: { startDate: '2026-01-01' } },
     ],
-  ])('workspace inválido (%s) vira 502', async (_nome, corpo) => {
-    resposta = () => Promise.resolve(Response.json(corpo));
+  ])('workspace inválido (%s) vira 502', async (_name, body) => {
+    response = () => Promise.resolve(Response.json(body));
     expect(
-      (await obter('/exceptions/7/workspace', await token('GESTOR'))).status,
+      (await fetchList('/exceptions/7/workspace', await token('MANAGER')))
+        .status,
     ).toBe(502);
   });
 
   it('não repassa o trecho literal dos eventos ao navegador', async () => {
-    const comTrecho = workspace();
-    comTrecho.linhaDoTempo.eventos = [
-      { id: 1, tipo: 'SUSPENSAO', trechoLiteral: 'texto do GED' } as never,
+    const withExcerpt = workspace();
+    withExcerpt.timeline.events = [
+      { id: 1, type: 'SUSPENSION', literalExcerpt: 'texto do GED' } as never,
     ];
-    resposta = () => Promise.resolve(Response.json(comTrecho));
-    const corpo = (await (
-      await obter('/exceptions/7/workspace', await token('GESTOR'))
-    ).json()) as typeof comTrecho;
-    expect(corpo.linhaDoTempo.eventos).toEqual([{ id: 1, tipo: 'SUSPENSAO' }]);
+    response = () => Promise.resolve(Response.json(withExcerpt));
+    const body = (await (
+      await fetchList('/exceptions/7/workspace', await token('MANAGER'))
+    ).json()) as typeof withExcerpt;
+    expect(body.timeline.events).toEqual([{ id: 1, type: 'SUSPENSION' }]);
   });
 
   it('404 da trilhaA é repassado', async () => {
-    resposta = () =>
+    response = () =>
       Promise.resolve(
         Response.json(
           { statusCode: 404, message: 'exceção não encontrada' },
@@ -184,27 +188,31 @@ describe('workspace e minuta no BFF', () => {
         ),
       );
     expect(
-      (await obter('/exceptions/7/workspace', await token('AUDITOR', 'Sul')))
-        .status,
+      (
+        await fetchList(
+          '/exceptions/7/workspace',
+          await token('AUDITOR', 'Sul'),
+        )
+      ).status,
     ).toBe(404);
     expect(
-      (await obter('/exceptions/7/draft', await token('AUDITOR', 'Sul')))
+      (await fetchList('/exceptions/7/draft', await token('AUDITOR', 'Sul')))
         .status,
     ).toBe(404);
   });
 
   it('sem token 401 e id inválido 400, sem chamar a trilhaA', async () => {
-    expect((await obter('/exceptions/7/workspace')).status).toBe(401);
-    expect((await obter('/exceptions/7/draft')).status).toBe(401);
+    expect((await fetchList('/exceptions/7/workspace')).status).toBe(401);
+    expect((await fetchList('/exceptions/7/draft')).status).toBe(401);
     expect(
-      (await obter('/exceptions/x/draft', await token('GESTOR'))).status,
+      (await fetchList('/exceptions/x/draft', await token('MANAGER'))).status,
     ).toBe(400);
-    expect(caminhos).toEqual([]);
+    expect(paths).toEqual([]);
   });
 
   it('minuta de outra regional vira 502 antes de começar o texto', async () => {
-    resposta = () => Promise.resolve(Response.json(workspace('Nordeste')));
-    const res = await obter(
+    response = () => Promise.resolve(Response.json(workspace('Nordeste')));
+    const res = await fetchList(
       '/exceptions/7/draft',
       await token('AUDITOR', 'Sul'),
     );
@@ -213,47 +221,47 @@ describe('workspace e minuta no BFF', () => {
   });
 
   it('a 21ª minuta do mesmo usuário em um minuto recebe 429, outro usuário não', async () => {
-    const t = await jwt.signAsync({ sub: 'limite', papel: 'GESTOR' });
+    const t = await jwt.signAsync({ sub: 'limite', role: 'MANAGER' });
     const status: number[] = [];
     for (let i = 0; i < 21; i += 1) {
-      const res = await obter('/exceptions/7/draft', t);
+      const res = await fetchList('/exceptions/7/draft', t);
       status.push(res.status);
       await res.body?.cancel();
     }
     expect(status).toEqual([...Array<number>(20).fill(200), 429]);
-    const outro = await obter(
+    const another = await fetchList(
       '/exceptions/7/draft',
-      await jwt.signAsync({ sub: 'outro', papel: 'GESTOR' }),
+      await jwt.signAsync({ sub: 'outro', role: 'MANAGER' }),
     );
-    expect(outro.status).toBe(200);
-    await outro.body?.cancel();
+    expect(another.status).toBe(200);
+    await another.body?.cancel();
   });
 
   it('minuta indisponível antes do primeiro pedaço responde 502 sem texto', async () => {
     jest
-      .spyOn(MinutaService.prototype, 'gerar')
+      .spyOn(DraftService.prototype, 'generate')
       .mockImplementationOnce(async function* () {
         yield* [];
-        await Promise.reject(new IaIndisponivel());
+        await Promise.reject(new AiUnavailable());
       });
-    const res = await obter('/exceptions/7/draft', await token('GESTOR'));
+    const res = await fetchList('/exceptions/7/draft', await token('MANAGER'));
     expect(res.status).toBe(502);
     expect(await res.text()).not.toContain('RASCUNHO');
   });
 
   it('minuta pelo mock chega em texto, em vários pedaços, com o aviso', async () => {
-    const res = await obter('/exceptions/7/draft', await token('GESTOR'));
+    const res = await fetchList('/exceptions/7/draft', await token('MANAGER'));
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toContain('text/plain');
     expect(res.headers.get('cache-control')).toBe('no-store');
-    const leitor = res.body!.getReader();
-    const decodificador = new TextDecoder();
-    const partes: string[] = [];
-    for (let r = await leitor.read(); !r.done; r = await leitor.read()) {
-      partes.push(decodificador.decode(r.value));
+    const reader = res.body!.getReader();
+    const decoder = new TextDecoder();
+    const parts: string[] = [];
+    for (let r = await reader.read(); !r.done; r = await reader.read()) {
+      parts.push(decoder.decode(r.value));
     }
-    expect(partes.length).toBeGreaterThan(5);
-    expect(partes.join('').startsWith(AVISO_RASCUNHO)).toBe(true);
-    expect(partes.join('')).toContain('Equipe de Auditoria Contratual');
+    expect(parts.length).toBeGreaterThan(5);
+    expect(parts.join('').startsWith(DRAFT_NOTICE)).toBe(true);
+    expect(parts.join('')).toContain('Equipe de Auditoria Contratual');
   }, 10000);
 });

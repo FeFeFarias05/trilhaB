@@ -8,20 +8,20 @@ datasource db {
   schemas  = ["bff"]
 }
 
-enum Papel {
+enum Role {
   AUDITOR
-  GESTOR
+  MANAGER
 
   @@schema("bff")
 }
 
-model Usuario {
-  id        String  @id @default(uuid())
-  email     String  @unique
-  senhaHash String
-  papel     Papel
-  regional  String?
+model User {
+  id           String  @id @default(uuid())
+  email        String  @unique
+  passwordHash String
+  role         Role
+  region       String?
 
-  @@map("usuarios")
+  @@map("users")
   @@schema("bff")
 }
