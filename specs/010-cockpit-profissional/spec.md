@@ -42,7 +42,7 @@ A Fernanda achou o cockpit simples demais, pouco responsivo e pouco acessível, 
 ## Decisões da Fernanda
 
 - 2026-12-20 — Navegação: "Menu lateral" (no celular vira menu que abre por botão).
-- (pendente) Cores: manter azul e verde atuais ou adotar a cor de destaque das referências.
+- 2026-12-20 — Cores: "Azul atual, estilo novo" (azul da marca; fundo cinza claro, painéis brancos arredondados, sombras suaves).
 - (pendente) Lista de exceções: quais colunas ficam visíveis.
 
 ## Fora do escopo
