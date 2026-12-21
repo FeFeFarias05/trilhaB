@@ -30,7 +30,7 @@ sed -i.bak "s/^SEED_PASSWORD=.*/SEED_PASSWORD=$(openssl rand -hex 8)/" .env
 sed -i.bak "s/^APP_DB_PASSWORD=.*/APP_DB_PASSWORD=$(openssl rand -hex 16)/" .env && rm .env.bak
 ```
 
-A senha dos usuários de teste é o valor de `SEED_PASSWORD` no seu `.env` (abra o arquivo para ler). Ao rodar a trilhaB, vale **só o `.env` da trilhaB**: o `.env.example` da trilhaA serve apenas para rodá-la sozinha.
+A senha dos usuários de teste não é fixa: é o valor de `SEED_PASSWORD` que você gerou no seu `.env`. Para ver no terminal: `grep SEED_PASSWORD .env`. Ao rodar a trilhaB, vale **só o `.env` da trilhaB**: o `.env.example` da trilhaA serve apenas para rodá-la sozinha.
 
 **3. Escolher o modo da IA (Gemini).** É a única decisão que muda o comportamento. Em `.env`:
 
