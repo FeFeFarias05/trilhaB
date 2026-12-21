@@ -8,7 +8,7 @@ export default async function Login({
 }) {
   const { expirou } = await searchParams;
   return (
-    <main className={estilos.pagina}>
+    <main id="conteudo" tabIndex={-1} className={estilos.pagina}>
       <FormularioLogin expirou={expirou === "1"} />
     </main>
   );

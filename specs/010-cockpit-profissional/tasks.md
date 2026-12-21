@@ -6,4 +6,4 @@
 - [x] Pendências e Sugestões no estilo novo.
 - [x] Página do alerta em blocos, linha do tempo em etapas, perguntas prontas.
 - [x] Login.
-- [ ] Conferência: testes, axe, contraste, navegador, teclado, revisão.
+- [x] Conferência: testes, axe, contraste, navegador, teclado, revisão.

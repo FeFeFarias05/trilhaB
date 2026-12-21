@@ -347,10 +347,7 @@ export function Sugestoes({
   const lista = falhas.ok ? falhas.dados : [];
 
   return (
-    <section aria-labelledby="titulo-sugestoes">
-      <h2 id="titulo-sugestoes" className={estilos.titulo}>
-        Sugestões da IA
-      </h2>
+    <div>
       {lista.length > 0 && (
         <div
           role="region"
@@ -437,6 +434,6 @@ export function Sugestoes({
           ))}
         </ul>
       )}
-    </section>
+    </div>
   );
 }

@@ -15,7 +15,7 @@ const SECOES = {
   excecoes: {
     titulo: "Exceções",
     ajuda:
-      "Divergências entre fatura, medição e contrato encontradas pelo sistema, com cálculo determinístico, sem IA. Abra uma para ver o cálculo, a cláusula e decidir.",
+      "Divergências entre fatura, medição e contrato encontradas pelo sistema, com cálculo determinístico, sem IA. Abra uma para ver o cálculo, a cláusula e decidir. LPU é a lista de preços unitários do contrato; SLA é o nível de serviço acordado (meta padrão de 98%).",
   },
   pendencias: {
     titulo: "Pendências",

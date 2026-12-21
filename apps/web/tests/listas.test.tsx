@@ -204,7 +204,7 @@ describe("ListaPendencias", () => {
   it("mostra estado vazio", () => {
     render(<ListaPendencias resultado={{ ok: true, dados: [] }} />);
     expect(
-      screen.getByText("Nenhuma pendência encontrada para a sua regional."),
+      screen.getByText(/Nenhuma pendência na sua regional/),
     ).toBeInTheDocument();
   });
 

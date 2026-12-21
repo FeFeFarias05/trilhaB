@@ -34,6 +34,9 @@ export function PainelMenu({ children }: { children: ReactNode }) {
         id="menu-principal"
         className={estilos.painelMenu}
         data-aberto={aberto}
+        onClick={(evento) => {
+          if ((evento.target as HTMLElement).closest("a")) setAberto(false);
+        }}
       >
         {children}
       </div>

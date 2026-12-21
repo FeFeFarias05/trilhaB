@@ -21,7 +21,19 @@ import estilos from "../../cockpit.module.css";
 
 const ID = /^[1-9]\d{0,9}$/;
 
-export const metadata = { title: "Alerta" };
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const workspace = ID.test(id) ? await buscarWorkspace(id) : null;
+  return {
+    title: workspace
+      ? `${nomeExcecao(workspace.excecao.codigo)} · ${workspace.excecao.cdContrato}`
+      : "Alerta",
+  };
+}
 
 export default async function PaginaExcecao({
   params,

@@ -65,39 +65,66 @@ export function ListaExcecoes({
       aria-label="Lista de exceções"
       tabIndex={0}
     >
-      <table className={`${estilos.tabela} ${estilos.tabelaCartoes}`}>
-        <thead>
-          <tr>
-            <th scope="col">Gravidade</th>
-            <th scope="col">Exceção</th>
-            <th scope="col">Contrato</th>
-            {mostrarRegional && <th scope="col">Regional</th>}
-            <th scope="col" className={estilos.numero}>
+      <table
+        role="table"
+        className={`${estilos.tabela} ${estilos.tabelaCartoes}`}
+      >
+        <thead role="rowgroup">
+          <tr role="row">
+            <th role="columnheader" scope="col">
+              Gravidade
+            </th>
+            <th role="columnheader" scope="col">
+              Exceção
+            </th>
+            <th role="columnheader" scope="col">
+              Contrato
+            </th>
+            {mostrarRegional && (
+              <th role="columnheader" scope="col">
+                Regional
+              </th>
+            )}
+            <th role="columnheader" scope="col" className={estilos.numero}>
               Diferença
             </th>
-            <th scope="col">Status</th>
-            <th scope="col">
+            <th role="columnheader" scope="col">
+              Status
+            </th>
+            <th role="columnheader" scope="col">
               <span className={estilos.oculto}>Ação</span>
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {resultado.dados.map((excecao) => (
-            <tr key={excecao.id}>
-              <td data-rotulo="Gravidade">
+            <tr key={excecao.id} role="row">
+              <td role="cell" data-rotulo="Gravidade">
                 <Gravidade valor={excecao.gravidade} />
               </td>
-              <td data-rotulo="Exceção" className={estilos.nomeExcecao}>
+              <td
+                role="cell"
+                data-rotulo="Exceção"
+                className={estilos.nomeExcecao}
+              >
                 {nomeExcecao(excecao.codigo)}
               </td>
-              <td data-rotulo="Contrato">{excecao.cdContrato}</td>
+              <td role="cell" data-rotulo="Contrato">
+                {excecao.cdContrato}
+              </td>
               {mostrarRegional && (
-                <td data-rotulo="Regional">{excecao.cdRegional}</td>
+                <td role="cell" data-rotulo="Regional">
+                  {excecao.cdRegional}
+                </td>
               )}
-              <td data-rotulo="Diferença" className={estilos.numero}>
+              <td
+                role="cell"
+                data-rotulo="Diferença"
+                className={estilos.numero}
+              >
                 {diferencaComSentido(excecao)}
               </td>
-              <td data-rotulo="Status">
+              <td role="cell" data-rotulo="Status">
                 {STATUS[excecao.status] ?? excecao.status}
                 {excecao.obsoleta && (
                   <span className={estilos.obsoleta}>
@@ -105,11 +132,11 @@ export function ListaExcecoes({
                   </span>
                 )}
               </td>
-              <td>
+              <td role="cell">
                 <Link
                   href={`/excecoes/${excecao.id}`}
                   className={estilos.botaoLink}
-                  aria-label={`Abrir alerta ${excecao.codigo} do contrato ${excecao.cdContrato}`}
+                  aria-label={`Abrir alerta ${nomeExcecao(excecao.codigo)} do contrato ${excecao.cdContrato}`}
                 >
                   Abrir
                 </Link>

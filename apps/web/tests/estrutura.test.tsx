@@ -64,6 +64,19 @@ describe("Estrutura", () => {
     expect(botao).toHaveFocus();
   });
 
+  it("fecha o menu ao escolher uma seção", async () => {
+    const usuario = userEvent.setup();
+    montar("AUDITOR", "Sul");
+    await usuario.click(screen.getByRole("button", { name: "Menu" }));
+    await usuario.click(
+      screen.getByRole("link", { name: "Exceções 7 abertas" }),
+    );
+    expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
   it("não tem violações de acessibilidade", async () => {
     const { container } = montar("AUDITOR", "Sul");
     expect(await axe(container)).toHaveNoViolations();
