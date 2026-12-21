@@ -19,6 +19,7 @@ export const MEMO_INPUTS: Record<string, string> = {
   invoicedQuantity: "Quantidade faturada",
   serviceDate: "Data de execução do serviço",
   measurementId: "Boletim de medição",
+  measurementRefId: "Boletim de medição de referência",
   cutoff: "Data do encerramento antecipado",
   residualPeriodDays: "Prazo residual (dias)",
   residualLimit: "Limite para faturamento residual",
@@ -29,4 +30,5 @@ export const MEMO_VALUES: Record<string, string> = {
   AFTER_END: "Depois do fim da vigência",
   SUSPENDED: "Durante uma suspensão",
   AFTER_CUTOFF: "Depois do encerramento antecipado",
+  nulo: "Não informado",
 };
