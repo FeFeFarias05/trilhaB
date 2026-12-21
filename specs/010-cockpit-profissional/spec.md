@@ -105,3 +105,4 @@ Decisão da Fernanda: "ta muito aislop […] nao use varias cores, use no maximo
 | branco / marinho | 19,0 |
 | borda forte / branco | 4,7 |
 - Botões quadrados e mais destacados (decisão: "os botoes tbm podem estar mais destacados, em quadrado"): canto de 4 px, fonte monoespaçada em maiúsculas espaçadas, borda de 1,5 px; o principal é azul preenchido com texto marinho, os outros têm contorno marinho.
+- Ajuste de 2026-12-21 (decisão: "botões quadrados, mas corner radius na gravidade […] só te mandei aquele site com as cores"): a Thera é referência só de cor. Selos de gravidade e de estado arredondados e sem contorno (Alta marinho, Média azul, Baixa cinza); botões quadrados na mesma fonte do resto, sem mono nem maiúsculas; menu lateral branco sem o escudo da marca; sem bordas pontilhadas.
