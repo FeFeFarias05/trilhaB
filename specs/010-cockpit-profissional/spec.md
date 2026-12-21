@@ -1,0 +1,54 @@
+# Spec 010 — Cockpit profissional, responsivo e acessível
+
+Status: rascunho, aguardando decisões e aprovação.
+
+## Por quê
+
+A Fernanda achou o cockpit simples demais, pouco responsivo e pouco acessível, e trouxe duas referências de painel moderno (um painel de reuniões e um perfil de cliente). Conferência no navegador em 2026-12-20:
+
+- Na tela inicial, a tabela de exceções tem 11 colunas: no desktop a última coluna (status) fica cortada e no celular (375 px) a tabela rola para o lado, com linhas altas e vazias.
+- "R$ 510,21" quebra em duas linhas no cartão do celular.
+- Só há 2 regras `@media` em todo o CSS; o workspace lado a lado não tem versão empilhada pensada.
+- Falta link "Pular para o conteúdo", o título da página não muda por tela e não há teste automático de acessibilidade.
+
+## O que as referências trazem e onde entra no cockpit
+
+| Referência | No cockpit |
+|---|---|
+| Menu lateral com seções e contadores (perfil de cliente) ou menu em pílulas no topo (painel de reuniões) | Navegação entre Exceções, Pendências e Sugestões da IA, com o número de itens em cada |
+| Saudação e resumo do dia ("Bom dia, … você tem 4 reuniões") | "Olá, auditor da Regional Nordeste · 7 alertas abertos, 1 de gravidade alta" |
+| Cartões de indicador com ícone e selo | A faixa de 4 indicadores atual, com ícone e texto de apoio |
+| Jornada em etapas com marcadores ("Treatment journey") | Linha do tempo do contrato na página do alerta: início, aditivos, suspensão, prorrogação, encerramento, com a versão vigente na competência destacada |
+| Tabela limpa com selos de status e abas com contador | Lista de exceções enxuta (5 a 6 colunas) e, no celular, um cartão por exceção |
+| Caixa "Pergunte ao …" com sugestões de pergunta | Assistente do contrato, com 2 ou 3 perguntas prontas clicáveis |
+| Cantos bem arredondados, fundo neutro, sombras suaves, tipografia grande nos títulos | Novos tokens de raio, sombra e escala de fonte |
+
+## O quê
+
+- Visual novo em todas as telas (login, início, página do alerta), mantendo todos os textos, regras e rotas atuais. Nada de dado novo do backend.
+- Responsivo de 320 px a desktop largo: menu vira barra compacta no celular; tabela vira cartões; workspace lado a lado vira empilhado.
+- Acessível segundo a skill `acessibilidade` (WCAG 2.2 AA): link para pular ao conteúdo, título por tela, foco visível em todo fundo, cor nunca como único sinal, contraste medido, alvos de toque de 24 px ou mais.
+- Teste automático com `jest-axe` nos componentes principais, sem violação séria.
+- Sem foto de pessoa nem avatar com rosto: o cockpit não exibe dado pessoal; no lugar, iniciais do papel.
+
+## Decisões da Fernanda
+
+- (pendente) Navegação: menu lateral ou pílulas no topo.
+- (pendente) Cores: manter azul e verde atuais ou adotar a cor de destaque das referências.
+- (pendente) Lista de exceções: quais colunas ficam visíveis.
+
+## Fora do escopo
+
+- Modo escuro, busca global, notificações e foto de usuário (as referências têm, o PDF não pede).
+- Página própria do contrato.
+
+## Aceite
+
+| Caso | Resultado |
+|---|---|
+| Largura 320 px em todas as telas | sem rolagem horizontal da página |
+| Tabela de exceções no celular | um cartão por exceção com rótulo em cada valor |
+| Navegar só com teclado | todo controle alcançável, foco visível, ordem lógica |
+| `jest-axe` nos componentes principais | zero violações sérias |
+| Contraste de todos os pares de cor novos | 4,5:1 para texto, 3:1 para bordas e ícones |
+| Textos, rotas e testes existentes | continuam iguais e passando |
