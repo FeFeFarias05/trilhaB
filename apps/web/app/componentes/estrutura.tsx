@@ -63,9 +63,6 @@ export function Estrutura({
     <div className={estilos.app}>
       <header className={estilos.lateral}>
         <Link href="/" className={estilos.marca}>
-          <span className={estilos.logo}>
-            <Icone nome="marca" />
-          </span>
           <span>
             Auditoria Contratual
             <span className={estilos.submarca}>Cockpit do auditor</span>

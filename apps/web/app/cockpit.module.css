@@ -13,7 +13,7 @@
   height: 100vh;
   padding: 1.5rem 1rem;
   border-right: 1px solid var(--borda);
-  background: var(--superficie-2);
+  background: var(--superficie);
 }
 
 .marca {
@@ -24,17 +24,6 @@
   font-weight: 700;
   text-decoration: none;
   line-height: 1.2;
-}
-
-.logo {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--raio-p);
-  background: var(--texto);
-  color: var(--verde);
 }
 
 .submarca {
@@ -77,7 +66,7 @@
 }
 
 .itemMenu:hover {
-  background: var(--superficie);
+  background: var(--superficie-2);
   color: var(--texto);
 }
 
@@ -118,9 +107,7 @@
   align-items: center;
   gap: 0.5rem 0.75rem;
   padding: 0.75rem;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-p);
-  background: var(--superficie);
+  border-top: 1px solid var(--borda);
 }
 
 .usuario form {
@@ -214,11 +201,8 @@
   border-radius: 0.25rem;
   background: var(--superficie);
   color: var(--texto);
-  font-family: var(--mono);
   font-size: 0.8125rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
 }
@@ -270,10 +254,9 @@
 .seloNeutro {
   display: inline-block;
   padding: 0.125rem 0.625rem;
-  border: 1px solid var(--borda-forte);
-  border-radius: var(--raio-p);
-  font-family: var(--mono);
-  font-size: 0.75rem;
+  border-radius: 999px;
+  background: var(--borda);
+  font-size: 0.8125rem;
   font-weight: 500;
 }
 
@@ -298,10 +281,7 @@
 }
 
 .valoresAlerta dt {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.875rem;
   color: var(--texto-suave);
 }
 
@@ -390,10 +370,7 @@
 }
 
 .rotuloIndicador {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 0.875rem;
   color: var(--texto-suave);
 }
 
@@ -452,11 +429,8 @@
 
 .tabela thead th {
   color: var(--texto-suave);
-  font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 .tabela th,
@@ -488,8 +462,7 @@
 .selo {
   display: inline-block;
   padding: 0.125rem 0.625rem;
-  border: 1px solid var(--texto);
-  border-radius: var(--raio-p);
+  border-radius: 999px;
   font-size: 0.8125rem;
   font-weight: 600;
 }
@@ -505,7 +478,7 @@
 }
 
 .baixa {
-  background: var(--superficie);
+  background: var(--borda);
   color: var(--texto);
 }
 
@@ -552,7 +525,7 @@
 .erro {
   margin: 0;
   padding: 1rem;
-  border: 1px dashed var(--borda-forte);
+  border: 1px solid var(--borda);
   border-radius: var(--raio-p);
   background: var(--superficie-2);
 }
@@ -565,8 +538,7 @@
 }
 
 .erro::before {
-  content: "Erro · ";
-  font-family: var(--mono);
+  content: "Erro: ";
   font-weight: 700;
 }
 
@@ -616,7 +588,7 @@
 .obsoleta {
   display: block;
   margin-top: 0.25rem;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   color: var(--texto-suave);
 }
 
@@ -683,7 +655,8 @@
   font-style: italic;
 }
 .faixas .sugerido::before {
-  border-style: dashed;
+  border-color: var(--borda-forte);
+  background: var(--superficie-2);
 }
 .colunas {
   display: grid;
@@ -748,7 +721,8 @@
 .faixaFalhas {
   margin: 1rem 0;
   padding: 0.75rem 1rem;
-  border: 1px dashed var(--texto);
+  border: 1px solid var(--borda);
+  border-left: 4px solid var(--texto);
   border-radius: var(--raio-p);
   background: var(--superficie-2);
   color: var(--texto);
@@ -802,11 +776,8 @@
     border-radius: 0.25rem;
     background: var(--superficie);
     color: var(--texto);
-    font-family: var(--mono);
     font-size: 0.8125rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     cursor: pointer;
   }
 

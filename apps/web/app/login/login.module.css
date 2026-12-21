@@ -43,11 +43,8 @@
   border-radius: 0.25rem;
   background: var(--azul);
   color: var(--texto);
-  font-family: var(--mono);
   font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -73,6 +70,6 @@
 }
 
 .erro::before {
-  content: "Erro · ";
+  content: "Erro: ";
   font-weight: 700;
 }
