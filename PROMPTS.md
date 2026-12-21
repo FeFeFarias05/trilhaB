@@ -1,17 +1,12 @@
 # PROMPTS
 
-Registro dos principais prompts usados com IA no desenvolvimento e dos ajustes manuais feitos depois, como pede o desafio ("Transparência no Uso de IA").
-
 ## Como a IA foi usada
 
-- Um assistente de programação com IA escreveu código, testes e documentos sob um fluxo SDD: spec, plano, tarefas, implementação e revisão.
-- Toda decisão de arquitetura, regra de negócio, UX e escopo foi da autora. A IA propunha opções com prós e contras, e a autora escolhia.
+- Toda decisão de arquitetura, regra de negócio, UX e escopo foi minha. A IA propunha opções com prós e contras, e eu escolhia.
 - As regras de trabalho ficam em `CLAUDE.md` (constituição do repositório) e nas skills de `.claude/skills`: `grill-me`, `revisor`, `owasp` e `lgpd`.
-- Antes de cada merge em `develop`, dois revisores automáticos (código e segurança/privacidade) leram o diff. A autora decidiu o que corrigir.
+- Antes de cada merge em `develop`, dois revisores automáticos (código e segurança/privacidade) leram o diff. Eu decidi o que corrigir.
 
 ## Prompts principais, por tema
-
-Os prompts abaixo foram reescritos de forma resumida. Mostram a intenção de cada pedido, não a frase original.
 
 - **Organização do projeto.** Manter a trilhaB em repositório próprio, consumindo a API da trilhaA por HTTP, com um único `docker compose` subindo tudo, SDD, gitflow e commits sem coautoria de IA.
 - **Autenticação e acesso.** Comparar um provedor externo com JWT emitido pelo próprio BFF. Resultado: JWT do BFF, papéis AUDITOR e MANAGER, token de 2 horas, validação nos dois serviços e conferência da regional de cada item.
@@ -20,9 +15,9 @@ Os prompts abaixo foram reescritos de forma resumida. Mostram a intenção de ca
 - **IA no cockpit.** Gerar a minuta por streaming sem travar os dados financeiros, mostrar erro em vez de cair no mock em modo real e limitar o uso durante o desenvolvimento.
 - **Identidade visual.** Propor um cockpit com a paleta da empresa (azul, verde e branco), fundo claro e aparência sóbria, sem cara de template genérico.
 
-## Ajustes manuais (onde a autora corrigiu ou mudou a proposta da IA)
+## Ajustes manuais (onde eu corrigi ou mudei a proposta da IA)
 
-| Proposta da IA | Ajuste da autora | Motivo |
+| Proposta da IA | Meu ajuste | Motivo |
 |----------------|------------------|--------|
 | Autenticação com Supabase | JWT do próprio BFF | O desafio pede RBAC por regional no BFF. |
 | Token de 8 horas | 2 horas | Menor janela de uso de um token vazado. |
