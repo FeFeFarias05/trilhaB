@@ -68,9 +68,7 @@ describe("Shell", () => {
     const user = userEvent.setup();
     build("AUDITOR", "Sul");
     await user.click(screen.getByRole("button", { name: "Menu" }));
-    await user.click(
-      screen.getByRole("link", { name: "Exceções 7 abertas" }),
-    );
+    await user.click(screen.getByRole("link", { name: "Exceções 7 abertas" }));
     expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute(
       "aria-expanded",
       "false",
@@ -80,5 +78,22 @@ describe("Shell", () => {
   it("não tem violações de acessibilidade", async () => {
     const { container } = build("AUDITOR", "Sul");
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("recolhe e expande a barra lateral e guarda a escolha", async () => {
+    const user = userEvent.setup();
+    localStorage.clear();
+    build("AUDITOR", "Sul");
+    const button = screen.getByRole("button", { name: "Recolher menu" });
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    await user.click(button);
+    expect(
+      screen.getByRole("button", { name: "Expandir menu" }),
+    ).toHaveAttribute("aria-expanded", "false");
+    expect(document.documentElement.dataset.sidebar).toBe("collapsed");
+    expect(localStorage.getItem("sidebar")).toBe("collapsed");
+    expect(
+      screen.getByRole("link", { name: "Exceções 7 abertas" }),
+    ).toBeInTheDocument();
   });
 });
