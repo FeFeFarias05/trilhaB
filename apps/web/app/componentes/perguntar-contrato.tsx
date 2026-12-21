@@ -13,6 +13,12 @@ const ERROS: Record<number, string> = {
   429: "Limite de 20 perguntas por minuto atingido. Aguarde um minuto.",
 };
 
+const PERGUNTAS_PRONTAS = [
+  "Qual é o saldo disponível do contrato?",
+  "Até quando o contrato vale?",
+  "Quais aditivos foram aprovados?",
+];
+
 export function PerguntarContrato({ cdContrato }: { cdContrato: string }) {
   const router = useRouter();
   const [pergunta, setPergunta] = useState("");
@@ -76,6 +82,28 @@ export function PerguntarContrato({ cdContrato }: { cdContrato: string }) {
   return (
     <section className={estilos.assistente} aria-labelledby="titulo-assistente">
       <h2 id="titulo-assistente">Perguntar sobre o contrato {cdContrato}</h2>
+      <p className={estilos.origem}>
+        Respostas geradas por IA só com os dados deste contrato, citando a
+        origem de cada informação.
+      </p>
+      <div className={estilos.sugestoesPergunta}>
+        <span id="perguntas-prontas" className={estilos.ajuda}>
+          Perguntas prontas:
+        </span>
+        <ul aria-labelledby="perguntas-prontas">
+          {PERGUNTAS_PRONTAS.map((texto) => (
+            <li key={texto}>
+              <button
+                type="button"
+                className={estilos.pilula}
+                onClick={() => setPergunta(texto)}
+              >
+                {texto}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
       <form onSubmit={perguntar} className={estilos.formDecisao}>
         <label htmlFor="pergunta-contrato">Sua pergunta</label>
         <textarea

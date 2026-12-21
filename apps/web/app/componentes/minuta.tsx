@@ -60,6 +60,9 @@ export function Minuta({ id }: { id: number }) {
   return (
     <section className={estilos.coluna} aria-labelledby="titulo-minuta">
       <h2 id="titulo-minuta">Minuta de notificação</h2>
+      <p className={estilos.origem}>
+        Gerada por IA a partir do cálculo e da cláusula. Revise antes de enviar.
+      </p>
       <div aria-live="polite" aria-busy={estado === "carregando"}>
         {estado === "carregando" && texto === "" && <p>Gerando minuta…</p>}
         {texto && <pre className={estilos.minuta}>{texto}</pre>}
