@@ -7,4 +7,4 @@
 - [x] Web: `buscarWorkspace`, rota da minuta, página, linha do tempo, minuta e link Abrir, com testes.
 - [x] Conferência ponta a ponta no docker (mock e Gemini real) e no navegador.
 - [x] README.
-- [ ] Revisões `code-reviewer` e `security-privacy-reviewer`.
+- [x] Revisões `code-reviewer` e `security-privacy-reviewer`.

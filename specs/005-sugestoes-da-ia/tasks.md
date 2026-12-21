@@ -7,4 +7,4 @@
 - [x] Web: rotas de proxy e testes do componente.
 - [x] README.
 - [x] Conferência no navegador.
-- [ ] Revisões de código e de segurança antes do merge em `develop`.
+- [x] Revisões de código e de segurança antes do merge em `develop`.
