@@ -6,9 +6,9 @@ Principais decisões da trilhaB (BFF NestJS e cockpit Next.js), com o motivo de 
 
 **Dois repositórios, B consome A.** O BFF chama a API da trilhaA por HTTP (`A_API_URL`). Cálculo, saldo e vigência ficam só na trilhaA, que é determinística; o BFF e o cockpit apenas exibem. Um único `docker compose up` sobe banco, trilhaA, BFF e web.
 
-**JWT emitido pelo BFF, validado nas duas pontas.** Um provedor externo (Supabase) foi descartado: o desafio pede RBAC por regional no BFF, e emitir o token ali mantém tudo no mesmo Postgres. O token (HS256, 2 horas) leva `sub`, `papel`, `regional`, `iss`, `aud` e `iat`. BFF e trilhaA conferem assinatura, emissor, público e idade máxima.
+**JWT emitido pelo BFF, validado nas duas pontas.** Um provedor externo (Supabase) foi descartado: o desafio pede RBAC por regional no BFF, e emitir o token ali mantém tudo no mesmo Postgres. O token (HS256, 2 horas) leva `sub`, `role`, `region`, `iss`, `aud` e `iat`. BFF e trilhaA conferem assinatura, emissor, público e idade máxima.
 
-**Papéis e regional em duas camadas.** AUDITOR vê e decide só a própria regional; GESTOR lê todas. A trilhaA filtra pela regional do token, e o BFF confere de novo cada item devolvido: se vier de outra regional, responde 502 sem dados (defesa contra BOLA, OWASP API1).
+**Papéis e regional em duas camadas.** AUDITOR vê e decide só a própria regional; MANAGER lê todas. A trilhaA filtra pela regional do token, e o BFF confere de novo cada item devolvido: se vier de outra regional, responde 502 sem dados (defesa contra BOLA, OWASP API1).
 
 **Sessão em cookie `httpOnly`.** O servidor do Next grava o cookie; o navegador nunca lê o token. Sem renovação nem revogação: o token expira em 2 horas.
 
@@ -20,7 +20,7 @@ Principais decisões da trilhaB (BFF NestJS e cockpit Next.js), com o motivo de 
 
 **Quem decidiu aparece por e-mail completo.** Finalidade: responsabilização na trilha de auditoria, visível só para usuários autenticados. Decisões automáticas aparecem como "sistema" e "seed".
 
-**Pedido de análise do GESTOR fica para depois.** Hoje o gestor só lê.
+**Pedido de análise do MANAGER fica para depois.** Hoje o gestor só lê.
 
 ## Workspace e IA
 
@@ -49,10 +49,10 @@ Principais decisões da trilhaB (BFF NestJS e cockpit Next.js), com o motivo de 
 ## Riscos conhecidos
 
 - O segredo do JWT é compartilhado entre BFF e trilhaA. Se vazar, quem o tem emite tokens para os dois. Evolução: chaves assimétricas (RS256).
-- O BFF conecta no Postgres como superusuário; o schema `bff` separa, mas não isola `origem` e `auditoria`. Evolução: papel `bff_app` com `REVOKE`.
+- O BFF conecta no Postgres como superusuário; o schema `bff` separa, mas não isola `origem` e `audit`. Evolução: papel `bff_app` com `REVOKE`.
 - Mascaramento por regras: nome sem marcador passa. Evolução: NER ou Cloud DLP. Com dados reais, usar a Vertex AI, que não usa os dados para treino.
 - Limite de login por IP e e-mail; pelo cockpit sem proxy confiável, vale na prática só por e-mail.
-- `/exceptions` e `/pendencias` não têm limite por usuário.
+- `/exceptions` e `/pending-items` não têm limite por usuário.
 - Sem revogação de token antes do vencimento.
 - Falta CSP completa (`script-src` com nonces).
 - `npm audit` aponta 4 vulnerabilidades altas na CLI do Prisma; a correção é o Prisma 7.
