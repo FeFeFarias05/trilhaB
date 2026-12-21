@@ -14,7 +14,7 @@ Registro dos principais prompts usados com IA no desenvolvimento e dos ajustes m
 Os prompts abaixo foram reescritos de forma resumida. Mostram a intenção de cada pedido, não a frase original.
 
 - **Organização do projeto.** Manter a trilhaB em repositório próprio, consumindo a API da trilhaA por HTTP, com um único `docker compose` subindo tudo, SDD, gitflow e commits sem coautoria de IA.
-- **Autenticação e acesso.** Comparar um provedor externo com JWT emitido pelo próprio BFF. Resultado: JWT do BFF, papéis AUDITOR e GESTOR, token de 2 horas, validação nos dois serviços e conferência da regional de cada item.
+- **Autenticação e acesso.** Comparar um provedor externo com JWT emitido pelo próprio BFF. Resultado: JWT do BFF, papéis AUDITOR e MANAGER, token de 2 horas, validação nos dois serviços e conferência da regional de cada item.
 - **Decisão humana.** Aprovar, rejeitar com motivo estruturado e reabrir com justificativa, sem troca direta entre aprovado e rejeitado.
 - **Privacidade.** Identificar quem decidiu sem expor mais dados do que o necessário e mascarar dados pessoais antes de qualquer envio ao Gemini.
 - **IA no cockpit.** Gerar a minuta por streaming sem travar os dados financeiros, mostrar erro em vez de cair no mock em modo real e limitar o uso durante o desenvolvimento.
@@ -32,7 +32,7 @@ Os prompts abaixo foram reescritos de forma resumida. Mostram a intenção de ca
 | `gemini-2.5-flash` | `gemini-3.5-flash-lite` | O modelo antigo não aceita chaves novas. |
 | Decisão sobre sugestão final | Reabrir com justificativa e histórico | Corrigir erro do auditor e manter a mesma regra das exceções. |
 
-## Prompt do produto: minuta de notificação (`apps/bff/src/workspace/minuta.ts`)
+## Prompt do produto: minuta de notificação (`apps/bff/src/workspace/draft.ts`)
 
 Instrução de sistema enviada ao Gemini (`streamGenerateContent`, temperatura 0.2, até 2048 tokens), com os fatos mascarados entre `<<<FATOS` e `FATOS>>>`:
 
@@ -46,7 +46,7 @@ Ajustes feitos depois:
 
 A minuta é sempre um rascunho. A tela avisa isso, e a decisão sobre o alerta continua com o auditor.
 
-## Prompt do produto: assistente de perguntas (`apps/bff/src/assistente/pergunta.ts`)
+## Prompt do produto: assistente de perguntas (`apps/bff/src/assistant/question.ts`)
 
 Instrução de sistema enviada ao Gemini, com os dados do contrato entre `<<<DADOS` e `DADOS>>>` e a pergunta entre `<<<PERGUNTA` e `PERGUNTA>>>`, os dois mascarados e sem delimitadores internos:
 
