@@ -172,7 +172,7 @@ Como nas outras listas, um item de outra regional vindo da trilhaA vira 502 para
 
 - O BFF busca o contexto em `GET /contracts/:contractCode/context` da trilhaA: vigência, saldo, eventos aprovados, preços, cláusulas e exceções abertas. Ele confere a regional (502 se vier de outra) e manda ao Gemini a pergunta e os dados mascarados, entre delimitadores.
 - A resposta chega por streaming (`text/plain`), começa com o aviso de que foi gerada por IA e cita a origem de cada afirmação. Sem a informação nos dados, a IA responde "Não encontrei essa informação nos dados do contrato.".
-- `GEMINI_MODE=mock` responde com uma demonstração montada com os dados, em 5 a 6 s. Em modo real, falha antes do primeiro pedaço vira 502 "assistente indisponível".
+- `GEMINI_MODE=mock` responde sempre com a mesma demonstração, montada com os dados do contrato (vigência, último evento aprovado e saldo) e independente da pergunta, em 5 a 6 s; a tela avisa que é uma demonstração. Em modo real, falha antes do primeiro pedaço vira 502 "assistente indisponível".
 - Limite de 20 perguntas por minuto por usuário (429), contado no Postgres (tabela `bff.rate_limit`) e válido para todas as instâncias.
 - O log registra usuário, papel, contrato, resultado (`ok`, `error`, `cancelled`) e duração. O texto da pergunta e da resposta não é guardado.
 - No cockpit, o bloco "Perguntar sobre o contrato" fica na página do alerta, com contador, botão Parar e resposta anunciada ao leitor de tela.

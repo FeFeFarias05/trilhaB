@@ -32,6 +32,14 @@ describe("memoria de calculo", () => {
     ["slaAchievedPct", "93.50", "93,5%"],
     ["sequence", "2", "2"],
     ["measuredQuantity", "100.5", "100.5"],
+    ["exactDueAmount", "9489.7959183673469388", "R$ 9.489,7959"],
+    ["exactDueAmount", "10.5", "R$ 10,50"],
+    ["exactDueAmount", "10.12345", "R$ 10,1234"],
+    ["exactDueAmount", "10.99999", "R$ 10,9999"],
+    ["exactDueAmount", "-9489.7959183673469388", "-R$ 9.489,7959"],
+    ["currentPrice", "0.0005", "R$ 0,0005"],
+    ["roundedDueAmount", "9489.80", "R$ 9.489,80"],
+    ["exactDueAmount", "abc", "abc"],
   ])("formata a entrada %s=%s", (key, value, expected) => {
     expect(formatMemoInput(key, value)).toBe(expected);
   });
