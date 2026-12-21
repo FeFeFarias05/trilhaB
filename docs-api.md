@@ -199,6 +199,7 @@ Testes do web:
 cd apps/web
 npm install
 npm test
+npm run typecheck
 ```
 
 ## trilhaA
