@@ -1,53 +1,53 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { bffUrl } from "./config";
-import { mesmaOrigem } from "./origem";
-import { COOKIE_TOKEN } from "./sessao";
+import { sameOrigin } from "./origin";
+import { COOKIE_TOKEN } from "./session";
 
-const REPASSADOS = [200, 201, 400, 403, 404, 409];
-const TAMANHO_MAXIMO = 4096;
+const FORWARDED_STATUSES = [200, 201, 400, 403, 404, 409];
+const MAX_SIZE = 4096;
 
-export const resposta = (mensagem: string, status: number) =>
-  NextResponse.json({ mensagem }, { status });
+export const errorResponse = (message: string, status: number) =>
+  NextResponse.json({ message }, { status });
 
-export async function repassarPost(
+export async function forwardPost(
   request: Request,
-  caminhoBff: string,
+  bffPath: string,
 ): Promise<NextResponse> {
-  if (!mesmaOrigem(request.headers))
-    return resposta("requisição recusada", 403);
+  if (!sameOrigin(request.headers))
+    return errorResponse("requisição recusada", 403);
   if (
     !request.headers
       .get("content-type")
       ?.toLowerCase()
       .startsWith("application/json")
   ) {
-    return resposta("requisição inválida", 415);
+    return errorResponse("requisição inválida", 415);
   }
   const token = (await cookies()).get(COOKIE_TOKEN)?.value;
-  if (!token) return resposta("sessão expirada", 401);
-  if (Number(request.headers.get("content-length") ?? 0) > TAMANHO_MAXIMO) {
-    return resposta("requisição inválida", 413);
+  if (!token) return errorResponse("sessão expirada", 401);
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_SIZE) {
+    return errorResponse("requisição inválida", 413);
   }
-  const texto = await request.text();
-  if (new TextEncoder().encode(texto).length > TAMANHO_MAXIMO)
-    return resposta("requisição inválida", 413);
+  const text = await request.text();
+  if (new TextEncoder().encode(text).length > MAX_SIZE)
+    return errorResponse("requisição inválida", 413);
   try {
-    JSON.parse(texto);
+    JSON.parse(text);
   } catch {
-    return resposta("requisição inválida", 400);
+    return errorResponse("requisição inválida", 400);
   }
-  return chamarBff(caminhoBff, token, { method: "POST", body: texto });
+  return callBff(bffPath, token, { method: "POST", body: text });
 }
 
-export async function chamarBff(
-  caminho: string,
+export async function callBff(
+  path: string,
   token: string,
   init: { method: "GET" | "POST"; body?: string },
 ): Promise<NextResponse> {
   let bff: Response;
   try {
-    bff = await fetch(`${bffUrl()}${caminho}`, {
+    bff = await fetch(`${bffUrl()}${path}`, {
       ...init,
       headers: {
         authorization: `Bearer ${token}`,
@@ -57,12 +57,12 @@ export async function chamarBff(
       signal: AbortSignal.timeout(10000),
     });
   } catch {
-    return resposta("serviço indisponível", 502);
+    return errorResponse("serviço indisponível", 502);
   }
-  if (bff.status === 401) return resposta("sessão expirada", 401);
-  if (!REPASSADOS.includes(bff.status))
-    return resposta("serviço indisponível", 502);
-  const corpo: unknown = await bff.json().catch(() => null);
-  if (corpo === null) return resposta("serviço indisponível", 502);
-  return NextResponse.json(corpo, { status: bff.status });
+  if (bff.status === 401) return errorResponse("sessão expirada", 401);
+  if (!FORWARDED_STATUSES.includes(bff.status))
+    return errorResponse("serviço indisponível", 502);
+  const body: unknown = await bff.json().catch(() => null);
+  if (body === null) return errorResponse("serviço indisponível", 502);
+  return NextResponse.json(body, { status: bff.status });
 }

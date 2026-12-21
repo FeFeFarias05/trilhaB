@@ -1,18 +1,18 @@
 import { PrismaClient } from '@prisma/client';
 import { validateEnv } from '../config/env.validation';
-import { semearSeHabilitado } from './seed';
+import { seedIfEnabled } from './seed';
 
 async function main(): Promise<void> {
   const env = validateEnv(process.env);
   const prisma = new PrismaClient();
   try {
-    await semearSeHabilitado(prisma, env);
+    await seedIfEnabled(prisma, env);
   } finally {
     await prisma.$disconnect();
   }
 }
 
-main().catch((erro: unknown) => {
-  console.error(erro instanceof Error ? erro.message : 'falha no seed');
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : 'seed failed');
   process.exit(1);
 });

@@ -1,6 +1,9 @@
 import 'reflect-metadata';
 import { plainToInstance, Transform, Type } from 'class-transformer';
-import { DuracaoAteDuasHoras, SenhaAte72Bytes } from '../common/validadores';
+import {
+  DurationUpToTwoHours,
+  PasswordUpTo72Bytes,
+} from '../common/validators';
 import {
   IsBoolean,
   IsIn,
@@ -29,7 +32,7 @@ export class EnvVars {
   @MinLength(32)
   JWT_SECRET!: string;
 
-  @DuracaoAteDuasHoras()
+  @DurationUpToTwoHours()
   JWT_EXPIRES_IN: string = '2h';
 
   @Transform(({ value }: { value: unknown }) =>
@@ -45,7 +48,7 @@ export class EnvVars {
   @ValidateIf((env: EnvVars) => env.SEED_ENABLED === true)
   @IsString()
   @MinLength(12)
-  @SenhaAte72Bytes()
+  @PasswordUpTo72Bytes()
   SEED_PASSWORD?: string;
 
   @Matches(/^postgres(ql)?:\/\//)

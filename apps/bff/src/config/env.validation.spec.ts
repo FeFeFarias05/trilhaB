@@ -48,15 +48,15 @@ describe('validateEnv', () => {
   });
 
   it('rejeita JWT_SECRET curto sem exibir o valor', () => {
-    const curto = 'x'.repeat(31);
-    let mensagem = '';
+    const short = 'x'.repeat(31);
+    let message = '';
     try {
-      validateEnv({ ...valid, JWT_SECRET: curto });
-    } catch (erro) {
-      mensagem = (erro as Error).message;
+      validateEnv({ ...valid, JWT_SECRET: short });
+    } catch (error) {
+      message = (error as Error).message;
     }
-    expect(mensagem).toMatch(/JWT_SECRET/);
-    expect(mensagem).not.toContain(curto);
+    expect(message).toMatch(/JWT_SECRET/);
+    expect(message).not.toContain(short);
   });
 
   it('rejeita SEED_PASSWORD ausente ou com menos de 12 caracteres', () => {
@@ -96,26 +96,26 @@ describe('validateEnv', () => {
 
   it.each(['2h', '120m', '7200s', '1h', '30m'])(
     'aceita JWT_EXPIRES_IN %s',
-    (valor) => {
+    (value) => {
       expect(
-        validateEnv({ ...valid, JWT_EXPIRES_IN: valor }).JWT_EXPIRES_IN,
-      ).toBe(valor);
+        validateEnv({ ...valid, JWT_EXPIRES_IN: value }).JWT_EXPIRES_IN,
+      ).toBe(value);
     },
   );
 
   it.each(['3h', '121m', '7201s', '1d', '0h', '2', '99999h', 'abc'])(
     'rejeita JWT_EXPIRES_IN %s',
-    (valor) => {
-      expect(() => validateEnv({ ...valid, JWT_EXPIRES_IN: valor })).toThrow(
+    (value) => {
+      expect(() => validateEnv({ ...valid, JWT_EXPIRES_IN: value })).toThrow(
         /JWT_EXPIRES_IN/,
       );
     },
   );
 
   it('rejeita SEED_PASSWORD com mais de 72 bytes', () => {
-    const acentuada = 'é'.repeat(40);
-    expect(acentuada).toHaveLength(40);
-    expect(() => validateEnv({ ...valid, SEED_PASSWORD: acentuada })).toThrow(
+    const accented = 'é'.repeat(40);
+    expect(accented).toHaveLength(40);
+    expect(() => validateEnv({ ...valid, SEED_PASSWORD: accented })).toThrow(
       /SEED_PASSWORD/,
     );
     expect(

@@ -1,30 +1,30 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { buscarBff } from "../lib/bff";
-import { indicadores } from "../lib/indicadores";
-import { COOKIE_TOKEN, lerSessao } from "../lib/sessao";
-import type { Excecao, FalhaExtracao, Pendencia, Sugestao } from "../lib/tipos";
-import { Estrutura } from "./componentes/estrutura";
-import { FaixaIndicadores } from "./componentes/faixa-indicadores";
-import { ListaExcecoes } from "./componentes/lista-excecoes";
-import { ListaPendencias } from "./componentes/lista-pendencias";
-import { Sugestoes } from "./componentes/sugestoes";
-import estilos from "./cockpit.module.css";
+import { fetchBff } from "../lib/bff";
+import { indicators } from "../lib/indicators";
+import { COOKIE_TOKEN, readSession } from "../lib/session";
+import type { Exception, ExtractionFailure, PendingItem, Suggestion } from "../lib/types";
+import { Shell } from "./components/shell";
+import { IndicatorBand } from "./components/indicator-band";
+import { ExceptionList } from "./components/exception-list";
+import { PendingItemList } from "./components/pending-item-list";
+import { Suggestions } from "./components/suggestions";
+import styles from "./cockpit.module.css";
 
-const SECOES = {
-  excecoes: {
-    titulo: "Exceções",
-    ajuda:
+const SECTIONS = {
+  exceptions: {
+    title: "Exceções",
+    help:
       "Divergências entre fatura, medição e contrato encontradas pelo sistema, com cálculo determinístico, sem IA. Abra uma para ver o cálculo, a cláusula e decidir. LPU é a lista de preços unitários do contrato; SLA é o nível de serviço acordado (meta padrão de 98%).",
   },
-  pendencias: {
-    titulo: "Pendências",
-    ajuda:
+  "pending-items": {
+    title: "Pendências",
+    help:
       "Faturas que o sistema ainda não consegue auditar, por exemplo sem preço vigente na data do serviço. Não viram alerta até serem resolvidas na origem.",
   },
-  sugestoes: {
-    titulo: "Sugestões da IA",
-    ajuda:
+  suggestions: {
+    title: "Sugestões da IA",
+    help:
       "Eventos que a IA leu nos documentos do contrato (suspensão, prorrogação, encerramento, aditivo). Só passam a valer no cálculo depois que um auditor aprova.",
   },
 } as const;
@@ -32,91 +32,91 @@ const SECOES = {
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ aba?: string }>;
+  searchParams: Promise<{ tab?: string }>;
 }) {
-  const { aba } = await searchParams;
+  const { tab } = await searchParams;
   return {
     title:
-      aba === "pendencias" || aba === "sugestoes"
-        ? SECOES[aba].titulo
-        : SECOES.excecoes.titulo,
+      tab === "pending-items" || tab === "suggestions"
+        ? SECTIONS[tab].title
+        : SECTIONS.exceptions.title,
   };
 }
 
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ aba?: string; situacao?: string }>;
+  searchParams: Promise<{ tab?: string; state?: string }>;
 }) {
-  const { aba, situacao } = await searchParams;
+  const { tab, state } = await searchParams;
   const token = (await cookies()).get(COOKIE_TOKEN)?.value;
-  const sessao = token ? lerSessao(token) : null;
-  if (!sessao) redirect("/login?expirou=1");
+  const session = token ? readSession(token) : null;
+  if (!session) redirect("/login?expired=1");
 
-  const ativa = aba === "pendencias" || aba === "sugestoes" ? aba : "excecoes";
-  const decididas = situacao === "DECIDIDA" ? "DECIDIDA" : "PENDENTE";
-  const [excecoes, pendentes, sugestoesDaAba, falhas, pendencias] =
+  const active = tab === "pending-items" || tab === "suggestions" ? tab : "exceptions";
+  const stateFilter = state === "DECIDED" ? "DECIDED" : "PENDING";
+  const [exceptions, pendingSuggestions, tabSuggestions, failures, pendingItems] =
     await Promise.all([
-      buscarBff<Excecao>("/exceptions"),
-      buscarBff<Sugestao>("/suggestions?situacao=PENDENTE"),
-      ativa === "sugestoes" && decididas === "DECIDIDA"
-        ? buscarBff<Sugestao>("/suggestions?situacao=DECIDIDA")
+      fetchBff<Exception>("/exceptions"),
+      fetchBff<Suggestion>("/suggestions?state=PENDING"),
+      active === "suggestions" && stateFilter === "DECIDED"
+        ? fetchBff<Suggestion>("/suggestions?state=DECIDED")
         : null,
-      ativa === "sugestoes"
-        ? buscarBff<FalhaExtracao>("/extraction/failures")
+      active === "suggestions"
+        ? fetchBff<ExtractionFailure>("/extraction/failures")
         : null,
-      buscarBff<Pendencia>("/pendencias"),
+      fetchBff<PendingItem>("/pending-items"),
     ]);
-  const resumo = indicadores(excecoes, pendentes);
-  const saudacao = sessao.papel === "AUDITOR" ? "Olá, auditor" : "Olá, gestor";
-  const onde = sessao.regional
-    ? `Regional ${sessao.regional}`
+  const summary = indicators(exceptions, pendingSuggestions);
+  const greeting = session.role === "AUDITOR" ? "Olá, auditor" : "Olá, gestor";
+  const where = session.region
+    ? `Regional ${session.region}`
     : "Todas as regionais";
-  const situacaoHoje =
-    resumo.abertas === null
+  const todayStatus =
+    summary.open === null
       ? "não foi possível contar os alertas agora"
-      : `${resumo.abertas} ${resumo.abertas === 1 ? "alerta aberto" : "alertas abertos"}, ${resumo.altas} de gravidade alta`;
-  const secao = SECOES[ativa];
+      : `${summary.open} ${summary.open === 1 ? "alerta aberto" : "alertas abertos"}, ${summary.high} de gravidade alta`;
+  const section = SECTIONS[active];
 
   return (
-    <Estrutura
-      sessao={sessao}
-      ativa={ativa}
-      contadores={{
-        excecoes: resumo.abertas,
-        pendencias: pendencias.ok ? pendencias.dados.length : null,
-        sugestoes: resumo.sugestoes,
+    <Shell
+      session={session}
+      active={active}
+      counters={{
+        exceptions: summary.open,
+        "pending-items": pendingItems.ok ? pendingItems.data.length : null,
+        suggestions: summary.suggestions,
       }}
     >
-      <div className={estilos.saudacao}>
-        <h1>{saudacao}</h1>
+      <div className={styles.greeting}>
+        <h1>{greeting}</h1>
         <p>
-          {onde} · {situacaoHoje}
+          {where} · {todayStatus}
         </p>
       </div>
-      <FaixaIndicadores valores={resumo} />
-      <section aria-labelledby="titulo-secao" className={estilos.painel}>
-        <div className={estilos.topoPainel}>
-          <h2 id="titulo-secao">{secao.titulo}</h2>
-          <p className={estilos.ajuda}>{secao.ajuda}</p>
+      <IndicatorBand values={summary} />
+      <section aria-labelledby="section-title" className={styles.panel}>
+        <div className={styles.panelTop}>
+          <h2 id="section-title">{section.title}</h2>
+          <p className={styles.help}>{section.help}</p>
         </div>
-        {ativa === "pendencias" ? (
-          <ListaPendencias resultado={pendencias} />
-        ) : falhas ? (
-          <Sugestoes
-            key={decididas}
-            situacao={decididas}
-            sugestoes={sugestoesDaAba ?? pendentes}
-            falhas={falhas}
-            podeDecidir={sessao.papel === "AUDITOR"}
+        {active === "pending-items" ? (
+          <PendingItemList result={pendingItems} />
+        ) : failures ? (
+          <Suggestions
+            key={stateFilter}
+            state={stateFilter}
+            suggestions={tabSuggestions ?? pendingSuggestions}
+            failures={failures}
+            canDecide={session.role === "AUDITOR"}
           />
         ) : (
-          <ListaExcecoes
-            resultado={excecoes}
-            mostrarRegional={sessao.papel === "GESTOR"}
+          <ExceptionList
+            result={exceptions}
+            showRegion={session.role === "MANAGER"}
           />
         )}
       </section>
-    </Estrutura>
+    </Shell>
   );
 }

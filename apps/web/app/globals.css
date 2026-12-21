@@ -1,15 +1,15 @@
 :root {
-  --texto: #0a1020;
-  --texto-suave: #4a5263;
-  --azul: #5ab4e8;
-  --verde: #8fd14f;
-  --fundo: #ffffff;
-  --superficie: #ffffff;
-  --superficie-2: #f5f7fa;
-  --borda: #e3e6ec;
-  --borda-forte: #6b7480;
-  --raio: 0.75rem;
-  --raio-p: 0.5rem;
+  --text: #0a1020;
+  --text-muted: #4a5263;
+  --blue: #5ab4e8;
+  --green: #8fd14f;
+  --background: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f5f7fa;
+  --border: #e3e6ec;
+  --border-strong: #6b7480;
+  --radius: 0.75rem;
+  --radius-sm: 0.5rem;
 }
 
 * {
@@ -22,8 +22,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--fundo);
-  color: var(--texto);
+  background: var(--background);
+  color: var(--text);
   font-family:
     "Inter",
     system-ui,
@@ -36,12 +36,12 @@ body {
 }
 
 a {
-  color: var(--texto);
+  color: var(--text);
   text-underline-offset: 0.2em;
 }
 
 :focus-visible {
-  outline: 3px solid var(--texto);
+  outline: 3px solid var(--text);
   outline-offset: 2px;
 }
 
@@ -59,19 +59,19 @@ h3 {
   letter-spacing: -0.01em;
 }
 
-.pular {
+.skip-link {
   position: absolute;
   left: 1rem;
   top: -4rem;
   z-index: 10;
   padding: 0.75rem 1rem;
-  border-radius: var(--raio-p);
-  background: var(--texto);
+  border-radius: var(--radius-sm);
+  background: var(--text);
   color: #ffffff;
   font-weight: 600;
 }
 
-.pular:focus {
+.skip-link:focus {
   top: 1rem;
 }
 

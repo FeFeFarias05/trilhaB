@@ -7,13 +7,13 @@ import { EnvVars } from '../config/env.validation';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import {
-  AUDIENCIA_A,
-  AUDIENCIA_BFF,
-  DURACAO_MAXIMA_TOKEN,
-  EMISSOR_TOKEN,
-} from './constantes-token';
+  A_AUDIENCE,
+  BFF_AUDIENCE,
+  TOKEN_MAX_AGE,
+  TOKEN_ISSUER,
+} from './token-constants';
 import { JwtAuthGuard } from './jwt-auth.guard';
-import { PapelGuard } from './papel.guard';
+import { RoleGuard } from './role.guard';
 
 @Module({
   imports: [
@@ -23,15 +23,15 @@ import { PapelGuard } from './papel.guard';
         secret: config.get('JWT_SECRET', { infer: true }),
         signOptions: {
           algorithm: 'HS256',
-          issuer: EMISSOR_TOKEN,
-          audience: [AUDIENCIA_BFF, AUDIENCIA_A],
+          issuer: TOKEN_ISSUER,
+          audience: [BFF_AUDIENCE, A_AUDIENCE],
           expiresIn: config.get('JWT_EXPIRES_IN', { infer: true }),
         },
         verifyOptions: {
           algorithms: ['HS256'],
-          issuer: EMISSOR_TOKEN,
-          audience: AUDIENCIA_BFF,
-          maxAge: DURACAO_MAXIMA_TOKEN,
+          issuer: TOKEN_ISSUER,
+          audience: BFF_AUDIENCE,
+          maxAge: TOKEN_MAX_AGE,
         },
       }),
     }),
@@ -41,7 +41,7 @@ import { PapelGuard } from './papel.guard';
   providers: [
     AuthService,
     { provide: APP_GUARD, useClass: JwtAuthGuard },
-    { provide: APP_GUARD, useClass: PapelGuard },
+    { provide: APP_GUARD, useClass: RoleGuard },
   ],
 })
 export class AuthModule {}

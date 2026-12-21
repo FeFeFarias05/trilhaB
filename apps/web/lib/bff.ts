@@ -1,18 +1,18 @@
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { bffUrl } from "./config";
-import { COOKIE_TOKEN } from "./sessao";
-import type { Resultado, Workspace } from "./tipos";
+import { COOKIE_TOKEN } from "./session";
+import type { Result, Workspace } from "./types";
 
-async function lerJson(
-  caminho: string,
-  ausenteViraNotFound = false,
+async function readJson(
+  path: string,
+  notFoundIfMissing = false,
 ): Promise<unknown> {
   const token = (await cookies()).get(COOKIE_TOKEN)?.value;
   if (!token) redirect("/login");
-  let resposta: Response;
+  let response: Response;
   try {
-    resposta = await fetch(`${bffUrl()}${caminho}`, {
+    response = await fetch(`${bffUrl()}${path}`, {
       headers: { authorization: `Bearer ${token}` },
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
@@ -20,31 +20,31 @@ async function lerJson(
   } catch {
     return null;
   }
-  if (resposta.status === 401) redirect("/login?expirou=1");
-  if (resposta.status === 404 && ausenteViraNotFound) notFound();
-  if (!resposta.ok) return null;
-  return resposta.json().catch(() => null);
+  if (response.status === 401) redirect("/login?expired=1");
+  if (response.status === 404 && notFoundIfMissing) notFound();
+  if (!response.ok) return null;
+  return response.json().catch(() => null);
 }
 
-export async function buscarBff<T>(
-  caminho:
+export async function fetchBff<T>(
+  path:
     | "/exceptions"
-    | "/pendencias"
-    | `/suggestions?situacao=${"PENDENTE" | "DECIDIDA"}`
+    | "/pending-items"
+    | `/suggestions?state=${"PENDING" | "DECIDED"}`
     | "/extraction/failures",
-): Promise<Resultado<T>> {
-  const dados = await lerJson(caminho);
-  return Array.isArray(dados)
-    ? { ok: true, dados: dados as T[] }
+): Promise<Result<T>> {
+  const data = await readJson(path);
+  return Array.isArray(data)
+    ? { ok: true, data: data as T[] }
     : { ok: false };
 }
 
-export async function buscarWorkspace(id: string): Promise<Workspace | null> {
-  const dados = await lerJson(`/exceptions/${id}/workspace`, true);
-  return typeof dados === "object" &&
-    dados !== null &&
-    "excecao" in dados &&
-    "linhaDoTempo" in dados
-    ? (dados as Workspace)
+export async function fetchWorkspace(id: string): Promise<Workspace | null> {
+  const data = await readJson(`/exceptions/${id}/workspace`, true);
+  return typeof data === "object" &&
+    data !== null &&
+    "exception" in data &&
+    "timeline" in data
+    ? (data as Workspace)
     : null;
 }

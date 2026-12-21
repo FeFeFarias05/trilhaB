@@ -12,7 +12,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR">
       <body>
-        <a href="#conteudo" className="pular">
+        <a href="#content" className="skip-link">
           Pular para o conteúdo
         </a>
         {children}

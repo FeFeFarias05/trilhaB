@@ -1,15 +1,15 @@
-import { FormularioLogin } from "./formulario-login";
-import estilos from "./login.module.css";
+import { LoginForm } from "./login-form";
+import styles from "./login.module.css";
 
 export default async function Login({
   searchParams,
 }: {
-  searchParams: Promise<{ expirou?: string }>;
+  searchParams: Promise<{ expired?: string }>;
 }) {
-  const { expirou } = await searchParams;
+  const { expired } = await searchParams;
   return (
-    <main id="conteudo" tabIndex={-1} className={estilos.pagina}>
-      <FormularioLogin expirou={expirou === "1"} />
+    <main id="content" tabIndex={-1} className={styles.page}>
+      <LoginForm expired={expired === "1"} />
     </main>
   );
 }

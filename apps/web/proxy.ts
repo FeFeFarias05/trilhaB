@@ -1,21 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { COOKIE_TOKEN } from "./lib/sessao";
+import { COOKIE_TOKEN } from "./lib/session";
 
 export function proxy(request: NextRequest): NextResponse {
   const { pathname, searchParams } = request.nextUrl;
-  const autenticado = request.cookies.has(COOKIE_TOKEN);
+  const authenticated = request.cookies.has(COOKIE_TOKEN);
 
   if (pathname === "/login") {
-    if (!autenticado) return NextResponse.next();
-    if (searchParams.get("expirou") === "1") {
-      const resposta = NextResponse.next();
-      resposta.cookies.delete(COOKIE_TOKEN);
-      return resposta;
+    if (!authenticated) return NextResponse.next();
+    if (searchParams.get("expired") === "1") {
+      const response = NextResponse.next();
+      response.cookies.delete(COOKIE_TOKEN);
+      return response;
     }
     return NextResponse.redirect(new URL("/", request.url));
   }
 
-  return autenticado ? NextResponse.next() : NextResponse.redirect(new URL("/login", request.url));
+  return authenticated ? NextResponse.next() : NextResponse.redirect(new URL("/login", request.url));
 }
 
 export const config = {
