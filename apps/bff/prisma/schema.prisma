@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["bff"]
+}
+
+enum Role {
+  AUDITOR
+  MANAGER
+
+  @@schema("bff")
+}
+
+model User {
+  id           String  @id @default(uuid())
+  email        String  @unique
+  passwordHash String
+  role         Role
+  region       String?
+
+  @@map("users")
+  @@schema("bff")
+}
+
+model RateLimit {
+  key         String
+  windowStart DateTime @map("window_start") @db.Timestamptz
+  hits        Int
+
+  @@id([key, windowStart])
+  @@map("rate_limit")
+  @@schema("bff")
+}

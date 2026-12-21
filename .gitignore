@@ -1,4 +1,4 @@
-node_modules/
+node_modules
 dist/
 coverage/
 .env
@@ -6,3 +6,9 @@ coverage/
 !.env.example
 .DS_Store
 .claude/settings.local.json
+*.tsbuildinfo
+
+.next/
+next-env.d.ts
+.superpowers/
+docs/
