@@ -1,0 +1,82 @@
+# Spec 010 — Cockpit profissional, responsivo e acessível
+
+Status: spec e plano aprovados em 2026-12-20 ("Approve both").
+
+## Por quê
+
+A Fernanda achou o cockpit simples demais, pouco responsivo e pouco acessível, e trouxe duas referências de painel moderno (um painel de reuniões e um perfil de cliente). Conferência no navegador em 2026-12-20:
+
+- Na tela inicial, a tabela de exceções tem 11 colunas: no desktop a última coluna (status) fica cortada e no celular (375 px) a tabela rola para o lado, com linhas altas e vazias.
+- "R$ 510,21" quebra em duas linhas no cartão do celular.
+- Só há 2 regras `@media` em todo o CSS; o workspace lado a lado não tem versão empilhada pensada.
+- Falta link "Pular para o conteúdo", o título da página não muda por tela e não há teste automático de acessibilidade.
+
+## O que as referências trazem e onde entra no cockpit
+
+| Referência | No cockpit |
+|---|---|
+| Menu lateral com seções e contadores (perfil de cliente) ou menu em pílulas no topo (painel de reuniões) | Navegação entre Exceções, Pendências e Sugestões da IA, com o número de itens em cada |
+| Saudação e resumo do dia ("Bom dia, … você tem 4 reuniões") | "Olá, auditor da Regional Nordeste · 7 alertas abertos, 1 de gravidade alta" |
+| Cartões de indicador com ícone e selo | A faixa de 4 indicadores atual, com ícone e texto de apoio |
+| Jornada em etapas com marcadores ("Treatment journey") | Linha do tempo do contrato na página do alerta: início, aditivos, suspensão, prorrogação, encerramento, com a versão vigente na competência destacada |
+| Tabela limpa com selos de status e abas com contador | Lista de exceções enxuta (5 a 6 colunas) e, no celular, um cartão por exceção |
+| Caixa "Pergunte ao …" com sugestões de pergunta | Assistente do contrato, com 2 ou 3 perguntas prontas clicáveis |
+| Cantos bem arredondados, fundo neutro, sombras suaves, tipografia grande nos títulos | Novos tokens de raio, sombra e escala de fonte |
+
+## O quê
+
+- Visual novo em todas as telas (login, início, página do alerta), mantendo regras e rotas atuais; textos só mudam para ficar mais claros (seção Clareza). Nada de dado novo do backend.
+- Responsivo de 320 px a desktop largo: menu vira barra compacta no celular; tabela vira cartões; workspace lado a lado vira empilhado.
+- Acessível segundo a skill `acessibilidade` (WCAG 2.2 AA): link para pular ao conteúdo, título por tela, foco visível em todo fundo, cor nunca como único sinal, contraste medido, alvos de toque de 24 px ou mais.
+- Teste automático com `jest-axe` nos componentes principais, sem violação séria.
+- Sem foto de pessoa nem avatar com rosto: o cockpit não exibe dado pessoal; no lugar, iniciais do papel.
+
+## Clareza (pedido da Fernanda: "não sei se está bem claro cada coisa")
+
+- Código da exceção sempre com o nome por extenso ao lado: "E4 · SLA abaixo da meta", não só "E4". Nomes (da spec 001 da trilhaA):
+  E1 Preço diferente da LPU vigente · E2 Serviço fora da vigência · E3 Saldo do contrato estourado · E4 SLA abaixo da meta · E5 Fatura sem boletim de medição · E6 Estorno inconsistente · E7 Quantidade faturada acima da medida · E8 Faturamento residual fora do prazo.
+- Cada indicador e cada bloco da página do alerta com uma frase curta dizendo o que é e de onde vem ("Calculado pelo sistema, sem IA", "Texto literal do contrato", "Gerado por IA, revise antes de enviar").
+- Colunas com nomes em linguagem simples; siglas (SLA, LPU, MIRO) explicadas na primeira vez, com `abbr` ou texto de apoio.
+- Estados vazios explicam o que significa e o que fazer ("Nenhuma pendência: todas as faturas têm preço vigente").
+- Selos de status e gravidade com texto, nunca só cor.
+
+## Decisões da Fernanda
+
+- 2026-12-20 — Navegação: "Menu lateral" (no celular vira menu que abre por botão).
+- 2026-12-20 — Cores: "Azul atual, estilo novo" (azul da marca; fundo cinza claro, painéis brancos arredondados, sombras suaves).
+- 2026-12-20 — Lista de exceções: "6 colunas, resto no alerta": Gravidade, Exceção (código + nome), Contrato, Diferença (com a maior/a menor), Status e Abrir; Regional só para o GESTOR; valores, memória de cálculo e botões de decisão ficam na página do alerta.
+
+## Fora do escopo
+
+- Modo escuro, busca global, notificações e foto de usuário (as referências têm, o PDF não pede).
+- Página própria do contrato.
+
+## Aceite
+
+| Caso | Resultado |
+|---|---|
+| Largura 320 px em todas as telas | sem rolagem horizontal da página |
+| Tabela de exceções no celular | um cartão por exceção com rótulo em cada valor |
+| Navegar só com teclado | todo controle alcançável, foco visível, ordem lógica |
+| `jest-axe` nos componentes principais | zero violações sérias |
+| Contraste de todos os pares de cor novos | 4,5:1 para texto, 3:1 para bordas e ícones |
+| Exceção em qualquer lista | código e nome por extenso |
+| Cada bloco do alerta e cada indicador | frase dizendo o que é e de onde vem |
+| Rotas e regras existentes | continuam iguais; testes ajustados só onde o texto ficou mais claro |
+
+## Contraste medido (2026-12-20)
+
+| Par | Razão |
+|---|---|
+| texto / fundo | 15,3 |
+| texto suave / fundo | 6,8 |
+| branco / azul | 10,0 |
+| azul / azul claro | 8,6 |
+| verde / branco | 5,4 |
+| verde / verde claro | 4,7 |
+| erro / fundo de erro | 8,5 |
+| aviso / fundo de aviso | 9,0 |
+| borda de campo e botão / branco | 4,7 (mínimo 3) |
+| contorno de foco / fundo | 8,9 (mínimo 3) |
+
+Largura de 320 px sem rolagem horizontal conferida no navegador em início, pendências, sugestões e página do alerta.

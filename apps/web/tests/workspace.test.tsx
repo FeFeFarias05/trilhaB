@@ -1,3 +1,4 @@
+import { axe } from "jest-axe";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -77,6 +78,13 @@ describe("LinhaDoTempo", () => {
     expect(screen.getByText(/Competência .* 15\/03\/2026/)).toBeInTheDocument();
   });
 
+  it("linha do tempo não tem violações de acessibilidade", async () => {
+    const { container } = render(
+      <LinhaDoTempo dados={dados} competencia="2026-03-15" />,
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it("sem competência avisa que não há o que destacar", () => {
     render(
       <LinhaDoTempo
@@ -104,13 +112,11 @@ const corpoEmPedacos = (pedacos: string[]) => {
 
 describe("Minuta", () => {
   it("mostra o texto conforme chega e permite copiar ao terminar", async () => {
-    global.fetch = jest
-      .fn()
-      .mockResolvedValue({
-        status: 200,
-        ok: true,
-        body: corpoEmPedacos(["RASCUNHO ", "Assunto"]),
-      });
+    global.fetch = jest.fn().mockResolvedValue({
+      status: 200,
+      ok: true,
+      body: corpoEmPedacos(["RASCUNHO ", "Assunto"]),
+    });
     const escrever = jest.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText: escrever } });
     render(<Minuta id={7} />);
@@ -140,13 +146,11 @@ describe("Minuta", () => {
   });
 
   it("cópia recusada avisa no botão", async () => {
-    global.fetch = jest
-      .fn()
-      .mockResolvedValue({
-        status: 200,
-        ok: true,
-        body: corpoEmPedacos(["texto"]),
-      });
+    global.fetch = jest.fn().mockResolvedValue({
+      status: 200,
+      ok: true,
+      body: corpoEmPedacos(["texto"]),
+    });
     Object.assign(navigator, {
       clipboard: {
         writeText: jest.fn().mockRejectedValue(new Error("negado")),

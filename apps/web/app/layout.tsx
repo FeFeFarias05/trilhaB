@@ -2,13 +2,21 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Cockpit de Auditoria",
+  title: {
+    default: "Cockpit de Auditoria",
+    template: "%s · Cockpit de Auditoria",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body>
+        <a href="#conteudo" className="pular">
+          Pular para o conteúdo
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

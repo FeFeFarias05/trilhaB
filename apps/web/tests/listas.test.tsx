@@ -1,6 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { ListaExcecoes } from "../app/componentes/lista-excecoes";
 import { ListaPendencias } from "../app/componentes/lista-pendencias";
+import { MemoriaDeCalculo } from "../app/componentes/memoria-calculo";
+import { axe } from "jest-axe";
 import type { Excecao, Pendencia } from "../lib/tipos";
 
 jest.mock("next/navigation", () => ({
@@ -56,7 +58,7 @@ describe("ListaExcecoes", () => {
       />,
     );
     expect(
-      screen.getByText("(não detectada na última auditoria)", { exact: false }),
+      screen.getByText("não detectada na última auditoria"),
     ).toBeInTheDocument();
     expect(screen.getByText("Aberta")).toBeInTheDocument();
   });
@@ -72,12 +74,12 @@ describe("ListaExcecoes", () => {
 
   it("mostra a gravidade como texto", () => {
     render(<ListaExcecoes resultado={{ ok: true, dados: ordenadas }} />);
-    expect(screen.getByText("ALTA")).toBeInTheDocument();
-    expect(screen.getByText("MÉDIA")).toBeInTheDocument();
-    expect(screen.getByText("BAIXA")).toBeInTheDocument();
+    expect(screen.getByText("Alta")).toBeInTheDocument();
+    expect(screen.getByText("Média")).toBeInTheDocument();
+    expect(screen.getByText("Baixa")).toBeInTheDocument();
   });
 
-  it("formata moeda a partir das strings e mostra travessao para nulo", () => {
+  it("mostra o nome da exceção por extenso e a diferença com o sentido", () => {
     render(<ListaExcecoes resultado={{ ok: true, dados: ordenadas }} />);
     const linhas = within(screen.getAllByRole("rowgroup")[1]).getAllByRole(
       "row",
@@ -86,16 +88,44 @@ describe("ListaExcecoes", () => {
       .getAllByRole("cell")
       .map((c) => c.textContent);
     expect(primeira).toEqual(
-      expect.arrayContaining(["R$ 10.000,00", "R$ 0,0005", "R$ 9.999,9995"]),
+      expect.arrayContaining([
+        "E1 · Preço diferente da LPU vigente",
+        "R$ 9.999,9995 a maior",
+      ]),
     );
     const segunda = within(linhas[1])
       .getAllByRole("cell")
       .map((c) => c.textContent);
-    expect(segunda.filter((texto) => texto === "—").length).toBe(4);
+    expect(segunda.filter((texto) => texto === "—").length).toBe(1);
+  });
+
+  it("só o gestor vê a coluna de regional", () => {
+    const { rerender } = render(
+      <ListaExcecoes resultado={{ ok: true, dados: ordenadas }} />,
+    );
+    expect(
+      screen.queryByRole("columnheader", { name: "Regional" }),
+    ).not.toBeInTheDocument();
+    rerender(
+      <ListaExcecoes
+        resultado={{ ok: true, dados: ordenadas }}
+        mostrarRegional
+      />,
+    );
+    expect(
+      screen.getByRole("columnheader", { name: "Regional" }),
+    ).toBeInTheDocument();
+  });
+
+  it("não tem violações de acessibilidade", async () => {
+    const { container } = render(
+      <ListaExcecoes resultado={{ ok: true, dados: ordenadas }} />,
+    );
+    expect(await axe(container)).toHaveNoViolations();
   });
 
   it("mostra a memoria de calculo dentro de details", () => {
-    render(<ListaExcecoes resultado={{ ok: true, dados: [ordenadas[0]] }} />);
+    render(<MemoriaDeCalculo memoria={ordenadas[0].memoriaCalculo} />);
     const detalhes = screen.getByText("Memória de cálculo").closest("details");
     expect(detalhes).not.toBeNull();
     expect(detalhes).not.toHaveAttribute("open");
@@ -111,11 +141,7 @@ describe("ListaExcecoes", () => {
   });
 
   it("tolera memoria de calculo inesperada", () => {
-    render(
-      <ListaExcecoes
-        resultado={{ ok: true, dados: [excecao({ memoriaCalculo: "lixo" })] }}
-      />,
-    );
+    render(<MemoriaDeCalculo memoria="lixo" />);
     expect(
       screen.getByText("Memória de cálculo indisponível."),
     ).toBeInTheDocument();
@@ -130,7 +156,7 @@ describe("ListaExcecoes", () => {
   it("mostra estado vazio", () => {
     render(<ListaExcecoes resultado={{ ok: true, dados: [] }} />);
     expect(
-      screen.getByText("Nenhuma exceção encontrada para a sua regional."),
+      screen.getByText(/Nenhuma exceção encontrada para a sua regional/),
     ).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
@@ -178,7 +204,7 @@ describe("ListaPendencias", () => {
   it("mostra estado vazio", () => {
     render(<ListaPendencias resultado={{ ok: true, dados: [] }} />);
     expect(
-      screen.getByText("Nenhuma pendência encontrada para a sua regional."),
+      screen.getByText(/Nenhuma pendência na sua regional/),
     ).toBeInTheDocument();
   });
 

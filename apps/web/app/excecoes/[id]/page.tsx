@@ -3,9 +3,16 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { buscarWorkspace } from "../../../lib/bff";
 import { formatarMoeda } from "../../../lib/formato";
+import { nomeExcecao } from "../../../lib/nomes-excecao";
 import { COOKIE_TOKEN, lerSessao } from "../../../lib/sessao";
 import { AcoesDecisao } from "../../componentes/acoes-decisao";
-import { Cabecalho } from "../../componentes/cabecalho";
+import { Estrutura } from "../../componentes/estrutura";
+import { Icone } from "../../componentes/icone";
+import {
+  diferencaComSentido,
+  Gravidade,
+  STATUS,
+} from "../../componentes/lista-excecoes";
 import { LinhaDoTempo } from "../../componentes/linha-do-tempo";
 import { MemoriaDeCalculo } from "../../componentes/memoria-calculo";
 import { Minuta } from "../../componentes/minuta";
@@ -13,6 +20,20 @@ import { PerguntarContrato } from "../../componentes/perguntar-contrato";
 import estilos from "../../cockpit.module.css";
 
 const ID = /^[1-9]\d{0,9}$/;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const workspace = ID.test(id) ? await buscarWorkspace(id) : null;
+  return {
+    title: workspace
+      ? `${nomeExcecao(workspace.excecao.codigo)} · ${workspace.excecao.cdContrato}`
+      : "Alerta",
+  };
+}
 
 export default async function PaginaExcecao({
   params,
@@ -27,11 +48,11 @@ export default async function PaginaExcecao({
   const workspace = await buscarWorkspace(id);
 
   return (
-    <main className={estilos.pagina}>
-      <Cabecalho sessao={sessao} />
-      <p>
-        <Link href="/">← Voltar para a lista</Link>
-      </p>
+    <Estrutura sessao={sessao} ativa="excecoes">
+      <Link href="/" className={estilos.voltar}>
+        <Icone nome="voltar" />
+        Voltar para as exceções
+      </Link>
       {!workspace ? (
         <p role="alert" className={estilos.erro}>
           Não foi possível carregar o alerta agora. Tente novamente em
@@ -41,26 +62,45 @@ export default async function PaginaExcecao({
         <>
           <section
             aria-labelledby="titulo-alerta"
-            className={estilos.cabecalhoAlerta}
+            className={`${estilos.painel} ${estilos.cabecalhoAlerta}`}
           >
-            <h1 id="titulo-alerta">
-              {workspace.excecao.codigo} · contrato{" "}
-              {workspace.excecao.cdContrato}
-            </h1>
-            <p>
-              Gravidade {workspace.excecao.gravidade} · status{" "}
-              {workspace.excecao.status}
-              {workspace.excecao.obsoleta &&
-                " (não detectada na última auditoria)"}{" "}
-              · cobrado {formatarMoeda(workspace.excecao.valorCobrado)} · devido{" "}
-              {formatarMoeda(workspace.excecao.valorDevido)} · diferença{" "}
-              {formatarMoeda(workspace.excecao.diferenca)}
-            </p>
-            <AcoesDecisao
-              id={workspace.excecao.id}
-              status={workspace.excecao.status}
-              podeDecidir={sessao.papel === "AUDITOR"}
-            />
+            <div className={estilos.selos}>
+              <Gravidade valor={workspace.excecao.gravidade} />
+              <span className={estilos.seloNeutro}>
+                {STATUS[workspace.excecao.status] ?? workspace.excecao.status}
+              </span>
+              <span className={estilos.seloNeutro}>
+                Contrato {workspace.excecao.cdContrato}
+              </span>
+            </div>
+            <h1 id="titulo-alerta">{nomeExcecao(workspace.excecao.codigo)}</h1>
+            {workspace.excecao.obsoleta && (
+              <p className={estilos.ajuda}>
+                Não detectada na última auditoria.
+              </p>
+            )}
+            <dl className={estilos.valoresAlerta}>
+              <div>
+                <dt>Valor cobrado</dt>
+                <dd>{formatarMoeda(workspace.excecao.valorCobrado)}</dd>
+              </div>
+              <div>
+                <dt>Valor devido</dt>
+                <dd>{formatarMoeda(workspace.excecao.valorDevido)}</dd>
+              </div>
+              <div>
+                <dt>Diferença</dt>
+                <dd>{diferencaComSentido(workspace.excecao)}</dd>
+              </div>
+            </dl>
+            <div className={estilos.decisao}>
+              <h2>Decisão do auditor</h2>
+              <AcoesDecisao
+                id={workspace.excecao.id}
+                status={workspace.excecao.status}
+                podeDecidir={sessao.papel === "AUDITOR"}
+              />
+            </div>
           </section>
           <LinhaDoTempo
             dados={workspace.linhaDoTempo}
@@ -72,6 +112,9 @@ export default async function PaginaExcecao({
               aria-labelledby="titulo-memoria"
             >
               <h2 id="titulo-memoria">Memória de cálculo</h2>
+              <p className={estilos.origem}>
+                Calculado pelo sistema a partir das tabelas de origem, sem IA.
+              </p>
               <MemoriaDeCalculo
                 memoria={workspace.excecao.memoriaCalculo}
                 aberta
@@ -82,8 +125,11 @@ export default async function PaginaExcecao({
               aria-labelledby="titulo-clausula"
             >
               <h2 id="titulo-clausula">Cláusula</h2>
+              <p className={estilos.origem}>
+                Texto literal do documento do contrato.
+              </p>
               {workspace.clausula ? (
-                <figure>
+                <figure className={estilos.figura}>
                   <blockquote className={estilos.clausula}>
                     {workspace.clausula.texto}
                   </blockquote>
@@ -104,6 +150,6 @@ export default async function PaginaExcecao({
           <PerguntarContrato cdContrato={workspace.excecao.cdContrato} />
         </>
       )}
-    </main>
+    </Estrutura>
   );
 }

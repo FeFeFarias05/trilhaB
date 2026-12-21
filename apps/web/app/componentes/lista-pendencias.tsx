@@ -21,7 +21,8 @@ export function ListaPendencias({
   if (resultado.dados.length === 0) {
     return (
       <p className={estilos.vazio}>
-        Nenhuma pendência encontrada para a sua regional.
+        Nenhuma pendência na sua regional: todas as faturas têm boletim e preço
+        vigente para serem auditadas.
       </p>
     );
   }

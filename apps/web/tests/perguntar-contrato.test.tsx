@@ -4,6 +4,7 @@ import {
   TextDecoder as DecodificadorNode,
   TextEncoder as CodificadorNode,
 } from "node:util";
+import { axe } from "jest-axe";
 import { PerguntarContrato } from "../app/componentes/perguntar-contrato";
 
 const push = jest.fn();
@@ -26,6 +27,18 @@ const corpoEmPedacos = (pedacos: string[]) => {
 };
 
 describe("PerguntarContrato", () => {
+  it("pergunta pronta preenche o campo e o bloco não tem violações", async () => {
+    const usuario = userEvent.setup();
+    const { container } = render(<PerguntarContrato cdContrato="C-006" />);
+    await usuario.click(
+      screen.getByRole("button", { name: "Até quando o contrato vale?" }),
+    );
+    expect(screen.getByLabelText("Sua pergunta")).toHaveValue(
+      "Até quando o contrato vale?",
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it("envia a pergunta e mostra a resposta conforme chega", async () => {
     global.fetch = jest.fn().mockResolvedValue({
       status: 200,
