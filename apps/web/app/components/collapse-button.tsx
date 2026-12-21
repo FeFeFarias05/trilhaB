@@ -12,7 +12,15 @@ const subscribe = (onChange: () => void) => {
   return () => window.removeEventListener(EVENT, onChange);
 };
 
-const isCollapsed = () => localStorage.getItem(KEY) === "collapsed";
+let fallback = false;
+
+const isCollapsed = () => {
+  try {
+    return localStorage.getItem(KEY) === "collapsed";
+  } catch {
+    return fallback;
+  }
+};
 
 export function CollapseButton() {
   const collapsed = useSyncExternalStore(subscribe, isCollapsed, () => false);
@@ -22,7 +30,10 @@ export function CollapseButton() {
   }, [collapsed]);
 
   function toggle() {
-    localStorage.setItem(KEY, collapsed ? "open" : "collapsed");
+    fallback = !collapsed;
+    try {
+      localStorage.setItem(KEY, fallback ? "collapsed" : "open");
+    } catch {}
     window.dispatchEvent(new Event(EVENT));
   }
 

@@ -12,8 +12,7 @@
   gap: 1.75rem;
   height: 100vh;
   padding: 1.5rem 1rem;
-  border-right: 1px solid var(--border);
-  background: var(--surface-2);
+  background: var(--background);
 }
 
 .brandRow {
@@ -106,11 +105,11 @@
 }
 
 .menuItem:hover {
-  background: var(--border);
+  background: var(--surface);
 }
 
 .menuItem[aria-current="page"] {
-  background: var(--text);
+  background: var(--navy);
   color: #ffffff;
   font-weight: 600;
 }
@@ -161,7 +160,7 @@
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background: var(--text);
+  background: var(--navy);
   color: #ffffff;
   font-size: 0.75rem;
   font-weight: 700;
@@ -177,7 +176,10 @@
     padding: 1.5rem 0.625rem;
   }
 
-  :global(html[data-sidebar="collapsed"]) .brand,
+  :global(html[data-sidebar="collapsed"]) .brand {
+    display: none;
+  }
+
   :global(html[data-sidebar="collapsed"]) .groupTitle,
   :global(html[data-sidebar="collapsed"]) .menuLabel,
   :global(html[data-sidebar="collapsed"]) .whoText {
@@ -207,7 +209,21 @@
   }
 
   :global(html[data-sidebar="collapsed"]) .menuItem[aria-current="page"] {
-    background: var(--text);
+    background: var(--navy);
+  }
+
+  :global(html[data-sidebar="collapsed"]) .menuItem:focus-visible .menuLabel {
+    left: calc(100% + 0.75rem);
+    z-index: 5;
+    width: auto;
+    height: auto;
+    padding: 0.25rem 0.625rem;
+    overflow: visible;
+    clip: auto;
+    border-radius: var(--radius-sm);
+    background: var(--navy);
+    color: #ffffff;
+    font-size: 0.875rem;
   }
 
   :global(html[data-sidebar="collapsed"]) .counter {
@@ -288,11 +304,11 @@
   justify-content: center;
   min-height: 2.75rem;
   padding: 0.625rem 1.25rem;
-  border: 1.5px solid var(--text);
-  border-radius: 0.25rem;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.8125rem;
+  border: 1.5px solid var(--navy);
+  border-radius: 0.625rem;
+  background: var(--navy);
+  color: #ffffff;
+  font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
   cursor: pointer;
@@ -300,7 +316,7 @@
 
 .button:hover,
 .linkButton:hover {
-  background: var(--surface-2);
+  background: #173d6f;
 }
 
 .button[type="submit"] {
@@ -311,6 +327,7 @@
 
 .button[type="submit"]:hover {
   border-color: var(--text);
+  background: var(--blue);
 }
 
 .button:disabled,
@@ -324,10 +341,28 @@
 .back {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.625rem;
   justify-self: start;
-  min-height: 2.5rem;
-  font-weight: 500;
+  min-height: 2.75rem;
+  padding: 0.25rem 1.125rem 0.25rem 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back svg {
+  box-sizing: content-box;
+  padding: 0.5rem;
+  border-radius: 50%;
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.back:hover {
+  border-color: var(--text);
 }
 
 .badges {
@@ -391,38 +426,6 @@
   margin-top: 0.5rem;
   font-size: 0.875rem;
   color: var(--text-muted);
-}
-
-.questionSuggestions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.questionSuggestions ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.pill {
-  min-height: 2.25rem;
-  padding: 0.375rem 0.875rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 0.25rem;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.pill:hover {
-  border-color: var(--text);
 }
 
 .indicatorBand {
@@ -553,7 +556,7 @@
 }
 
 .high {
-  background: var(--text);
+  background: var(--navy);
   color: #ffffff;
 }
 
@@ -743,11 +746,144 @@
   border-color: var(--border-strong);
   background: var(--surface-2);
 }
-.columns {
+.workspace {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 1.25rem;
   align-items: start;
+}
+
+.stack {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.assistant {
+  display: grid;
+  gap: 1rem;
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.assistant > h2 {
+  margin: 0;
+}
+
+.chips :focus-visible {
+  outline-color: var(--blue);
+}
+
+.assistantNote {
+  margin: -0.5rem 0 0;
+  color: #dbe4f0;
+  font-size: 0.875rem;
+}
+
+.chat {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.userBubble {
+  justify-self: end;
+  max-width: 85%;
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  background: var(--blue);
+  color: var(--text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.aiBubble {
+  max-width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.bubbleLabel {
+  margin: 0 0 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.answer {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  min-height: 2.25rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--blue);
+}
+
+.askForm {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.askForm textarea {
+  width: 100%;
+  padding: 0.25rem;
+  border: 0;
+  resize: vertical;
+  font: inherit;
+  color: var(--text);
+}
+
+.askForm textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.askActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.askActions p {
+  margin: 0 auto 0 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 1100px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .clause {
   margin: 0;
@@ -861,8 +997,8 @@
     align-items: center;
     min-height: 2.75rem;
     padding: 0.5rem 1rem;
-    border: 1.5px solid var(--text);
-    border-radius: 0.25rem;
+    border: 1.5px solid var(--navy);
+    border-radius: 0.625rem;
     background: var(--surface);
     color: var(--text);
     font-size: 0.8125rem;

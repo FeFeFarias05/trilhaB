@@ -67,7 +67,8 @@ export default async function ExceptionPage({
             <div className={styles.badges}>
               <Severity amount={workspace.exception.severity} />
               <span className={styles.neutralBadge}>
-                {STATUS[workspace.exception.status] ?? workspace.exception.status}
+                {STATUS[workspace.exception.status] ??
+                  workspace.exception.status}
               </span>
               <span className={styles.neutralBadge}>
                 Contrato {workspace.exception.contractCode}
@@ -75,9 +76,7 @@ export default async function ExceptionPage({
             </div>
             <h1 id="alert-title">{exceptionName(workspace.exception.code)}</h1>
             {workspace.exception.obsolete && (
-              <p className={styles.help}>
-                Não detectada na última auditoria.
-              </p>
+              <p className={styles.help}>Não detectada na última auditoria.</p>
             )}
             <dl className={styles.alertValues}>
               <div>
@@ -102,52 +101,51 @@ export default async function ExceptionPage({
               />
             </div>
           </section>
-          <Timeline
-            data={workspace.timeline}
-            serviceDate={workspace.serviceDate}
-          />
-          <div className={styles.columns}>
-            <section
-              className={styles.column}
-              aria-labelledby="memo-title"
-            >
-              <h2 id="memo-title">Memória de cálculo</h2>
-              <p className={styles.source}>
-                Calculado pelo sistema a partir das tabelas de origem, sem IA.
-              </p>
-              <CalculationMemoPanel
-                memo={workspace.exception.calculationMemo}
-                expanded
+          <div className={styles.workspace}>
+            <div className={styles.stack}>
+              <Timeline
+                data={workspace.timeline}
+                serviceDate={workspace.serviceDate}
               />
-            </section>
-            <section
-              className={styles.column}
-              aria-labelledby="clause-title"
-            >
-              <h2 id="clause-title">Cláusula</h2>
-              <p className={styles.source}>
-                Texto literal do documento do contrato.
-              </p>
-              {workspace.clause ? (
-                <figure className={styles.figure}>
-                  <blockquote className={styles.clause}>
-                    {workspace.clause.text}
-                  </blockquote>
-                  {workspace.clause.fileName && (
-                    <figcaption>
-                      Fonte: {workspace.clause.fileName}
-                    </figcaption>
-                  )}
-                </figure>
-              ) : (
-                <p>
-                  Sem cláusula: {workspace.noClauseReason ?? "não identificada"}.
+              <section className={styles.column} aria-labelledby="memo-title">
+                <h2 id="memo-title">Memória de cálculo</h2>
+                <p className={styles.source}>
+                  Calculado pelo sistema a partir das tabelas de origem, sem IA.
                 </p>
-              )}
-            </section>
-            <Draft id={workspace.exception.id} />
+                <CalculationMemoPanel
+                  memo={workspace.exception.calculationMemo}
+                  expanded
+                />
+              </section>
+              <section className={styles.column} aria-labelledby="clause-title">
+                <h2 id="clause-title">Cláusula</h2>
+                <p className={styles.source}>
+                  Texto literal do documento do contrato.
+                </p>
+                {workspace.clause ? (
+                  <figure className={styles.figure}>
+                    <blockquote className={styles.clause}>
+                      {workspace.clause.text}
+                    </blockquote>
+                    {workspace.clause.fileName && (
+                      <figcaption>
+                        Fonte: {workspace.clause.fileName}
+                      </figcaption>
+                    )}
+                  </figure>
+                ) : (
+                  <p>
+                    Sem cláusula:{" "}
+                    {workspace.noClauseReason ?? "não identificada"}.
+                  </p>
+                )}
+              </section>
+            </div>
+            <div className={styles.stack}>
+              <Draft id={workspace.exception.id} />
+              <AskContract contractCode={workspace.exception.contractCode} />
+            </div>
           </div>
-          <AskContract contractCode={workspace.exception.contractCode} />
         </>
       )}
     </Shell>

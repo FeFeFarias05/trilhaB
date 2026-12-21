@@ -40,7 +40,7 @@
   min-height: 2.75rem;
   padding: 0.625rem 1rem;
   border: 1.5px solid var(--blue);
-  border-radius: 0.25rem;
+  border-radius: 0.625rem;
   background: var(--blue);
   color: var(--text);
   font-size: 0.875rem;

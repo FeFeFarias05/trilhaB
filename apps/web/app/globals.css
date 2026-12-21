@@ -1,11 +1,12 @@
 :root {
   --text: #0a1020;
   --text-muted: #4a5263;
+  --navy: #1f4e8c;
   --blue: #5ab4e8;
   --green: #8fd14f;
-  --background: #ffffff;
+  --background: #eef0f3;
   --surface: #ffffff;
-  --surface-2: #f5f7fa;
+  --surface-2: #f4f6f8;
   --border: #e3e6ec;
   --border-strong: #6b7480;
   --radius: 0.75rem;
@@ -66,7 +67,7 @@ h3 {
   z-index: 10;
   padding: 0.75rem 1rem;
   border-radius: var(--radius-sm);
-  background: var(--text);
+  background: var(--navy);
   color: #ffffff;
   font-weight: 600;
 }

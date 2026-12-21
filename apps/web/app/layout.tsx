@@ -8,9 +8,15 @@ export const metadata: Metadata = {
   },
 };
 
+const SIDEBAR_SCRIPT =
+  'try{document.documentElement.dataset.sidebar=localStorage.getItem("sidebar")==="collapsed"?"collapsed":"open"}catch(e){}';
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_SCRIPT }} />
+      </head>
       <body>
         <a href="#content" className="skip-link">
           Pular para o conteúdo

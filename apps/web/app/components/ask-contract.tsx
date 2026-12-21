@@ -22,6 +22,7 @@ const READY_QUESTIONS = [
 export function AskContract({ contractCode }: { contractCode: string }) {
   const router = useRouter();
   const [question, setQuestion] = useState("");
+  const [asked, setAsked] = useState("");
   const [response, setResponse] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -40,6 +41,7 @@ export function AskContract({ contractCode }: { contractCode: string }) {
     setSending(true);
     setError(null);
     setResponse("");
+    setAsked(question.trim());
     try {
       const res = await fetch(`/api/contracts/${contractCode}/ask`, {
         method: "POST",
@@ -82,47 +84,61 @@ export function AskContract({ contractCode }: { contractCode: string }) {
   return (
     <section className={styles.assistant} aria-labelledby="assistant-title">
       <h2 id="assistant-title">Perguntar sobre o contrato {contractCode}</h2>
-      <p className={styles.source}>
+      <p className={styles.assistantNote}>
         Respostas geradas por IA só com os dados deste contrato, citando a
         origem de cada informação.
       </p>
-      <div className={styles.questionSuggestions}>
-        <span id="ready-questions" className={styles.help}>
-          Perguntas prontas:
-        </span>
-        <ul aria-labelledby="ready-questions">
-          {READY_QUESTIONS.map((text) => (
-            <li key={text}>
-              <button
-                type="button"
-                className={styles.pill}
-                onClick={() => setQuestion(text)}
-              >
-                {text}
-              </button>
-            </li>
-          ))}
-        </ul>
+      <div className={styles.chat} aria-live="polite" aria-busy={sending}>
+        {asked && (
+          <>
+            <p className={styles.userBubble}>
+              <span className={styles.srOnly}>Você perguntou: </span>
+              {asked}
+            </p>
+            <div className={styles.aiBubble}>
+              <p className={styles.bubbleLabel}>Resposta da IA</p>
+              {response ? (
+                <p className={styles.answer}>{response}</p>
+              ) : (
+                sending && <p className={styles.answer}>Pensando…</p>
+              )}
+            </div>
+          </>
+        )}
       </div>
-      <form onSubmit={ask} className={styles.decisionForm}>
-        <label htmlFor="contract-question">Sua pergunta</label>
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
+      <ul aria-label="Perguntas prontas" className={styles.chips}>
+        {READY_QUESTIONS.map((text) => (
+          <li key={text}>
+            <button
+              type="button"
+              className={styles.chip}
+              onClick={() => setQuestion(text)}
+            >
+              {text}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <form onSubmit={ask} className={styles.askForm}>
+        <label htmlFor="contract-question" className={styles.srOnly}>
+          Sua pergunta
+        </label>
         <textarea
           id="contract-question"
           value={question}
           maxLength={MAX}
-          rows={3}
+          rows={2}
+          placeholder="Pergunte algo sobre este contrato…"
           aria-describedby="question-counter"
           onChange={(e) => setQuestion(e.target.value)}
         />
-        <p id="question-counter">{`${size} de ${MAX} caracteres`}</p>
-        <div>
-          <button
-            type="submit"
-            className={styles.button}
-            disabled={!valid || sending}
-          >
-            Perguntar
-          </button>
+        <div className={styles.askActions}>
+          <p id="question-counter">{`${size} de ${MAX} caracteres`}</p>
           {sending && (
             <button
               type="button"
@@ -132,16 +148,15 @@ export function AskContract({ contractCode }: { contractCode: string }) {
               Parar
             </button>
           )}
+          <button
+            type="submit"
+            className={styles.button}
+            disabled={!valid || sending}
+          >
+            Perguntar
+          </button>
         </div>
       </form>
-      <div aria-live="polite" aria-busy={sending}>
-        {response && <pre className={styles.draft}>{response}</pre>}
-      </div>
-      {error && (
-        <p role="alert" className={styles.error}>
-          {error}
-        </p>
-      )}
     </section>
   );
 }
