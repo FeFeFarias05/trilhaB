@@ -10,7 +10,7 @@ web -> bff -> trilhaA API -> db
 
 Para quem vai avaliar: este é o caminho completo. A trilhaB **depende da trilhaA** ([repositório](https://github.com/FeFeFarias05/trilhaA)) porque cálculo, saldo e vigência dos contratos ficam só na API dela, que é determinística; o BFF e o cockpit apenas exibem esses resultados. Por isso o compose desta pasta constrói a API da trilhaA a partir da pasta irmã `../trilhaA`, e os dois repositórios precisam estar lado a lado. A trilhaA também roda sozinha (ver o README dela).
 
-**Antes de começar:** Git, Docker com Compose v2 (Docker Desktop serve) e `openssl`. As portas 3000 e 3002 precisam estar livres. Os dois repositórios são privados: é preciso ter acesso aos dois.
+**Antes de começar:** Git, Docker com Compose v2 (Docker Desktop serve) e `openssl`. As portas 3000 e 3002 precisam estar livres. Os dois repositórios são públicos.
 
 **1. Clonar os dois lado a lado**
 
