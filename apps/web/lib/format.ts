@@ -63,7 +63,7 @@ export function formatMemoInput(key: string, value: string): string {
 }
 
 const MEMO_TEXT_PATTERN =
-  /(\d{4})-(\d{2})-(\d{2})|(?<![\w.,])(?<!(?:SLA|meta) )(\d+\.\d{2})(?![\d%.]|\.\d)/g;
+  /(?<![\d-])(\d{4})-(\d{2})-(\d{2})(?![\d-])|(?<![\w.,])(?<!(?:SLA|meta) )(\d+\.\d{2})(?!\d|%|\.\d)/g;
 
 export function formatMemoText(text: string): string {
   return text.replace(

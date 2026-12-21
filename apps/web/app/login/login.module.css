@@ -121,12 +121,6 @@
   font-weight: 700;
 }
 
-@media (max-width: 380px) {
-  .card {
-    padding: 1.25rem;
-  }
-}
-
 .linkButton {
   display: grid;
   place-items: center;
@@ -138,4 +132,10 @@
   font-size: 0.875rem;
   font-weight: 700;
   text-decoration: none;
+}
+
+@media (max-width: 380px) {
+  .card {
+    padding: 1.25rem;
+  }
 }
