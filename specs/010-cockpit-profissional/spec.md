@@ -33,7 +33,8 @@ A Fernanda achou o cockpit simples demais, pouco responsivo e pouco acessível, 
 
 ## Clareza (pedido da Fernanda: "não sei se está bem claro cada coisa")
 
-- Código da exceção sempre com o nome por extenso ao lado: "E4 · Preço diferente da tabela", não só "E4".
+- Código da exceção sempre com o nome por extenso ao lado: "E4 · SLA abaixo da meta", não só "E4". Nomes (da spec 001 da trilhaA):
+  E1 Preço diferente da LPU vigente · E2 Serviço fora da vigência · E3 Saldo do contrato estourado · E4 SLA abaixo da meta · E5 Fatura sem boletim de medição · E6 Estorno inconsistente · E7 Quantidade faturada acima da medida · E8 Faturamento residual fora do prazo.
 - Cada indicador e cada bloco da página do alerta com uma frase curta dizendo o que é e de onde vem ("Calculado pelo sistema, sem IA", "Texto literal do contrato", "Gerado por IA, revise antes de enviar").
 - Colunas com nomes em linguagem simples; siglas (SLA, LPU, MIRO) explicadas na primeira vez, com `abbr` ou texto de apoio.
 - Estados vazios explicam o que significa e o que fazer ("Nenhuma pendência: todas as faturas têm preço vigente").
