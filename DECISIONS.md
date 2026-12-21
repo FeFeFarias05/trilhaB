@@ -6,7 +6,7 @@ Principais decisões da trilhaB (BFF NestJS e cockpit Next.js), com o motivo de 
 
 **Dois repositórios, B consome A.** O BFF chama a API da trilhaA por HTTP. Cálculo, saldo e vigência ficam só na trilhaA, que é determinística; o BFF e o cockpit apenas exibem. Um `docker compose up` sobe banco, trilhaA, BFF e web.
 
-**Login mínimo, com usuários de seed.** O desafio pede RBAC com isolamento estrito entre Regionais, e isso exige saber quem chama e de qual regional. O BFF emite o JWT (HS256, 2 horas, com `sub`, `role`, `region`, `iss`, `aud` e `iat`) a partir de quatro usuários de teste criados por seed; não há cadastro nem recuperação de senha, de propósito. Um provedor externo (Supabase) foi descartado para manter tudo no mesmo Postgres. BFF e trilhaA conferem assinatura, emissor, público e idade máxima.
+**Login mínimo, com usuários de seed.** O desafio pede RBAC com isolamento estrito entre Regionais, e isso exige saber quem chama e de qual regional. O BFF emite o JWT (HS256, 2 horas, com `sub`, `role`, `region`, `iss`, `aud` e `iat`) a partir de quatro usuários de teste criados por seed; não há cadastro nem recuperação de senha, de propósito. Um provedor externo, como o Supabase, seria uma boa opção para autenticação; por causa do tempo e do foco do desafio (RBAC por regional e fluxo de auditoria), mantive o login mínimo emitido pelo próprio BFF, no mesmo Postgres. BFF e trilhaA conferem assinatura, emissor, público e idade máxima.
 
 **Regional em duas camadas.** AUDITOR vê e decide só a própria regional; MANAGER lê todas. A trilhaA filtra pela regional do token, e o BFF confere de novo cada item: se vier de outra regional, responde 502 sem dados (BOLA, OWASP API1). Contrato de outra regional responde 404, igual a um inexistente.
 
