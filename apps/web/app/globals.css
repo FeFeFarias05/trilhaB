@@ -1,24 +1,16 @@
 :root {
-  --azul: #0b3d91;
-  --azul-escuro: #082c6b;
-  --azul-claro: #e8eef9;
-  --verde: #127a4b;
-  --verde-claro: #e3f4ec;
-  --fundo: #eef1f5;
+  --texto: #0a1020;
+  --texto-suave: #4a5263;
+  --azul: #5ab4e8;
+  --verde: #8fd14f;
+  --fundo: #ffffff;
   --superficie: #ffffff;
-  --superficie-2: #f6f8fb;
-  --texto: #161b22;
-  --texto-suave: #4a5460;
-  --borda: #dde2e9;
+  --superficie-2: #f5f7fa;
+  --borda: #e3e6ec;
   --borda-forte: #6b7480;
-  --sombra: 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 16px rgba(16, 24, 40, 0.06);
-  --raio: 1rem;
-  --raio-p: 0.625rem;
-  --destaque: var(--azul);
-  --erro-fundo: #fdecee;
-  --erro-texto: #8a0f1f;
-  --aviso-fundo: #fff4d6;
-  --aviso-texto: #5c3d00;
+  --raio: 0.75rem;
+  --raio-p: 0.5rem;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 * {
@@ -45,11 +37,12 @@ body {
 }
 
 a {
-  color: var(--destaque);
+  color: var(--texto);
+  text-underline-offset: 0.2em;
 }
 
 :focus-visible {
-  outline: 3px solid var(--azul);
+  outline: 3px solid var(--texto);
   outline-offset: 2px;
 }
 
@@ -74,7 +67,7 @@ h3 {
   z-index: 10;
   padding: 0.75rem 1rem;
   border-radius: var(--raio-p);
-  background: var(--azul);
+  background: var(--texto);
   color: #ffffff;
   font-weight: 600;
 }
