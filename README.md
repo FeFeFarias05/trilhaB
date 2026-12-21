@@ -36,7 +36,7 @@ A senha dos usuários de teste não é fixa: é o valor de `SEED_PASSWORD` que v
 
 | Modo | Como | O que acontece |
 | --- | --- | --- |
-| **Mock** (padrão) | `GEMINI_MODE=mock`, sem chave | Funciona sem internet e sem conta. A minuta e as respostas do assistente são montadas com os dados do contrato e chegam aos poucos em 5 a 6 s; a extração dos documentos usa um leitor de padrões. Resultado repetível. |
+| **Mock** (padrão) | `GEMINI_MODE=mock`, sem chave | Funciona sem internet e sem conta. A minuta é montada com os dados do contrato e chega aos poucos em 5 a 6 s. O assistente de perguntas devolve sempre o mesmo resumo do contrato (vigência, último evento aprovado e saldo), seja qual for a pergunta, e a tela avisa que é uma demonstração; para respostas de verdade, use o modo real. A extração dos documentos usa um leitor de padrões. Resultado repetível. |
 | **Real** | `GEMINI_MODE=real` e `GEMINI_API_KEY=<sua chave>` | Chama o Gemini de verdade (`GEMINI_MODEL`, padrão `gemini-3.5-flash-lite`). A chave vem do Google AI Studio e fica só no `.env`, que nunca vai para o Git. O plano gratuito pode usar o conteúdo para treino: os contratos do seed são fictícios. Se o Gemini falhar, a tela mostra erro ou "[resposta interrompida]" (nunca um texto falso no lugar da IA); basta tentar de novo. Limite de 20 pedidos por minuto nas rotas de IA. |
 
 Sem saber qual escolher, deixe `mock`: dá para ver tudo o que o cockpit faz.
