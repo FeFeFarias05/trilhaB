@@ -33,6 +33,13 @@ export function questionPrompt(context: ContextA, question: string): string {
   ].join('\n');
 }
 
+const EVENT_TYPES: Record<string, string> = {
+  FINANCIAL_ADDENDUM: 'aditivo financeiro',
+  EXTENSION: 'prorrogação',
+  SUSPENSION: 'suspensão',
+  EARLY_TERMINATION: 'encerramento antecipado',
+};
+
 const date = (iso: string | null | undefined): string =>
   iso ? iso.split('-').reverse().join('/') : '—';
 
@@ -44,7 +51,7 @@ export function mockAnswer(context: ContextA): string {
     '',
     `O contrato ${contract.contractCode} vai de ${date(contract.startDate)} a ${date(contract.effectiveEndDate)} (vigência do contrato).`,
     last
-      ? `O último evento aprovado é ${String(last.type)} (evento de ${date((last.startDate ?? last.endDate) as string | null)}).`
+      ? `O último evento aprovado é ${EVENT_TYPES[String(last.type)] ?? String(last.type)} (evento de ${date((last.startDate ?? last.endDate) as string | null)}).`
       : 'Não há eventos aprovados.',
     contract.balance
       ? `O saldo disponível é ${brl(contract.balance.available)} (saldo do contrato).`

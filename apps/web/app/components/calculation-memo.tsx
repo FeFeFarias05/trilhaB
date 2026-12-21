@@ -1,12 +1,10 @@
 import type { CalculationMemo } from "../../lib/types";
+import { MEMO_INPUTS, MEMO_VALUES } from "../../lib/memo-labels";
 import styles from "../cockpit.module.css";
 
 function isMemo(value: unknown): value is CalculationMemo {
   if (typeof value !== "object" || value === null) return false;
-  const { rule, inputs, steps, result } = value as Record<
-    string,
-    unknown
-  >;
+  const { rule, inputs, steps, result } = value as Record<string, unknown>;
   return (
     typeof rule === "string" &&
     typeof result === "string" &&
@@ -34,8 +32,8 @@ export function CalculationMemoPanel({
           <dl aria-label="Entradas">
             {Object.entries(memo.inputs).map(([name, value]) => (
               <div key={name} className={styles.pair}>
-                <dt>{name}</dt>
-                <dd>{String(value)}</dd>
+                <dt>{MEMO_INPUTS[name] ?? name}</dt>
+                <dd>{MEMO_VALUES[String(value)] ?? String(value)}</dd>
               </div>
             ))}
           </dl>

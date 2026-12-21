@@ -53,7 +53,7 @@ describe('prompt do assistente', () => {
   it('mock usa a vigência e o último evento aprovado', () => {
     const text = mockAnswer(context);
     expect(text).toContain('01/01/2026 a 31/03/2027');
-    expect(text).toContain('EXTENSION (evento de 31/03/2027)');
+    expect(text).toContain('prorrogação (evento de 31/03/2027)');
     expect(text).toContain('Não há saldo calculado.');
   });
 });

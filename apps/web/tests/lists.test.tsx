@@ -25,7 +25,7 @@ function exception(partial: Partial<Exception>): Exception {
     regionCode: "Sul",
     calculationMemo: {
       rule: "Regra de teste",
-      inputs: { chargedUnitPrice: "10.5", currentPrice: "9.5" },
+      inputs: { chargedUnitPrice: "10.5", reason: "AFTER_END" },
       steps: ["Primeiro passo", "Segundo passo"],
       result: "Resultado de teste",
     },
@@ -81,9 +81,7 @@ describe("ExceptionList", () => {
 
   it("mostra o nome da exceção por extenso e a diferença com o sentido", () => {
     render(<ExceptionList result={{ ok: true, data: sorted }} />);
-    const rows = within(screen.getAllByRole("rowgroup")[1]).getAllByRole(
-      "row",
-    );
+    const rows = within(screen.getAllByRole("rowgroup")[1]).getAllByRole("row");
     const first = within(rows[0])
       .getAllByRole("cell")
       .map((c) => c.textContent);
@@ -106,12 +104,7 @@ describe("ExceptionList", () => {
     expect(
       screen.queryByRole("columnheader", { name: "Regional" }),
     ).not.toBeInTheDocument();
-    rerender(
-      <ExceptionList
-        result={{ ok: true, data: sorted }}
-        showRegion
-      />,
-    );
+    rerender(<ExceptionList result={{ ok: true, data: sorted }} showRegion />);
     expect(
       screen.getByRole("columnheader", { name: "Regional" }),
     ).toBeInTheDocument();
@@ -131,8 +124,9 @@ describe("ExceptionList", () => {
     expect(details).not.toHaveAttribute("open");
     const scope = within(details as HTMLElement);
     expect(scope.getByText("Regra de teste")).toBeInTheDocument();
-    expect(scope.getByText("chargedUnitPrice")).toBeInTheDocument();
+    expect(scope.getByText("Preço unitário cobrado")).toBeInTheDocument();
     expect(scope.getByText("10.5")).toBeInTheDocument();
+    expect(scope.getByText("Depois do fim da vigência")).toBeInTheDocument();
     const steps = scope
       .getAllByRole("listitem")
       .map((item) => item.textContent);
